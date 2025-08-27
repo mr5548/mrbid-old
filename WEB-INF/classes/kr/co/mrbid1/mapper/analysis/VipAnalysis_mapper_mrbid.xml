@@ -1,0 +1,535 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    분석과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="VipAnalysis">
+
+	<sql id="whereCondition">
+		<if test='report_cd == "Y" and searchYear != null and searchYear !=""'>
+		<!-- 년도 -->
+		AND YEAR(DAY) = #{searchYear}
+		</if>
+		<if test='searchMonth != null and searchMonth !=""'>
+		<!-- 월 -->
+		AND MONTH(DAY)  IN (<foreach collection="searchMonthList" item="item" index="index" separator=",">
+		                      #{item}
+		                     </foreach> )
+		</if>
+		<if test='report_cd == "M" and searchMonth1 != null and searchMonth1 !="" and searchMonth2 != null and searchMonth2 !=""'>
+		<!-- 월 -->
+		AND DATE_FORMAT(DAY,'%Y-%m') BETWEEN #{searchMonth1} AND #{searchMonth2}
+		</if>
+		<if test='searchWeekOfmonth  != null and searchWeekOfmonth  !=""'>
+		<!-- 주차 -->
+		AND FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 = #{searchWeekOfmonth}
+		</if>
+		<if test='report_cd == "D" and searchStartDay  != null and searchStartDay  !="" and searchEndDay  != null and searchEndDay  !=""'>
+		<!-- 일 -->
+		AND DATE_FORMAT(DAY,'%Y-%m-%d') BETWEEN #{searchStartDay} AND #{searchEndDay}
+		</if>
+		<!-- 고액 일반 구분 -->
+		AND largeYn = #{searchLargeYn}
+	</sql>
+
+	<!-- top 순위목록 -->
+	<select id="getTopList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getTopList] */
+		 SELECT sum(cnt) as cnt
+		     ,FORMAT(average,4)  as average2
+		    # ,YEAR(DAY) AS year 
+		    # ,MONTH(DAY) AS month 
+		    # ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		    # ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM BP_analyze_daily_rate  
+		 WHERE cnt > 4 
+	       <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose>
+	       <include refid="whereCondition"/>
+	       group by average
+		ORDER BY cnt DESC,average desc
+		LIMIT 0, #{limit}
+	</select>
+	
+	<!-- 조건별 top 순위목록 -->
+	<select id="getSearchTopList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getSearchTopList] */
+		 SELECT sum(cnt) as cnt
+		     ,FORMAT(average,4)  as average2
+		    # ,YEAR(DAY) AS year 
+		    # ,MONTH(DAY) AS month 
+		    # ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		    # ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM BP_analyze_daily_rate_case  
+		 WHERE cnt > 4 
+	       <!-- <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose> -->
+	       <include refid="whereCondition"/>
+	       <if test='searchCode == "O" and noticeOrgan != null and noticeOrgan !=""'>
+	       and code = 'O' and NoticeOrgan = #{noticeOrgan}
+	       </if>
+	       <if test='searchCode == "LO" and local1 != null and local1 !=""'>
+	       and code = 'LO' and local = SUBSTR(#{local1}, 1, 2)+0 
+	       </if>
+	       <if test='searchCode == "LI" and license != null and license !=""'>
+	       and code = 'LI' and license = #{license}
+	       </if>
+	       group by average
+		ORDER BY cnt DESC,average desc
+		LIMIT 0, #{limit}
+	</select>
+	
+	<!-- 조건별>실시간조회> top 순위목록 -->
+	<select id="getSearchRealTopList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: VipAnalysis.getSearchRealTopList] */
+	SELECT sum(cnt) as cnt,FORMAT(average,4)  as average2
+	  FROM (<include refid="getRealOrgList"/>) as a
+	 WHERE cnt > 4 
+	 group by average
+	 ORDER BY cnt DESC,average desc 
+	LIMIT 0, #{limit}
+	</select>
+
+	<!-- 요일별 목록 -->
+	<select id="getListByWeekDay" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getListByWeekDay] */
+		 SELECT sum(cnt) as cnt
+		     ,FORMAT(average,4) as average2 
+		     ,YEAR(DAY) AS year 
+		     ,MONTH(DAY) AS month 
+		     ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		     ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM BP_analyze_daily_rate  
+		 WHERE cnt > 4 
+	       <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose>
+	       <include refid="whereCondition"/>
+	       <!-- 요일 -->
+		   AND WEEKDAY(DAY) = #{weekDay}
+	       group by average
+		ORDER BY cnt DESC,average desc
+	</select>
+	
+	<!-- 조건별 > 요일별 목록 -->
+	<select id="getSearchListByWeekDay" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getSearchListByWeekDay] */
+		 SELECT sum(cnt) as cnt
+		     ,FORMAT(average,4) as average2 
+		     ,YEAR(DAY) AS year 
+		     ,MONTH(DAY) AS month 
+		     ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		     ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM BP_analyze_daily_rate_case  
+		 WHERE cnt > 4 
+	       <!-- 
+	       <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose>
+		    -->
+	       <include refid="whereCondition"/>
+	       <if test='searchCode == "O" and noticeOrgan != null and noticeOrgan !=""'>
+	       and code = 'O' and NoticeOrgan = #{noticeOrgan}
+	       </if>
+	       <if test='searchCode == "LO" and local1 != null and local1 !=""'>
+	       and code = 'LO' and local = SUBSTR(#{local1}, 1, 2)+0 
+	       </if>
+	       <if test='searchCode == "LI" and license != null and license !=""'>
+	       and code = 'LI' and license = #{license}
+	       </if>
+	       <!-- 요일 -->
+		   AND WEEKDAY(DAY) = #{weekDay}
+	       group by average
+		ORDER BY cnt DESC,average desc
+	</select>
+	
+	<!-- 조건별 > 실시간 > 요일별 목록 -->
+	<select id="getSearchRealListByWeekDay" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getSearchRealListByWeekDay] */
+		 SELECT sum(cnt) as cnt
+		     ,FORMAT(average,4) as average2 
+		     ,YEAR(DAY) AS year 
+		     ,MONTH(DAY) AS month 
+		     ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		     ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM (<include refid="getRealOrgList"/>) as a
+		 WHERE cnt > 4 
+		   AND WEEKDAY(DAY) = #{weekDay}
+	       group by average
+		ORDER BY cnt DESC,average desc
+	</select>
+	
+	<!-- (차트-정렬조건변경)요일별 목록 -->
+	<select id="getChartByWeekDay" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getChartByWeekDay] */
+		 SELECT base
+		     ,cnt
+		     ,FORMAT(average,4) as  average2
+		     ,YEAR(DAY) AS year 
+		     ,MONTH(DAY) AS month 
+		     ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		     ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM BP_analyze_daily_rate  
+		 WHERE cnt > 4 
+	    <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <choose>
+			 <when test='weekDayChart1 == "Y"'><![CDATA[AND base<=98.9]]></when>
+			 <when test='weekDayChart2 == "Y"'><![CDATA[AND base >= 101]]></when>
+			 <otherwise>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </otherwise>
+			 </choose>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose>
+	       <include refid="whereCondition"/>
+	       <!-- 요일 -->
+		   AND WEEKDAY(DAY) = #{weekDay}
+		group by base,average,cnt
+		ORDER BY average
+	</select>
+	
+	<!-- 조건별 > (차트-정렬조건변경)요일별 목록 -->
+	<select id="getSearchChartByWeekDay" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getSearchChartByWeekDay] */
+		 SELECT base
+		     ,cnt
+		     ,FORMAT(average,4) as  average2
+		     ,YEAR(DAY) AS year 
+		     ,MONTH(DAY) AS month 
+		     ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		     ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM BP_analyze_daily_rate_case  
+		 WHERE cnt > 4 
+	        <!-- 
+	        <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <choose>
+			 <when test='weekDayChart1 == "Y"'><![CDATA[AND base<=98.9]]></when>
+			 <when test='weekDayChart2 == "Y"'><![CDATA[AND base >= 101]]></when>
+			 <otherwise>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </otherwise>
+			 </choose>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose>
+		    -->
+	       <include refid="whereCondition"/>
+	       <if test='searchCode == "O" and noticeOrgan != null and noticeOrgan !=""'>
+	       and code = 'O' and NoticeOrgan = #{noticeOrgan}
+	       </if>
+	       <if test='searchCode == "LO" and local1 != null and local1 !=""'>
+	       and code = 'LO' and local = SUBSTR(#{local1}, 1, 2)+0 
+	       </if>
+	       <if test='searchCode == "LI" and license != null and license !=""'>
+	       and code = 'LI' and license = #{license}
+	       </if>
+	       <!-- 요일 -->
+		   AND WEEKDAY(DAY) = #{weekDay}
+		group by base,average,cnt
+		ORDER BY average
+	</select>
+	
+	<!-- 조건별 > 실시간 > (차트-정렬조건변경)요일별 목록 -->
+	<select id="getSearchRealChartByWeekDay" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getSearchRealChartByWeekDay] */
+		 SELECT base
+		     ,cnt
+		     ,FORMAT(average,4) as  average2
+		     ,YEAR(DAY) AS year 
+		     ,MONTH(DAY) AS month 
+		     ,FLOOR((DATE_FORMAT(DAY,'%d')+(DATE_FORMAT(DATE_FORMAT(DAY,'%Y%m%01'),'%w')-1))/7)+1 AS weekOfmonth 
+		     ,WEEKDAY(DAY) AS week-- 0:월요일 
+		  FROM (<include refid="getRealOrgList"/>) as a
+		 WHERE cnt > 4 
+		   AND WEEKDAY(DAY) = #{weekDay}
+		group by base,average,cnt
+		ORDER BY average
+	</select>
+	
+	<select id="getChartValue" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getChartValue] */
+		 SELECT FORMAT(max(average),4) as maxavg,FORMAT(min(average),4) as minavg
+		  FROM BP_analyze_daily_rate  
+		 WHERE cnt > 4 
+	    <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <choose>
+			 <when test='weekDayChart1 == "Y"'><![CDATA[AND base<=98.9]]></when>
+			 <when test='weekDayChart2 == "Y"'><![CDATA[AND base >= 101]]></when>
+			 <otherwise>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </otherwise>
+			 </choose>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose>
+	       <include refid="whereCondition"/>
+	</select>
+	
+	<!-- 조건별 > 최대최소 구하기 -->
+	<select id="getSearchChartValue" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getSearchChartValue] */
+		 SELECT FORMAT(max(average),4) as maxavg,FORMAT(min(average),4) as minavg
+		  FROM BP_analyze_daily_rate_case  
+		 WHERE cnt > 4 
+		    <!-- 
+		    <choose>
+			 <when test='searchEx != null and searchEx !="" and searchEx == "Y"'>
+			 <choose>
+			 <when test='weekDayChart1 == "Y"'><![CDATA[AND base<=98.9]]></when>
+			 <when test='weekDayChart2 == "Y"'><![CDATA[AND base >= 101]]></when>
+			 <otherwise>
+			 <![CDATA[AND (base<=98.9 or base >= 101)]]>
+			 </otherwise>
+			 </choose>
+			 </when>
+			 <otherwise>
+			 AND base between 99.0 and 100.9  
+			 </otherwise>
+		   </choose>-->
+	       <include refid="whereCondition"/>
+	       <if test='searchCode == "O" and noticeOrgan != null and noticeOrgan !=""'>
+	       and code = 'O' and NoticeOrgan = #{noticeOrgan}
+	       </if>
+	       <if test='searchCode == "LO" and local1 != null and local1 !=""'>
+	       and code = 'LO' and local = SUBSTR(#{local1}, 1, 2)+0 
+	       </if>
+	       <if test='searchCode == "LI" and license != null and license !=""'>
+	       and code = 'LI' and license = #{license}
+	       </if>
+	</select>
+	
+	<!-- 조건별 > 실시간 > 최대최소 구하기 -->
+	<select id="getSearchRealChartValue" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getSearchRealChartValue] */
+		 SELECT FORMAT(max(average+0),4) as maxavg,FORMAT(min(average+0),4) as minavg
+		  FROM (<include refid="getRealOrgList"/>) as a  
+		 WHERE cnt > 4 
+	</select>
+	
+	<!-- 국방부, 한국과학기술정보연구원 실시간 데이터 조회 -->
+	<sql id="getRealOrgList">
+	select OpenBidTimeTxt  as day, base, cnt
+	,FORMAT(get_average_number_org2(OpenBidTimeTxt,base,#{noticeOrgan},#{startRate},#{endRate}),4) as average
+	FROM (
+	  select OpenBidTimeTxt, TRUNCATE(base,1) base,count(*) cnt
+	    from (
+	        select from_unixtime(OpenBidTime,'%Y%m%d') as OpenBidTimeTxt,TRUNCATE(IF(pp.prePrice,pp.prePrice,nb.prePrice) /IF(pp.basePrice,pp.basePrice,nb.basePrice) *100 ,4) base
+	        FROM TNoticeBase_Con AS nb 
+	        , TPrePrice_Con AS pp 
+	        , TJoin_Bid_Con jb 
+	        WHERE pp.Notice_Number = nb.NoticeNumber 
+	        AND jb.Notice_Number = pp.Notice_Number 
+	        AND isResult = 'Y' 
+	        <if test='report_cd == "Y" and searchYear != null and searchYear !=""'>
+			<!-- 년도 -->
+			AND OpenBidTime BETWEEN UNIX_TIMESTAMP(CONCAT(#{searchYear},'-01-01')) AND UNIX_TIMESTAMP(last_day(CONCAT(#{searchYear},'-12-01'))) +86399
+			</if>
+			<if test='report_cd == "M" and searchMonth1 != null and searchMonth1 !="" and searchMonth2 != null and searchMonth2 !=""'>
+			<!-- 월간 -->
+			AND OpenBidTime BETWEEN UNIX_TIMESTAMP(CONCAT(#{searchMonth1},'-01')) AND UNIX_TIMESTAMP(last_day(CONCAT(#{searchMonth2},'-01'))) +86399
+			</if>
+			<if test='report_cd == "D" and searchStartDay  != null and searchStartDay  !="" and searchEndDay  != null and searchEndDay  !=""'>
+			<!-- 일간 -->
+			AND OpenBidTime BETWEEN UNIX_TIMESTAMP(#{searchStartDay}) AND UNIX_TIMESTAMP(#{searchEndDay}) +86399
+			</if>
+	        <![CDATA[
+	        and nb.Per_LowLimit >= #{startRate} and nb.Per_HighLimit <= #{endRate} and nb.NoticeOrgan = #{noticeOrgan}
+	                         AND nb.NoticeChasu = 
+	    	              (SELECT MAX(NoticeChasu) AS NoticeChasu 
+	                     FROM TNoticeBase_Con 
+	                     WHERE NoticeNumber = nb.NoticeNumber
+	    	              )
+	    #고액건
+	    #AND nb.AssumPrice >= 1000000000
+	    ) a 
+	  group by TRUNCATE(base,1)
+	)T
+	where base is not null
+	]]>
+	</sql>
+	
+	<!-- vip 사용유무 -->
+	<select id="getCount" parameterType="paramMap" resultType="int">
+		/* [SQLID: VipAnalysis.getCount] */
+		SELECT count(*)
+		FROM BP_member_public_new
+		where mp_num=#{mpNum}
+		 <![CDATA[and vip_end_time >= SYSDATE()]]>
+		and vip_end_time is not null
+		and vip_yn = 'Y'
+	</select>
+	
+	<!-- 낙찰정보 -->
+	<select id="getAnalysisAnnouncementList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: VipAnalysis.getAnalysisAnnouncementList] */
+		SELECT from_unixtime(OpenBidTime,'%Y%m%d') day, confirmRateString AS base, count(*) AS cnt, NoticeOrgan 
+		FROM (        
+        SELECT nb.number
+             , nb.noticeName
+             , nb.noticeNumber
+             , nb.noticeChasu
+             , nb.organOrder             
+             , nb.closeBidTime
+             , nb.bidJoinFinishTime
+             , nb.OpenBidTime            
+             , nb.Result_price
+             , nb.Result_Base_Price
+             , nb.Result_Pre_Price
+             , case when nb.Result_Pre_Price = 0 then ((nb.PrePrice/nb.BasePrice)*100) 
+               else ((nb.Result_Pre_Price/nb.Result_Base_Price)*100) end confirmRateString
+             , nb.PrePrice            
+             ,nb.BasePrice
+             ,nb.NoticeOrgan
+         FROM TNoticeBase_Con nb
+         WHERE 1 = 1
+        <include refid="wheregetAnalysisAnnouncementList"/>
+		
+            and nb.result_price > 0
+	 
+	 ) a where confirmRateString is not null
+     group by confirmRateString
+	</select>
+	
+	<!-- 분석 공고 검색 조건 -->
+	<sql id="wheregetAnalysisAnnouncementList">
+		<!-- 기본조건 -->
+	       AND EXISTS 
+	       (SELECT mb_num 
+	         FROM BP_mybox 
+	        WHERE BP_mybox.KeyBaseTable = nb.Number 
+	              AND mb_part=0    
+	              AND exists
+	              (SELECT mp_num 
+	                FROM BP_member_public_new 
+	               WHERE BP_mybox.mb_user_num=BP_member_public_new.mp_num 
+	                     AND mp_ask_ser = 'ser_bidin' 
+	              ) 
+	              AND exists
+	              (SELECT idx 
+	                FROM My_Analyze_Company 
+	               WHERE BP_mybox.mb_user_num=My_Analyze_Company.Member_Number 
+	                     AND exists 
+	                     (SELECT idx 
+	                       FROM admin_staff 
+	                      WHERE My_Analyze_Company.Admin_Idx=admin_staff.idx 
+                            <![CDATA[
+                            AND IsStaff<>'N'
+                            ]]>
+	                     ) 
+	              )
+	       ) 
+         
+		
+		<!-- 시작 기간 설정 -->
+		<if test="startTime != null">
+			<choose>
+				<when test='searchDateType == "openBidTime"'>
+                <![CDATA[
+                AND nb.OpenBidTime > #{startTime}
+	            ]]>
+				</when>
+				<when test='searchDateType == "closeBidTime"'>
+                <![CDATA[
+                AND nb.CloseBidTime > #{startTime}
+	            ]]>
+				
+				</when>
+				<when test='searchDateType == "inputTime"'>
+                <![CDATA[
+                AND nb.InputTime > #{startTime}
+	            ]]>
+				</when>
+				<when test='searchDateType == "bidJoinFinishTime"'>
+                <![CDATA[
+                AND nb.bidJoinFinishTime > #{startTime}
+	            ]]>
+				</when>
+				<otherwise>
+                <![CDATA[
+                AND nb.OpenBidTime > #{startTime}
+	            ]]>
+				</otherwise>
+			</choose>
+		</if>
+		<!-- 종료 기간 설정 -->
+		<if test="endTime != null">
+			<choose>
+				<when test='searchDateType == "openBidTime"'>
+                <![CDATA[
+                AND nb.OpenBidTime < #{endTime}
+	            ]]>
+				</when>
+				<when test='searchDateType == "closeBidTime"'>
+                <![CDATA[
+                AND nb.CloseBidTime < #{endTime}
+	            ]]>
+				
+				</when>
+				<when test='searchDateType == "inputTime"'>
+                <![CDATA[
+                AND nb.InputTime < #{endTime}
+	            ]]>
+				</when>
+				<when test='searchDateType == "bidJoinFinishTime"'>
+                <![CDATA[
+                AND nb.bidJoinFinishTime < #{endTime}
+	            ]]>
+				</when>
+				<otherwise>
+                <![CDATA[
+                AND nb.OpenBidTime < #{endTime}
+	            ]]>
+				</otherwise>
+			</choose>
+		</if>
+		<!-- 발주처 검색 -->
+		<if test='noticeOrgan != null and noticeOrgan != ""'>
+          AND nb.NoticeOrgan = #{noticeOrgan}
+		</if>
+		<!-- 추정가격 -->
+		<if test='AssumPrice != null and AssumPrice != ""'>
+          AND nb.AssumPrice = #{AssumPrice}
+		</if>
+	</sql>
+	
+	<!-- 낙찰사정율 통계저장 -->
+ 	<insert id="insertAnalysisDay" parameterType="paramMap">
+	/* [SQLID: VipAnalysis.insertAnalysisDay] */
+		INSERT INTO BP_analyze_daily_rate(day, base, cnt, NoticeOrgan)
+		VALUES (#{day}, #{base}, #{cnt}, #{noticeOrgan})
+ 	</insert>
+
+</mapper>

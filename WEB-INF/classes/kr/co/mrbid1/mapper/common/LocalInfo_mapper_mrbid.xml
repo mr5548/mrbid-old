@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    지역 정보와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="LocalInfo">
+
+	<!-- 시도 지역 정보 간단 목록 조회 -->
+	<select id="getLocalSidoSimpleList" resultType="resultDataMap">
+        /* [SQLID: LocalInfo.getLocalSidoSimpleList] */
+        SELECT DISTINCT( Local1 ) AS local1
+             , CONCAT(SUBSTRING( Code, 1, 2 ), '00') AS code
+          FROM TLocalInfo
+         WHERE Local1 <![CDATA[<>]]> ''
+         ORDER BY Code
+	</select>
+
+	<!-- 시군구 지역 정보 간단 목록 조회 -->
+	<select id="getLocalSigunguSimpleList" parameterType="string" resultType="resultDataMap">
+        /* [SQLID: LocalInfo.getLocalSigunguSimpleList] */
+        SELECT Local2 AS local2
+             , CONCAT('', Code) AS code
+          FROM TLocalInfo
+         WHERE Code like CONCAT( #{code} , '%')
+           AND Local2 <![CDATA[<>]]> ''
+           order by Local2
+	</select>
+	
+	<!-- 시군구 지역 정보 간단 목록 조회 -->
+	<select id="getLocalSigunguSimpleList2" parameterType="string" resultType="resultDataMap">
+        /* [SQLID: LocalInfo.getLocalSigunguSimpleList2] */
+        SELECT case when Local2 <![CDATA[<>]]> '' then Local2 else Local1 end AS local2
+             , CONCAT('', Code) AS code
+          FROM TLocalInfo
+         WHERE Code like CONCAT( #{code} , '%')
+         order by Local2
+	</select>
+
+	<!-- 지역 정보 조회 -->
+	<select id="getLocalInfo" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: LocalInfo.getLocalInfo] */
+        SELECT Local1 AS local1
+             , Local2 AS local2
+             , Code AS code
+             , cast(Code as char) as charCode
+          FROM TLocalInfo
+         WHERE Local1 = #{local1}
+         <choose>
+         	<when test="local2 != null">
+           	AND Local2 = #{local2}
+         	</when>
+         	<otherwise>
+         	AND Local2 = ''
+         	</otherwise>
+         </choose>
+	</select>
+
+	<!-- 관내조회(도내 지역명으로 조회) -->
+	<select id="getLocal2SimpleList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: LocalInfo.getLocal2SimpleList] */
+        SELECT Local1 AS local1
+              , Local2 AS local2
+        	  , CONCAT(Local1,' - ',Local2) AS local3
+              , CODE AS code
+          FROM TLocalInfo
+         WHERE Local1 = #{local}
+         AND Local2 != ''
+         OR Local2 LIKE CONCAT(#{local},'%')
+	</select>
+</mapper>

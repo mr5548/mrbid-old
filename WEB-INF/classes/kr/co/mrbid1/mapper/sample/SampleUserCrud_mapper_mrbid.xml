@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    샘플 회원과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="SampleUserCrud">
+
+	<!-- 샘플 회원 목록 조회 -->
+	<select id="listSampleUser" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: SampleUserCrudMapper.listSampleUser] */
+		SELECT U.IDX
+			  ,USER_NAME
+			  ,USER_AGE
+			  ,DESCRIPTION
+		  FROM SAMPLE_USER U
+		 WHERE 1 = 1
+	    <if test="searchKeyword != null">
+	        <choose>
+	            <when test="searchCondition == 1">
+	               AND U.USER_NAME LIKE '%'|| #{searchKeyword} ||'%'
+	            </when>
+	            <otherwise>
+	               AND U.DESCRIPTION LIKE '%'|| #{searchKeyword} ||'%'
+	            </otherwise>
+	        </choose>
+		</if>
+		 ORDER BY U.IDX DESC
+		<if test="pageIndex != null and pageSize != null">
+         LIMIT #{pageSize} OFFSET #{pageIndex}
+		</if>
+	</select>
+
+	<!-- 샘플 회원 조회 -->
+	<select id="getSampleUser" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: SampleUserCrudMapper.getSampleUser] */
+		SELECT U.IDX
+			  ,USER_NAME
+			  ,USER_AGE
+			  ,DESCRIPTION
+		  FROM SAMPLE_USER U
+         WHERE U.IDX = #{idx}
+	</select>
+	
+	<!-- 샘플 회원 개수 조회 -->
+	<select id="countSampleUser" parameterType="paramMap" resultType="int">
+        /* [SQLID: SampleUserCrudMapper.countSampleUser] */
+		SELECT COUNT(*)
+		  FROM SAMPLE_USER U
+		 WHERE 1 = 1
+	    <if test="searchKeyword != null">
+	        <choose>
+	            <when test="searchCondition == 1">
+	               AND U.USER_NAME LIKE '%'|| #{searchKeyword} ||'%'
+	            </when>
+	            <otherwise>
+	               AND U.DESCRIPTION LIKE '%'|| #{searchKeyword} ||'%'
+	            </otherwise>
+	        </choose>
+		</if>
+	</select>
+
+	<!-- 샘플 회원 업데이트 -->
+	<update id="updateSampleUser" parameterType="paramMap">
+        /* [SQLID: SampleUserCrudMapper.updateSampleUser] */
+		UPDATE SAMPLE_USER U
+		   SET U.USER_NAME = #{user_name}
+			  ,U.USER_AGE = #{user_age}
+			  ,U.DESCRIPTION = #{description}
+		 WHERE U.IDX = #{idx}
+	</update>
+
+	<!-- 샘플 회원 등록 -->
+	<insert id="insertSampleUser" parameterType="paramMap">
+        /* [SQLID: SampleUserCrudMapper.insertSampleUser] */
+		INSERT INTO SAMPLE_USER
+		(
+			IDX
+			,USER_NAME
+			,USER_AGE
+			,DESCRIPTION
+		)
+		VALUES
+		(
+			#{idx}
+			,#{user_name}
+			,#{user_age}
+			,#{description}
+		)
+	</insert>
+
+	<!-- 샘플 회원 삭제 -->
+	<delete id="deleteSampleUser" parameterType="paramMap">
+        /* [SQLID: SampleUserCrudMapper.deleteSampleUser] */
+		DELETE FROM SAMPLE_USER
+		 WHERE IDX = #{idx}
+	</delete>
+
+</mapper>

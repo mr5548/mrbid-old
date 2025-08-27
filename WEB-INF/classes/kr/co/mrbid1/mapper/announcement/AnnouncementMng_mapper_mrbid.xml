@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    공고 관리와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="AnnouncementMng">
+
+	<!-- 분석관리에서 공고수정히스토리 등록 -->
+	<insert id="insertNoticeCheckHistory" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertNoticeCheckHistory] */
+        INSERT INTO NoticeCheckHistory
+        (
+            Number   -- 공고 고유번호
+            ,Admin   -- 관리자 이름
+            ,regdate -- 수정일자
+            ,gubun   -- 관리자 소속 (검수팀, 분석팀)
+            ,part    -- 0:시설, 1:용역, 2:구매
+            ,lowlim  -- 낙찰하한율
+            ,per1    -- 사정율 최저
+            ,per2    -- 사정율 최고
+            ,Price   -- 기초 금액
+        )
+        VALUES
+        (
+            #{number}   -- 공고 고유번호
+            ,#{admin}   -- 관리자 이름
+            ,NOW()      -- 수정일자
+            ,#{gubun}   -- 관리자 소속 (검수팀, 분석팀)
+            ,#{part}    -- 0 : 시설, 1 : 용역, 2 : 구매
+            ,#{lowlim}  -- 낙찰하한율
+            ,#{per1}    -- 사정율 최저
+            ,#{per2}    -- 사정율 최고
+            ,#{basePrice}   -- 기초 금액
+        )
+	</insert>
+
+	<!-- 공고 기초 데이터 등록 -->
+	<insert id="insertNoticeBase" parameterType="paramMap" >
+        <selectKey keyProperty="number" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertNoticeBaseKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertNoticeBase] */
+        INSERT INTO 
+        <choose>
+        <when test='testTable!=null and testTable == "Y"'>TNoticeBase_Con_Test</when>
+        <otherwise>TNoticeBase_Con</otherwise>
+        </choose>
+        
+        (
+        <![CDATA[
+            BidType              -- 입찰분류(0=>전자, 1=>방문)
+            ,NoticeType           -- 입찰분류2(0:일반, 1:정정, 2:취소)
+            ,ContractMethod       -- TContractMethod 의 Number 값 (1등급… 7등급…취소…일괄…지명…제한경쟁)
+            ,NoticeOrgan          -- 공고 기관
+            ,NoticeName           -- 공고 이름
+            ,NoticeNumber         -- 입찰 공고 번호
+            ,NoticeChasu          -- 입찰 공고 차수
+            ,BidJoinFinishTime    -- 입찰참가자격등록마감일시
+            ,CloseBidTime         -- 입찰마감일시
+            ,OpenBidTime          -- 개찰입찰일시
+            ,StartBidTime         -- 입찰개시일시
+            ,OrganOrder           -- 발주공고기관
+            ,OrganReal            -- 실수요기관
+            ,BasePrice            -- 기초금액
+            ,A_price			  -- A값
+            ,costPrice			  -- 순공사원가
+            ,AssumPrice           -- 추정가격
+            ,Notice_LowLimit      -- 하한율
+            ,Per_LowLimit         -- 사정률(낮은값)
+            ,Per_HighLimit        -- 사정률(높은값)
+            ,Notice_Item_Memo     -- 메모
+            ,Notice_Memo          -- 특이사항
+            ,Notice_Check_YN      -- 자체 검수 여부
+            ,EvaluationStandard   -- 평가기준
+            ,CoWorkAccept         -- 공동수급협정서접수여부
+            ,AreaCode             -- 지역코드(접근성)
+            ,ExplainLimit         -- 현필여부(0->아님,1->현필)
+            ,ExplainPlace         -- 현장설명장소
+            ,ExplainTime          -- 현장설명일시
+            ,ExplainPlaceAddr     -- 현장주소
+            ,InputType            -- 나라장터 : 0, 나라장터 외부 : 0, 기타발주처 : 1
+            ,InputTime            -- 등록일시
+            ,Update_Time          -- 갱신일
+            ,indexField           -- Order By를 하지 않기위한 인덱스(9999999999 - OpenBidTime)
+            ,Ana_Check_State      -- 검수여부
+            ,Ana_Admin_Name       -- 자체 검수한 사람 이름
+            ,Ana_Check_Date       -- 자체 검수 시간
+        ]]>
+        <if test='NoticeDocument != null and NoticeDocument != ""'>
+        	,NoticeDocument
+        </if>
+        )
+        VALUES
+        (
+        <![CDATA[
+            #{bidType}              -- 입찰분류(0=>전자, 1=>방문)
+            ,#{noticeType}           -- 입찰분류2(0:일반, 1:정정, 2:취소)
+            ,#{contractMethod}       -- TContractMethod 의 Number 값 (1등급… 7등급…취소…일괄…지명…제한경쟁)
+            ,#{noticeOrgan}          -- 공고 기관
+            ,#{noticeName}           -- 공고 이름
+            ,#{noticeNumber}         -- 입찰 공고 번호
+            ,#{noticeChasu}          -- 입찰 공고 차수
+            
+            ]]>
+        	<choose>
+        		<when test='bidJoinFinishTimeDate != null and bidJoinFinishTimeDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{bidJoinFinishTimeDate},' ',#{bidJoinFinishTimeHour},':',#{bidJoinFinishTimeMin})) -- 입찰참가자격등록마감일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        	<choose>
+        		<when test='closeBidTimeDate != null and closeBidTimeDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{closeBidTimeDate},' ',#{closeBidTimeHour},':',#{closeBidTimeMin}))                -- 입찰마감일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        	<choose>
+        		<when test='openBidTimeDate != null and openBidTimeDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{openBidTimeDate},' ',#{openBidTimeHour},':',#{openBidTimeMin}))                   -- 개찰입찰일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+             <choose>
+        		<when test='startBidTimeDate != null and startBidTimeDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{startBidTimeDate},' ',#{startBidTimeHour},':',#{startBidTimeMin}))                -- 입찰개시일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+            <![CDATA[
+            
+            ,#{organOrder}           -- 발주공고기관
+            ,#{organReal}            -- 실수요기관
+            ,#{basePrice}            -- 기초금액
+            ,#{aPrice}				 -- A값
+            ,#{costPrice}			 -- 순공사원가
+            ,#{assumPrice}           -- 추정가격
+            ,#{noticeLowLimit}       -- 하한율
+            ,#{perLowLimit}          -- 사정률(낮은값)
+            ,#{perHighLimit}         -- 사정률(높은값)
+            ,#{noticeItemMemo}       -- 메모
+            ,#{noticeMemo}           -- 특이사항
+            ,#{noticeCheckYn}        -- 자체 검수 여부
+            ,#{evaluationStandard}   -- 평가기준
+            ,#{coWorkAccept}         -- 공동수급협정서접수여부
+            ,CONCAT(SUBSTR(#{area1}, 1, 2), IFNULL(SUBSTR(#{area2}, 3, 2), '00')) -- 지역코드(접근성)
+            ,IFNULL(#{explainLimit}, '0') -- 현필여부(0->아님,1->현필) 
+            ,#{explainPlace}         -- 현장설명장소
+        ]]>
+        	<choose>
+        		<when test='explainTimeDate != null and explainTimeDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{explainTimeDate}, ' ',#{explainTimeHour},':',#{explainTimeMin})) -- 현장설명일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        <![CDATA[
+            ,#{explainPlaceAddr}     -- 현장주소
+            ,#{inputType}            -- 나라장터 : 0, 나라장터 외부 : 0, 기타발주처 : 1
+            ,UNIX_TIMESTAMP()        -- 등록일시
+            ,UNIX_TIMESTAMP()        -- 갱신일
+            
+            ]]>
+        	<choose>
+        		<when test='openBidTimeDate != null and openBidTimeDate != ""'>
+		    		,9999999999 - IFNULL(UNIX_TIMESTAMP(CONCAT(#{openBidTimeDate}, ' ',#{openBidTimeHour},':',#{openBidTimeMin})), 0) -- Order By를 하지 않기위한 인덱스(9999999999 - OpenBidTime)
+            	</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        <![CDATA[
+            ,#{anaCheckState}        -- 검수여부
+            ,#{anaAdminName}         -- 자체 검수한 사람 이름
+            ,UNIX_TIMESTAMP()        -- 자체 검수 시간
+        ]]>
+        <if test='NoticeDocument != null and NoticeDocument != ""'>
+        	,#{NoticeDocument}
+        </if>
+        )
+	</insert>
+	
+	<!-- api > 최종낙찰자 -->
+	<insert id="insertNoticeBaseFinal" parameterType="paramMap" >
+	<!-- INSERT INTO TNoticeBase_Final
+	(NoticeNumber, Company_Name, Company_Number, Boss_Name, Update_Time, NoticeChasu) 
+	VALUES (#{bidNtceNo}, #{bidwinnrNm}, #{bidwinnrBizno}, #{bidwinnrCeoNm},sysdate(), #{bidNtceOrd}) -->
+	INSERT INTO TNoticeBase_Final
+	(NoticeNumber, Company_Name, Company_Number, Boss_Name, Update_Time, NoticeChasu) 
+	VALUES (#{bidNtceNo}, #{bidwinnrNm}, #{bidwinnrBizno}, #{bidwinnrCeoNm},sysdate(), #{bidNtceOrd})
+    ON DUPLICATE KEY UPDATE NoticeNumber = #{bidNtceNo}
+	</insert>
+	
+	
+
+	<!--
+		공고 기초 데이터 수정
+		- 무슨 똥배짱으로 그랬는지는 모르겠지만 업데이트 대상 필드가 text로 제공 안됨
+		  무슨 말이냐면 Form에서 날라오는 파라미터가 다 Hidden 처리 되고 사용자가 수정할 text박스가 제공 안됨. 왜 날리는건지...
+		- 기존 공고 정보 날라갈까 우려되어 Null처리로 변경함. (뺏다가 나중에 넣을려면 SQL 수정해야 하므로...)
+	-->
+	<update id="updateNoticeBase" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeBase] */
+        UPDATE TNoticeBase_Con
+           SET BidType            = #{bidType}              -- 입찰분류(0=>전자, 1=>방문)
+              ,NoticeType         = #{noticeType}           -- 입찰분류2(0 : 일반, 1 : 정정, 2 : 취소)
+              ,ContractMethod     = #{contractMethod}       -- TContractMethod 의 Number 값 (1등급… 7등급…취소…일괄…지명…제한경쟁)
+              ,NoticeOrgan        = #{noticeOrgan}          -- 공고 기관
+              ,NoticeName         = #{noticeName}           -- 공고 이름
+              ,NoticeNumber       = #{noticeNumber}         -- 입찰 공고 번호
+              ,NoticeChasu        = IFNULL(#{noticeChasu}, NoticeChasu) -- 입찰 공고 차수
+	        	<if test='bidJoinFinishTimeDate != null and bidJoinFinishTimeDate != ""'>
+			            ,BidJoinFinishTime  = UNIX_TIMESTAMP(CONCAT(#{bidJoinFinishTimeDate}, ' ',#{bidJoinFinishTimeHour},':',#{bidJoinFinishTimeMin}))    -- 입찰참가자격등록마감일시
+	        	</if>
+	        	<if test='closeBidTimeDate != null and closeBidTimeDate != ""'>
+			            ,CloseBidTime       = UNIX_TIMESTAMP(CONCAT(#{closeBidTimeDate}, ' ',#{closeBidTimeHour},':',#{closeBidTimeMin}))         -- 입찰마감일시
+	        	</if>
+	        	<if test='openBidTimeDate != null and openBidTimeDate != ""'>
+			            ,OpenBidTime        = UNIX_TIMESTAMP(CONCAT(#{openBidTimeDate}, ' ',#{openBidTimeHour},':',#{openBidTimeMin}))          -- 개찰입찰일시
+	        	</if>
+	        	<if test='startBidTimeDate != null and startBidTimeDate != ""'>
+			            ,StartBidTime       = UNIX_TIMESTAMP(CONCAT(#{startBidTimeDate}, ' ',#{startBidTimeHour},':',#{startBidTimeMin}))         -- 입찰개시일시
+	        	</if>
+
+              ,OrganOrder         = #{organOrder}           -- 발주공고기관
+              ,OrganReal          = #{organReal}            -- 실수요기관
+              ,BasePrice          = #{basePrice}            -- 기초금액
+              ,A_price			  = #{aPrice}				-- A값
+              ,costPrice		  = #{costPrice}			-- 순공사원가
+              ,AssumPrice         = #{assumPrice}           -- 추정가격
+              ,Notice_LowLimit    = #{noticeLowLimit}       -- 하한율
+              ,Per_LowLimit       = #{perLowLimit}          -- 사정률(낮은값)
+              ,Per_HighLimit      = #{perHighLimit}         -- 사정률(높은값)
+              ,Notice_Item_Memo   = #{noticeItemMemo}       -- 메모
+              ,Notice_Memo        = IFNULL(#{noticeMemo}, Notice_Memo) -- 특이사항
+              ,Notice_Check_YN    = #{noticeCheckYn}        -- 원문 검수 여부
+              ,EvaluationStandard = #{evaluationStandard}   -- 평가기준
+              ,CoWorkAccept       = #{coWorkAccept}         -- 공동수급협정서접수여부
+              ,AreaCode           = CONCAT(SUBSTR(#{area1}, 1, 2), IFNULL(SUBSTR(#{area2}, 3, 2), '00')) -- 지역코드(접근성)
+              ,ExplainLimit       = IFNULL(#{explainLimit}, '0') -- 현필여부(0->아님,1->현필)
+              ,ExplainPlace       = #{explainPlace}         -- 현장설명장소
+       		<if test='explainTimeDate != null and explainTimeDate != ""'>
+              ,ExplainTime        = UNIX_TIMESTAMP(CONCAT(#{explainTimeDate}, ' ',#{explainTimeHour},':',#{explainTimeMin}))          -- 현장설명일시
+       		</if>
+              ,ExplainPlaceAddr   = #{explainPlaceAddr}     -- 현장주소
+              ,InputType          = IFNULL(#{inputType}, InputType) -- 나라장터 : 0, 나라장터 외부 : 0, 기타발주처 : 1
+              ,Update_Time        = UNIX_TIMESTAMP()        -- 갱신일
+              
+              <if test='openBidTimeDate != null and openBidTimeDate != ""'>
+				  	,indexField         = 9999999999 - IFNULL(UNIX_TIMESTAMP(CONCAT(#{openBidTimeDate}, ' ',#{openBidTimeHour},':',#{openBidTimeMin})), 0)   -- Order By를 하지 않기위한 인덱스(9999999999 - OpenBidTime)
+	          </if>
+              ,Ana_Check_State    = #{anaCheckState}        -- 자체 검수 여부
+              ,Ana_Admin_Name     = #{anaAdminName}         -- 자체 검수한 사람 이름
+              ,Ana_Check_Date     = UNIX_TIMESTAMP()        -- 자체 검수 시간
+         WHERE Number = #{number}
+	</update>
+	
+	<!-- 공고 기초금액 데이터 결과 수정 -->
+	<update id="updateNoticeBaseAmount" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeBaseAmount] */
+        UPDATE 
+           <choose>
+	        <when test='testTable!=null and testTable == "Y"'>TNoticeBase_Con_Test</when>
+	        <otherwise>TNoticeBase_Con</otherwise>
+	       </choose>
+           SET basePrice = replace(#{basePrice},',','')         -- 기초금액
+           ,BasePrice_YN = #{BasePrice_YN}
+           <if test='A_price !=null and A_price !="0"'>           
+           ,A_price = #{A_price} -- A값
+           </if>
+           <if test='costPrice !=null and costPrice !="0"'>           
+           ,costPrice = #{costPrice} -- 순공사원가
+           </if>
+           <if test='BasePrice_YN != null and BasePrice_YN =="Y"'>
+           ,BasePrice_Update = sysdate()
+           </if>
+           <if test='perLowLimit !=null and perLowLimit !="0"'>
+           	   ,Per_LowLimit       = #{perLowLimit}          -- 사정률(낮은값)
+           </if>
+           <if test='perHighLimit !=null and perHighLimit !="0"'>
+               ,Per_HighLimit      = #{perHighLimit}         -- 사정률(높은값)
+           </if>
+         WHERE Number = #{number}
+	</update>
+
+	<!-- 공고 기초 데이터 결과 수정 -->
+	<update id="updateNoticeBaseResult" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeBaseResult] */
+        UPDATE TNoticeBase_Con
+           SET isResult        = 'Y'
+           	   ,charger		   = #{name}			  -- 담당자 명
+           <if test='companyName !=null and companyName !=""'>
+              ,Company_Name    = #{companyName}       -- 1순위 업체 회사명
+              ,Result_Price    = #{resultPrice}       -- 1순위 업체 투찰가
+              <if test='companyNumber !=null and companyNumber!=""'>
+              ,Company_Number  = #{companyNumber}     -- 1순위 업체 사업자 번호
+              </if>
+              ,Boss_Name       = #{bossName}          -- 1순위 업체 사장 이름
+            </if>
+            <if test='totalJoiner !=null and totalJoiner !=""'>
+            ,Total_Joiner = #{totalJoiner}
+            </if>
+            <if test='basePrice !=null and basePrice !=""'>
+            ,Result_Base_Price = replace(#{basePrice},',','')
+            </if>
+            <if test='prePrice !=null and prePrice !=""'>
+            ,Result_Pre_Price = replace(#{prePrice},',','')
+            </if>
+         WHERE Number = #{number}
+	</update>
+
+	<!-- 공고 개찰 결과 수정 -->
+	<update id="updateNoticeBaseSuccessBidStatus" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeBaseSuccessBidStatus] */
+        UPDATE TNoticeBase_Con
+           SET Company_Name    = #{noticeStatus}      -- 1순위 업체 회사명 (개찰결과가 수정 될때 상태를 여기다 넣습니다. ㅡ,.ㅡ)
+              ,isResult        = 'Y'                  -- 개찰 여부
+         WHERE Number = #{number}
+	</update>
+	
+	<!-- 취소공고 상태 변경 -->
+	<update id="updateNoticeBaseNoticeType" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeBaseNoticeType] */
+        UPDATE TNoticeBase_Con
+           SET NoticeType = #{noticeType}, NoticeChasu = #{noticeChasu}      
+         WHERE Number = #{number}
+	</update>
+	
+	<!--공고 개찰결과 수정 : 재입찰일 경우 mybox 정보 수정  -->
+	<update id="updateNoticeBaseSuccessBidStatusForMybox">
+		/* [SQLID: AnnouncementMng.updateNoticeBaseSuccessBidStatusForMybox] */
+		UPDATE BP_mybox
+		   SET mb_chkprice = 0
+		 WHERE KeyBaseTable = #{number}
+	</update>
+	
+	<update id="updateNoticeBaseDocument" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeBaseDocument] */
+        UPDATE 
+        <choose>
+        	<when test='testTable!=null and testTable == "Y"'>TNoticeBase_Con_Test</when>
+        	<otherwise>TNoticeBase_Con</otherwise>
+        </choose>
+           SET NoticeDocument     = #{NoticeDocument}     
+         WHERE NoticeNumber = #{noticeNumber}
+         <if test='noticeChasu!=null and noticeChasu!=""'>
+         AND NoticeChasu = #{noticeChasu}
+         </if>
+	</update>
+	
+
+	<!-- 공고 기초 데이터 삭제 -->
+	<delete id="deleteNoticeBase" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeBase] */
+        DELETE FROM TNoticeBase_Con
+         WHERE Number = #{number}
+	</delete>
+	
+	<!-- 공고 참여 업체 등록 -->
+	<insert id="insertJoinCompany" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertJoinCompany] */
+        INSERT INTO TJoin_Bid_Con
+        (
+            Notice_Number       -- 입찰 공고 번호
+            ,LowLimit           -- 하한율
+            ,Rank_List          -- 참여업체 투찰정보
+        )
+        VALUES
+        (
+            #{noticeNumber}     -- 입찰 공고 번호
+            ,#{lowLimit}        -- 하한율
+            ,#{rankList}        -- 참여업체 투찰정보
+        )
+	</insert>
+
+	<!-- 공고 참여 업체 수정 -->
+	<update id="updateJoinCompany" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateJoinCompany] */
+        UPDATE TJoin_Bid_Con
+           SET LowLimit       = #{lowLimit}    -- 하한율
+              ,Rank_list      = #{rankList}    -- 참여업체 투찰정보
+         WHERE Notice_Number  = #{noticeNumber} 
+	</update>
+	
+	<!-- 공고 참여 업체 삭제 -->
+	<delete id="deleteJoinCompany" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteJoinCompany] */
+        DELETE FROM TJoin_Bid_Con
+         WHERE Notice_Number  = #{noticeNumber} 
+	</delete>
+	
+	<!-- 최종 개찰 정보 삭제 -->
+	<delete id="deleteFinalResult" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteFinalResult] */
+        DELETE FROM TNoticeBase_Final
+         WHERE NoticeNumber  = #{noticeNumber} 
+	</delete>
+	
+	<!-- 공고 기초 데이터 결과 수정 > 개찰결과 삭제시 -->
+	<update id="deleteNoticeBaseResult" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeBaseResult] */
+        UPDATE TNoticeBase_Con
+           SET isResult        = 'N'
+              ,Company_Name    = null      -- 1순위 업체 회사명
+              ,Result_Price    = 0       -- 1순위 업체 투찰가
+              ,Company_Number  = null     -- 1순위 업체 사업자 번호
+              ,Boss_Name       = null       -- 1순위 업체 사장 이름
+         WHERE Number = #{number}
+	</update>
+	
+	<!-- 복수 예가 등록 -->
+	<insert id="insertPrePrice" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertPrePrice] */
+        INSERT INTO TPrePrice_Con
+        (
+            Notice_Number  -- 공고번호
+            ,Price1        -- 1번 복수예가
+            ,Price2        -- 2번 복수예가
+            ,Price3        -- 3번 복수예가
+            ,Price4        -- 4번 복수예가
+            ,Price5        -- 5번 복수예가
+            ,Price6        -- 6번 복수예가
+            ,Price7        -- 7번 복수예가
+            ,Price8        -- 8번 복수예가
+            ,Price9        -- 9번 복수예가
+            ,Price10       -- 10번 복수예가
+            ,Price11       -- 11번 복수예가
+            ,Price12       -- 12번 복수예가
+            ,Price13       -- 13번 복수예가
+            ,Price14       -- 14번 복수예가
+            ,Price15       -- 15번 복수예가
+            <!--
+            	로직에 따라 별도로 구성하는게 맞지만 관리 효율을 위해 하나의 SQL에서 처리
+            	결과 등록시에는 반드시 파라미터를 세팅 해줘야함.
+             -->
+            ,Percentage1   -- 1번 복수예가 백분율
+            ,Percentage2   -- 2번 복수예가 백분율
+            ,Percentage3   -- 3번 복수예가 백분율
+            ,Percentage4   -- 4번 복수예가 백분율
+            ,Percentage5   -- 5번 복수예가 백분율
+            ,Percentage6   -- 6번 복수예가 백분율
+            ,Percentage7   -- 7번 복수예가 백분율
+            ,Percentage8   -- 8번 복수예가 백분율
+            ,Percentage9   -- 9번 복수예가 백분율
+            ,Percentage10  -- 10번 복수예가 백분율
+            ,Percentage11  -- 11번 복수예가 백분율
+            ,Percentage12  -- 12번 복수예가 백분율
+            ,Percentage13  -- 13번 복수예가 백분율
+            ,Percentage14  -- 14번 복수예가 백분율
+            ,Percentage15  -- 15번 복수예가 백분율
+            <if test='isResult != null and isResult == "Y"'>
+            ,Count1        -- 1번 복수예가 선택수
+            ,Count2        -- 2번 복수예가 선택수
+            ,Count3        -- 3번 복수예가 선택수
+            ,Count4        -- 4번 복수예가 선택수
+            ,Count5        -- 5번 복수예가 선택수
+            ,Count6        -- 6번 복수예가 선택수
+            ,Count7        -- 7번 복수예가 선택수
+            ,Count8        -- 8번 복수예가 선택수
+            ,Count9        -- 9번 복수예가 선택수
+            ,Count10       -- 10번 복수예가 선택수
+            ,Count11       -- 11번 복수예가 선택수
+            ,Count12       -- 12번 복수예가 선택수
+            ,Count13       -- 13번 복수예가 선택수
+            ,Count14       -- 14번 복수예가 선택수
+            ,Count15       -- 15번 복수예가 선택수
+            ,PrePrice      -- 예정 금액
+            ,BasePrice     -- 기초 금액
+            ,Name          -- 담당자
+            ,OrderName     -- 발주 기관
+            </if>
+        )
+        VALUES
+        (
+            #{noticeNumber}  -- 공고번호
+            ,#{price1}        -- 1번 복수예가
+            ,#{price2}        -- 2번 복수예가
+            ,#{price3}        -- 3번 복수예가
+            ,#{price4}        -- 4번 복수예가
+            ,#{price5}        -- 5번 복수예가
+            ,#{price6}        -- 6번 복수예가
+            ,#{price7}        -- 7번 복수예가
+            ,#{price8}        -- 8번 복수예가
+            ,#{price9}        -- 9번 복수예가
+            ,#{price10}       -- 10번 복수예가
+            ,#{price11}       -- 11번 복수예가
+            ,#{price12}       -- 12번 복수예가
+            ,#{price13}       -- 13번 복수예가
+            ,#{price14}       -- 14번 복수예가
+            ,#{price15}       -- 15번 복수예가
+            ,IFNULL(TRUNCATE(#{price1} / #{basePrice} * 100 ,4),0)  -- 1번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price2} / #{basePrice} * 100 ,4),0)   -- 2번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price3} / #{basePrice} * 100 ,4),0)   -- 3번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price4} / #{basePrice} * 100 ,4),0)   -- 4번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price5} / #{basePrice} * 100 ,4),0)   -- 5번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price6} / #{basePrice} * 100 ,4),0)   -- 6번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price7} / #{basePrice} * 100 ,4),0)   -- 7번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price8} / #{basePrice} * 100 ,4),0)   -- 8번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price9} / #{basePrice} * 100 ,4),0)   -- 9번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price10} / #{basePrice} * 100 ,4),0)  -- 10번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price11} / #{basePrice} * 100 ,4),0)  -- 11번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price12} / #{basePrice} * 100 ,4),0)  -- 12번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price13} / #{basePrice} * 100 ,4),0)  -- 13번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price14} / #{basePrice} * 100 ,4),0)  -- 14번 복수예가 백분율
+            ,IFNULL(TRUNCATE(#{price15} / #{basePrice} * 100 ,4),0)  -- 15번 복수예가 백분율
+            <if test='isResult != null and isResult == "Y"'>
+            ,#{count1}        -- 1번 복수예가 선택수
+            ,#{count2}        -- 2번 복수예가 선택수
+            ,#{count3}        -- 3번 복수예가 선택수
+            ,#{count4}        -- 4번 복수예가 선택수
+            ,#{count5}        -- 5번 복수예가 선택수
+            ,#{count6}        -- 6번 복수예가 선택수
+            ,#{count7}        -- 7번 복수예가 선택수
+            ,#{count8}        -- 8번 복수예가 선택수
+            ,#{count9}        -- 9번 복수예가 선택수
+            ,#{count10}       -- 10번 복수예가 선택수
+            ,#{count11}       -- 11번 복수예가 선택수
+            ,#{count12}       -- 12번 복수예가 선택수
+            ,#{count13}       -- 13번 복수예가 선택수
+            ,#{count14}       -- 14번 복수예가 선택수
+            ,#{count15}       -- 15번 복수예가 선택수
+            ,#{prePrice}      -- 예정 금액
+            ,#{basePrice}     -- 기초 금액
+            ,#{name}          -- 담당자
+            ,#{orderName}     -- 발주 기관
+            </if>
+        )
+	</insert>
+	
+	<!-- 개찰입력 서버에서 insert -->
+	<insert id="insertTResultHst" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertTResultHst] */
+        INSERT INTO TResultHst
+        (
+            Notice_Number  -- 공고번호
+            ,RegDt
+        )
+        VALUES
+        (
+            #{noticeNumber}  -- 공고번호
+            ,sysdate()
+        )
+	</insert>
+
+	<!-- 복수 예가 수정 -->
+	<update id="updatePrePrice" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updatePrePrice] */
+        UPDATE TPrePrice_Con
+           SET Price1  = #{price1}        -- 1번 복수예가
+              ,Price2  = #{price2}        -- 2번 복수예가
+              ,Price3  = #{price3}        -- 3번 복수예가
+              ,Price4  = #{price4}        -- 4번 복수예가
+              ,Price5  = #{price5}        -- 5번 복수예가
+              ,Price6  = #{price6}        -- 6번 복수예가
+              ,Price7  = #{price7}        -- 7번 복수예가
+              ,Price8  = #{price8}        -- 8번 복수예가
+              ,Price9  = #{price9}        -- 9번 복수예가
+              ,Price10 = #{price10}       -- 10번 복수예가
+              ,Price11 = #{price11}       -- 11번 복수예가
+              ,Price12 = #{price12}       -- 12번 복수예가
+              ,Price13 = #{price13}       -- 13번 복수예가
+              ,Price14 = #{price14}       -- 14번 복수예가
+              ,Price15 = #{price15}       -- 15번 복수예가
+            <!--
+            	로직에 따라 별도로 구성하는게 맞지만 관리 효율을 위해 하나의 SQL에서 처리
+            	결과 등록시에는 반드시 파라미터를 세팅 해줘야함.
+             -->
+            ,Percentage1  = IFNULL(TRUNCATE(#{price1} / #{basePrice} * 100 ,4),0)   -- 1번 복수예가 백분율
+            ,Percentage2  = IFNULL(TRUNCATE(#{price2} / #{basePrice} * 100 ,4),0)   -- 2번 복수예가 백분율
+            ,Percentage3  = IFNULL(TRUNCATE(#{price3} / #{basePrice} * 100 ,4),0)   -- 3번 복수예가 백분율
+            ,Percentage4  = IFNULL(TRUNCATE(#{price4} / #{basePrice} * 100 ,4),0)   -- 4번 복수예가 백분율
+            ,Percentage5  = IFNULL(TRUNCATE(#{price5} / #{basePrice} * 100 ,4),0)   -- 5번 복수예가 백분율
+            ,Percentage6  = IFNULL(TRUNCATE(#{price6} / #{basePrice} * 100 ,4),0)   -- 6번 복수예가 백분율
+            ,Percentage7  = IFNULL(TRUNCATE(#{price7} / #{basePrice} * 100 ,4),0)   -- 7번 복수예가 백분율
+            ,Percentage8  = IFNULL(TRUNCATE(#{price8} / #{basePrice} * 100 ,4),0)  -- 8번 복수예가 백분율
+            ,Percentage9  = IFNULL(TRUNCATE(#{price9} / #{basePrice} * 100 ,4),0)   -- 9번 복수예가 백분율
+            ,Percentage10 = IFNULL(TRUNCATE(#{price10} / #{basePrice} * 100 ,4),0)  -- 10번 복수예가 백분율
+            ,Percentage11 = IFNULL(TRUNCATE(#{price11} / #{basePrice} * 100 ,4),0)  -- 11번 복수예가 백분율
+            ,Percentage12 = IFNULL(TRUNCATE(#{price12} / #{basePrice} * 100 ,4),0)  -- 12번 복수예가 백분율
+            ,Percentage13 = IFNULL(TRUNCATE(#{price13} / #{basePrice} * 100 ,4),0)  -- 13번 복수예가 백분율
+            ,Percentage14 = IFNULL(TRUNCATE(#{price14} / #{basePrice} * 100 ,4),0)  -- 14번 복수예가 백분율
+            ,Percentage15 = IFNULL(TRUNCATE(#{price15} / #{basePrice} * 100 ,4),0)  -- 15번 복수예가 백분율
+            <if test='isResult != null and isResult == "Y"'>
+            ,Count1       = #{count1}        -- 1번 복수예가 선택수
+            ,Count2       = #{count2}        -- 2번 복수예가 선택수
+            ,Count3       = #{count3}        -- 3번 복수예가 선택수
+            ,Count4       = #{count4}        -- 4번 복수예가 선택수
+            ,Count5       = #{count5}        -- 5번 복수예가 선택수
+            ,Count6       = #{count6}        -- 6번 복수예가 선택수
+            ,Count7       = #{count7}        -- 7번 복수예가 선택수
+            ,Count8       = #{count8}        -- 8번 복수예가 선택수
+            ,Count9       = #{count9}        -- 9번 복수예가 선택수
+            ,Count10      = #{count10}       -- 10번 복수예가 선택수
+            ,Count11      = #{count11}       -- 11번 복수예가 선택수
+            ,Count12      = #{count12}       -- 12번 복수예가 선택수
+            ,Count13      = #{count13}       -- 13번 복수예가 선택수
+            ,Count14      = #{count14}       -- 14번 복수예가 선택수
+            ,Count15      = #{count15}       -- 15번 복수예가 선택수
+            ,PrePrice     = #{prePrice}      -- 예정 금액
+            ,BasePrice    = #{basePrice}     -- 기초 금액
+            ,Name         = #{name}          -- 담당자
+            ,OrderName    = #{orderName}     -- 발주 기관
+            </if>
+        WHERE Notice_Number = #{noticeNumber}
+	</update>
+
+	<!-- 복수 예가 삭제 -->
+	<delete id="deletePrePrice" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deletePrePrice] */
+        DELETE FROM TPrePrice_Con
+        WHERE Notice_Number = #{noticeNumber}
+	</delete>
+
+	<!-- 제한 업종 등록 -->
+	<insert id="insertNoticeLicense" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertNoticeLicense] */
+        INSERT INTO 
+        <choose>
+        <when test='testTable!=null and testTable == "Y"'>TNoticeLicense_Con_Test</when>
+        <otherwise>TNoticeLicense_Con</otherwise>
+        </choose>
+        (
+            KeyBaseTable -- 공고 고유번호
+            ,CODE        -- 면허코드
+        )
+        VALUES
+        (
+            #{keyBaseTable} -- 공고 고유번호
+            ,#{code}        -- 면허코드
+        )
+	</insert>
+
+	<!-- 제한 업종 삭제 -->
+	<delete id="deleteNoticeLicense" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeLicense] */
+        DELETE FROM TNoticeLicense_Con
+         WHERE KeyBaseTable = #{keyBaseTable} 
+	</delete>
+
+	<!-- 제한 지역 등록 -->
+	<insert id="insertNoticeLocal" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertNoticeLocal] */
+        INSERT INTO 
+        <choose>
+        <when test='testTable!=null and testTable == "Y"'>TNoticeLocal_Con_Test</when>
+        <otherwise>TNoticeLocal_Con</otherwise>
+        </choose>
+        (
+            KeyBaseTable -- 공고 고유번호
+            ,Code1      -- 지역코드 앞 두자리
+            <if test='code2 != null and code2 != ""'>
+            ,Code2      -- 지역코드 뒤 두자리
+            </if>
+        )
+        VALUES
+        (
+            #{keyBaseTable} -- 공고 고유번호
+            ,#{code1}       -- 지역코드 앞 두자리
+            <if test='code2 != null and code2 != ""'>
+            ,#{code2}       -- 지역코드 뒤 두자리
+            </if>
+        )
+	</insert>
+
+	<!-- 제한 지역 삭제 -->
+	<delete id="deleteNoticeLocal" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeLocal] */
+        DELETE FROM TNoticeLocal_Con
+         WHERE KeyBaseTable = #{keyBaseTable} 
+	</delete>
+
+	<!-- 공고 원문 등록 -->
+	<insert id="insertNoticeDetailManual" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertNoticeDetailManual] */
+        INSERT INTO TNoticeDetail_Manual_Con
+        (
+            KeyBaseTable  -- 공고 고유번호
+            ,NoticeNote   -- 공고상세조회
+            ,Contents     -- 공고내용
+        )
+        VALUES
+        (
+            #{keyBaseTable}  -- 공고 고유번호
+            ,#{noticeNote}   -- 공고상세조회
+            ,#{contents}     -- 공고내용
+        )
+	</insert>
+
+	<!-- 공고 원문 수정 -->
+	<update id="updateNoticeDetailManual" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeDetailManual] */
+        UPDATE TNoticeDetail_Manual_Con
+           SET NoticeNote = #{noticeNote} -- 공고상세조회
+              ,Contents = #{contents}     -- 공고내용
+         WHERE KeyBaseTable = #{keyBaseTable} 
+	</update>
+
+	<!-- 공고 원문 삭제 -->
+	<delete id="deleteNoticeDetailManual" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeDetailManual] */
+        DELETE FROM TNoticeDetail_Manual_Con
+         WHERE KeyBaseTable = #{keyBaseTable} 
+	</delete>
+
+	<!-- 공고 원문 추가 등록 -->
+	<insert id="insertNoticeOriginal" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertNoticeOriginal] */
+        INSERT INTO TNoticeOriginal_Con
+        (
+            KeyBaseTable    -- 공고 고유번호
+            ,Original_Text  -- 공고 원문
+        )
+        VALUES
+        (
+            #{keyBaseTable}    -- 공고 고유번호
+            ,#{originalText}   -- 공고 원문
+        )
+	</insert>
+
+	<!-- 공고 원문 추가 수정 -->
+	<update id="updateNoticeOriginal" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateNoticeOriginal] */
+        UPDATE TNoticeOriginal_Con
+           SET Original_Text = #{originalText}   -- 공고 원문
+         WHERE KeyBaseTable = #{keyBaseTable}
+	</update>
+
+	<!-- 공고 원문 추가 삭제 -->
+	<delete id="deleteNoticeOriginal" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeOriginal] */
+        DELETE FROM TNoticeOriginal_Con
+         WHERE KeyBaseTable = #{keyBaseTable}
+	</delete>
+
+	<!-- 공고 파일 등록 -->
+	<insert id="insertNoticeFile" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertNoticeFile] */
+        INSERT INTO TNoticeFile
+        (
+            KeyBaseTable -- 공고 고유번호
+            ,NoticePart  -- 공고타입 (0 : Con, 1 : Ser, 2 : Pro)
+            ,FilePath    -- 파일절대경로
+            ,FileName    -- 파일명
+        )
+        VALUES
+        (
+            #{keyBaseTable} -- 공고 고유번호
+            ,#{noticePart}  -- 공고타입 (0 : Con, 1 : Ser, 2 : Pro)
+            ,#{filePath}    -- 파일절대경로
+            ,#{fileName}    -- 파일명
+        )
+	</insert>
+
+	<!-- 공고 전체 파일 삭제 -->
+	<delete id="deleteNoticeFileAll" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeFileAll] */
+        DELETE FROM TNoticeFile
+         WHERE KeyBaseTable = #{keyBaseTable} -- 공고 고유번호
+	</delete>
+
+	<!-- 파일경로 목록으로 공고 파일 삭제 -->
+	<delete id="deleteNoticeFileByFilePathList" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteNoticeFileByFilePathList] */
+        DELETE FROM TNoticeFile
+         WHERE KeyBaseTable = #{keyBaseTable} -- 공고 고유번호
+		<if test="delFilePathList != null">
+           AND FilePath IN -- 파일절대경로
+	       <foreach collection="delFilePathList" item="item" index="index" separator="," open="(" close=")">
+	           #{item}
+	       </foreach>
+		</if>
+	</delete>
+
+	<!-- 공고 기본 설정 수정 -->
+	<update id="updateIsCurrent" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateIsCurrent] */
+        UPDATE TNoticeBase_Con 
+           SET isCurrent = CASE WHEN Number = #{number} THEN 'Y' ELSE 'N' END 
+         WHERE NoticeNumber = #{noticeNumber}
+	</update>
+
+	<!-- 공고 중요 설정 수정 -->
+	<update id="updateIsImportance" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateIsImportance] */
+        UPDATE TNoticeBase_Con
+           SET isImportance = #{isImportance}
+         WHERE Number = #{number}
+	</update>
+	
+	<insert id="insertTCompanyNumberPosition" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertTCompanyNumberPosition] */
+		INSERT IGNORE INTO TCompany_Number_Position
+		            (Number,
+		             Company_Number,
+		             Notice_Number,
+		             OpenBidTime,
+		             WritePrice,
+		             POSITION,
+		             Etc,
+		             TYPE,
+		             Choice_Number)
+		VALUES (#{Number},
+		        #{Company_Number},
+		        #{Notice_Number},
+		        #{OpenBidTime},
+		        #{WritePrice},
+		        #{Position},
+		        #{Etc},
+		        #{Type},
+		        #{Choice_Number})
+        </insert>
+        
+	<delete id="deleteTCompanyNumberPosition" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteTCompanyNumberPosition] */
+		DELETE FROM TCompany_Number_Position WHERE Notice_Number = #{Notice_Number}
+	</delete>
+        
+</mapper>

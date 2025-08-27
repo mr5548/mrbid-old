@@ -1,0 +1,24 @@
+@charset "utf-8";
+
+/* Add style */
+/*******************************************************************************
+  point style
+*******************************************************************************/
+.point_div {font-weight:bold;font-size:14px;height:50px;margin-top:8px;text-decoration: none;}
+.point_div_01 {float:left;padding-left:110px;width:100%;}
+.point_div_02 {float:left;padding-top:17px;padding-left:110px;width:100%;}
+.point_div1{float:left;height:200px;padding:0 5px;text-align:center}
+.point_div1_01{margin-top:15px;height:150px}
+.point_div2{float:left;background:gray;text-align:center;width:1px;height:200px}
+.point_de {font-size: 15px;font-weight: bold;color: #ab121c;text-decoration: none;}
+.point_te {font-size: 15px;font-weight: bold;color: #414040;font-family:Dotum;text-decoration: none;}
+#point_type1:active{
+    background-color: yellow;
+}
+
+
+/*******************************************************************************
+  event style, 2016.01.07
+*******************************************************************************/
+.event_dialog{background:url(/resources/front/images/event/cm20000214.jpg) no-repeat;background-size: cover;background-position:0 -100px;}
+.event_dialogp{width:150px;position: relative;top:200px;left:120px;font:bold 30px tahoma;color:#6fcab6;}

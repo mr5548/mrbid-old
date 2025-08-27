@@ -1,0 +1,11 @@
+@charset "utf-8";
+
+/* Add style */
+
+/* 지역별실적 div */
+.local_result_main {float:left; width:130px; margin-left:3px;}
+.local_result_sub {height:23px; padding:10px; font-weight:bold; font-size:14px; color:#092c4c;}
+.local_result_border { border:#09F solid 1px;}
+.local_result_border_notop { border-left:#a8cef1 solid 1px; border-right:#a8cef1 solid 1px; border-bottom:#a8cef1 solid 1px;}
+.local_result_bgt {background:#78b8f4;}
+.local_result_bgc {background:#bee0ff;}

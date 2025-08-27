@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ehcache>
+    
+    <diskStore path="java.io.tmpdir"/>
+
+	<!-- 기본 캐쉬 세팅 -->
+    <defaultCache
+            maxElementsInMemory="10000"
+            eternal="false"
+            timeToIdleSeconds="120"
+            timeToLiveSeconds="120"
+            overflowToDisk="true"
+            diskPersistent="false"
+            diskExpiryThreadIntervalSeconds="120"
+            memoryStoreEvictionPolicy="LRU"
+            />
+            
+    <!-- 메뉴 캐쉬 세팅 -->
+    <cache name="menuCache"
+            maxElementsInMemory="1000"
+            eternal="false"
+            overflowToDisk="false"
+            timeToIdleSeconds="0"
+            timeToLiveSeconds="0"
+            memoryStoreEvictionPolicy="LRU" />
+    
+    <!-- GNB 캐쉬 세팅 -->
+    <cache name="gnbCache"
+            maxElementsInMemory="200"
+            eternal="false"
+            overflowToDisk="false"
+            timeToIdleSeconds="0"
+            timeToLiveSeconds="0"
+            memoryStoreEvictionPolicy="LRU" />
+    
+    <!-- LNB 캐쉬 세팅 -->
+    <cache name="lnbCache"
+            maxElementsInMemory="600"
+            eternal="false"
+            overflowToDisk="false"
+            timeToIdleSeconds="0"
+            timeToLiveSeconds="0"
+            memoryStoreEvictionPolicy="LRU" />
+    
+    <!-- URL 캐쉬 세팅 -->
+    <cache name="urlCache"
+            maxElementsInMemory="2000"
+            eternal="false"
+            overflowToDisk="false"
+            timeToIdleSeconds="0"
+            timeToLiveSeconds="0"
+            memoryStoreEvictionPolicy="LRU" />
+
+	<!-- 메뉴 그룹 권한 캐쉬 세팅 -->
+    <cache name="menuGroupAuthCache"
+            maxElementsInMemory="2000"
+            eternal="false"
+            overflowToDisk="false"
+            timeToIdleSeconds="0"
+            timeToLiveSeconds="0"
+            memoryStoreEvictionPolicy="LRU" />
+
+	<!-- 메뉴 그룹 캐쉬 세팅 -->
+    <cache name="menuGroupCache"
+            maxElementsInMemory="2000"
+            eternal="false"
+            overflowToDisk="false"
+            timeToIdleSeconds="0"
+            timeToLiveSeconds="0"
+            memoryStoreEvictionPolicy="LRU" />
+            
+</ehcache>

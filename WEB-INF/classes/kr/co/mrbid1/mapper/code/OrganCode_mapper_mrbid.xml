@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    발주처코드 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="OrganCode">
+	
+	<sql id="searchOrganCondition">
+		<if test='searchKey !=null and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchKey == "organName"'>AND OrganName like concat(#{searchKeyword},'%') </when>
+			</choose>
+		</if>
+	</sql>
+	
+	<!-- 발주처 total coount-->
+	<select id="getOrganListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: OrganCode.getOrganListTotalCount] */
+        SELECT count(*)
+		  FROM TNotice_Organs 
+		WHERE Idx > 0
+		<include refid="searchOrganCondition"/>
+	</select>
+	
+	<!-- 발주처 목록 조회 -->
+	<select id="getOrganList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: OrganCode.getOrganList] */
+        SELECT Idx as idx,
+				OrganKey as organKey,
+				OrganName as organName,
+				nStart,
+				nEnd,
+				lowtype,
+				url,
+				shortName
+		  FROM TNotice_Organs 
+		WHERE Idx > 0
+		<include refid="searchOrganCondition"/>
+ 	
+	</select>
+	<!-- 발주처 그룹목록 -->
+	<select id="getOrganGroupList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: OrganCode.getOrganGroupList] */
+
+	</select>
+	
+	<!-- 발주처조회 -->
+	<select id="getOrgan" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: OrganCode.getOrgan] */
+        SELECT Idx as idx,
+				OrganKey as organKey,
+				OrganName as organName,
+				nStart,
+				nEnd,
+				lowtype,
+				url,
+				shortName
+		  FROM TNotice_Organs 
+		WHERE Idx > 0
+		<if test='idx != null and idx != ""'>
+		AND  Idx= #{idx}
+		</if>
+		<if test='organKey != null and organKey != ""'>
+		AND  OrganKey= #{organKey}
+		</if>
+		<if test='organName != null and organName != ""'>
+		AND  OrganName= #{organName}
+		</if>
+	</select>
+	
+	<insert id="insertOrgan" parameterType="paramMap">
+        /* [SQLID: OrganCode.insertOrgan] */
+		<![CDATA[
+			INSERT INTO TNotice_Organs (OrganKey,OrganName,nStart,nEnd,url, shortName)
+			VALUES (#{organKey},#{organName},#{nStart},#{nEnd},#{url}, #{shortName})	
+	    	]]>
+	</insert>
+	<update id="updateOrgan" parameterType="paramMap">
+        /* [SQLID: OrganCode.updateOrgan] */
+			UPDATE TNotice_Organs
+			   SET  OrganKey = #{organKey}
+			   		, OrganName = #{organName}
+			   		, nStart = #{nStart}
+			   		, nEnd = #{nEnd}
+			   		, url = #{url}
+			   		, shortName = #{shortName}
+			WHERE Idx = #{idx}
+	</update>
+	
+	<delete id="deleteOrgan" parameterType="paramMap">
+        /* [SQLID: OrganCode.deleteOrgan] */
+		DELETE FROM TNotice_Organs WHERE Idx = #{idx}
+	</delete>
+
+</mapper>

@@ -1,0 +1,524 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>www.mrbid1.co.kr</groupId>
+	<artifactId>www.mrbid1.co.kr</artifactId>
+	<packaging>war</packaging>
+	<version>1.0.0</version>
+	<url>http://www.mrbid1.co.kr</url>
+
+	<properties>
+		<java-version>1.6</java-version>
+		<!-- Egov version -->
+		<!-- <m2eclipse.wtp.contextRoot>/</m2eclipse.wtp.contextRoot> -->
+		<anselm.egov.version>1.0.19-SNAPSHOT</anselm.egov.version>
+		<servlet.version>2.5</servlet.version>
+	</properties>
+	
+	<!-- Profiles -->
+	<profiles>
+		<profile>
+			<!-- 개발서버 -->
+			<id>local</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<environment>local</environment>
+			</properties>
+		</profile>
+		<profile>
+			<!-- 테스트서버 -->
+			<id>dev</id>
+			<properties>
+				<environment>dev</environment>
+				
+				<!-- 접속 정보 -->
+				<remote.user>mrbid1</remote.user>
+				<remote.password>ceo@anselm</remote.password>
+				<remote.ip>115.68.13.116</remote.ip>
+				<remote.ssh.port>22</remote.ssh.port>
+				<remote.ftp.port>21</remote.ftp.port>
+				
+				<remote.was.shutdown.sleep.time>10</remote.was.shutdown.sleep.time>
+				
+				<!-- 프로젝트 경로 -->
+				<remote.path>/home/mrbid1</remote.path>
+				<remote.path.base.documentRoot>/www</remote.path.base.documentRoot>
+				<remote.path.base.tomcatHome>/tomcat</remote.path.base.tomcatHome>
+				<remote.path.base.build>/build</remote.path.base.build>
+				<remote.path.documentRoot>${remote.path.base.documentRoot}</remote.path.documentRoot>
+				<remote.path.tomcatHome>${remote.path.base.tomcatHome}</remote.path.tomcatHome>
+				<remote.path.build>${remote.path.base.build}</remote.path.build>
+				
+				<!-- 실행 스크립트 -->
+				<remote.exec.init>source ~/.bash_profile;</remote.exec.init>
+				<remote.exec.build.make>mkdir ${remote.path}${remote.path.build};</remote.exec.build.make>
+				<remote.exec.build.extract>mkdir ${remote.path}${remote.path.build}/temp; cd ${remote.path}${remote.path.build}/temp; jar xf ../${project.name}-${project.version}.war;</remote.exec.build.extract>
+				<remote.exec.build.del>rm -rf ${remote.path}${remote.path.build}</remote.exec.build.del>
+				<remote.exec.webapp.copy>cp -r ${remote.path}${remote.path.build}/temp/* ${remote.path}${remote.path.documentRoot};</remote.exec.webapp.copy>
+				<remote.exec.was.startup>cd ${remote.path}${remote.path.tomcatHome}/bin/; ./startup.sh;</remote.exec.was.startup>
+				<remote.exec.was.shutdown>cd ${remote.path}${remote.path.tomcatHome}/bin/; ./shutdown.sh;</remote.exec.was.shutdown>
+			</properties>
+		</profile>
+		<profile>
+			<!-- 운영서버 -->
+			<id>prod</id>
+			<properties>
+				<environment>prod</environment>
+				
+				<!-- 접속 정보 -->
+				<remote.user>mrbid1</remote.user>
+				<remote.password>sksepgozldgkwlak</remote.password>
+				<remote.ip>115.68.13.171</remote.ip>
+				<remote.ssh.port>22</remote.ssh.port>
+				<remote.ftp.port>21</remote.ftp.port>
+				
+				<remote.was.shutdown.sleep.time>10</remote.was.shutdown.sleep.time>
+				
+				<!-- 프로젝트 경로 -->
+				<remote.path>/home/mrbid1</remote.path>
+				<remote.path.base.documentRoot>/www</remote.path.base.documentRoot>
+				<remote.path.base.tomcatHome>/tomcat</remote.path.base.tomcatHome>
+				<remote.path.base.build>/build</remote.path.base.build>
+				<remote.path.documentRoot>${remote.path.base.documentRoot}</remote.path.documentRoot>
+				<remote.path.tomcatHome>${remote.path.base.tomcatHome}</remote.path.tomcatHome>
+				<remote.path.build>${remote.path.base.build}</remote.path.build>
+				
+				<!-- 실행 스크립트 -->
+				<remote.exec.init>source ~/.bash_profile;</remote.exec.init>
+				<remote.exec.build.make>mkdir ${remote.path}${remote.path.build};</remote.exec.build.make>
+				<remote.exec.build.extract>mkdir ${remote.path}${remote.path.build}/temp; cd ${remote.path}${remote.path.build}/temp; jar xf ../${project.name}-${project.version}.war;</remote.exec.build.extract>
+				<remote.exec.build.del>rm -rf ${remote.path}${remote.path.build}</remote.exec.build.del>
+				<remote.exec.webapp.copy>cp -r ${remote.path}${remote.path.build}/temp/* ${remote.path}${remote.path.documentRoot};</remote.exec.webapp.copy>
+				<remote.exec.was.startup>cd ${remote.path}${remote.path.tomcatHome}/bin/; ./startup.sh;</remote.exec.was.startup>
+				<remote.exec.was.shutdown>cd ${remote.path}${remote.path.tomcatHome}/bin/; ./shutdown.sh;</remote.exec.was.shutdown>
+			</properties>
+		</profile>
+	</profiles>
+
+	<!-- 빌드 정의 -->
+	<!-- [메이븐] 생명 주기
+		- validate : 현재 설정과 POM의 내용이 유효한지 확인한다. 이 과정은 POM.XML 파일 트리 구조를 검증한다.
+		- ** initialize : 빌드 사이클에서 수행할 주요 작업 이전에 초기화를 할 수 있는 순간 
+		- * generate-sources : 코드 생성기가 이 다음의 단계들에서 컴파일 되고 처리할 소스 코드를 생성하기 시작하는 순간
+		- * process-sources : 소스의 파싱, 수정, 변경을 제공한다. 일반 코드 또는 생성된 코드 모두 여기서 처리한다. 
+		- ** generate-resources : 소스 코드가 아닌 리소스를 생성하는 단계. 보통 메타데이터 파일과 설정 파일을 포함한다. 
+		- ** process-resources : 이전 과정의 소스 코드가 아닌 리소스 파일들을 다룬다. 이 단계에서 리소스 파일들이 수정, 변경 재배치 된다. 
+		- *** compile : 소스 코드를 컴파일한다. 컴파일된 클래스들은 카깃 디렉터리 트리 구조에에 저장된다. 
+		- process-classes : 클래스 파일 변환과 개선 단계를 다룬다. 바이트 코드 위버(weaver)와 instrument 도구가 동작하는 단계다.
+		- generate-test-sources : 단위 테스트 코드를 생성하는 모조가 동작하는 순간
+		- process-test-sources : 컴파일하기 전에 테스트 소스 코드에 필요한 작업을 수행한다. 이 단계에서 소스 코드는 수정, 변환 또는 복사될 수 있다. 
+		- generate-test-resources : 테스트 관련 리소스 생성을 허용한다. 
+		- process-test-resources : 테스트 관련 리소소의 처리, 변환, 재배치가 가능하다. 
+		- test-compile : 단위 테스트 소스 코드를 컴파일한다. 
+		- test : 컴파일된 단위 테스트를 싱행하고 그 결과를 표시한다. 
+		- ** package : 실행 가능한 바이너리 파일들을 JAR나 WAR 같은 배포용 압축 파일로 묶는다. 
+		- pre-integration-test : 통합 테스트를 준비한다. 이 경우 통합 테스트는 실제 배치 환경의 코드를 테스트 하는 것을 말한다. 이 단계에서 위에서 묶은 압축 파일을 서버에 배치할 수 있다. 
+		- integration-test : 실제 통합 테스트를 수행한다. 
+		- post-integration-test : 통합 테스트 준비 상태를 해제한다. 이것은 테스트 환경의 리셋 또는 재초기화 과정을 포함할 수 있다. 
+		- verify : 배치 가능한 압축 파일의 무결성과 유효성을 검증한다. 이 과정 이후에 압축 파일들이 설치 된다. 
+		- *** install : 압축 파일을 로컬 메이븐 디렉터리에 추가한다. 이로 인해 이것에 의존하는 다른 모듈들을 사용할 수 있게 된다. 
+		- *** deploy : 압축 파일을 원격 메이븐 디렉터리에 추가한다. 더 많은 사용자들이 이 artifact를 사용할 수 있게 된다. -->
+	<build>
+
+		<!-- 자바 소스 폴더 -->
+		<sourceDirectory>${project.basedir}/src/main/java</sourceDirectory>
+
+<!-- 		<outputDirectory>${project.basedir}/build/classes</outputDirectory> -->
+
+		<resources>
+			<!-- 기본 설정 파일 -->
+			<resource>
+				<directory>${project.basedir}/src/main/resources</directory>
+			</resource>
+			<!-- SQL 파일 -->
+			<resource>
+				<directory>${project.basedir}/src/main/sql</directory>
+			</resource>
+			<resource>
+				<directory>${project.basedir}/profile/${environment}</directory>
+			</resource>
+		</resources>
+
+		<plugins>
+
+			<!-- 컴파일 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.1</version>
+				<executions>
+					<execution>
+						<id>complie application source</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<source>${java-version}</source>
+							<target>${java-version}</target>
+							<!-- <compilerArgument>-verbose</compilerArgument> -->
+							<showWarnings>true</showWarnings>
+							<showDeprecation>true</showDeprecation>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- War 패키징 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-war-plugin</artifactId>
+				<version>2.4</version>
+				<configuration>
+					<webappDirectory>${project.build.directory}/webapp</webappDirectory>
+					<warSourceDirectory>${project.basedir}/webapp</warSourceDirectory>
+					<warSourceExcludes>upload/**,WEB-INF/lib/**,WEB-INF/classes/**,META-INF/context.xml</warSourceExcludes>
+					<warName>${project.name}-${project.version}</warName>
+					<webResources>
+						<!-- class 파일 -->
+						<resource>
+							<directory>${project.build.outputDirectory}</directory>
+							<targetPath>WEB-INF/classes</targetPath>
+							<includes>
+								<include>resources/**</include>
+							</includes>
+						</resource>
+					</webResources>
+					<webXml>webapp/WEB-INF/web.xml</webXml>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-eclipse-plugin</artifactId>
+				<version>2.9</version>
+				<configuration>
+					<additionalProjectnatures>
+						<projectnature>org.springframework.ide.eclipse.core.springnature</projectnature>
+					</additionalProjectnatures>
+					<additionalBuildcommands>
+						<buildcommand>org.springframework.ide.eclipse.core.springbuilder</buildcommand>
+					</additionalBuildcommands>
+					<downloadSources>true</downloadSources>
+					<downloadJavadocs>true</downloadJavadocs>
+					<wtpversion>2.5</wtpversion>
+					<wtpContextName>/</wtpContextName>
+				</configuration>
+			</plugin>
+
+			<!-- surefire 파일 생성을 하지 않음 단위테스트 skip -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>2.14.1</version>
+				<configuration>
+					<skip>true</skip>
+					<skipTests>true</skipTests>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<version>1.7</version>
+				<executions>
+
+					<execution>
+						<id>war-install</id>
+						<phase>install</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<taskdef resource="net/sf/antcontrib/antlib.xml" classpathref="maven.plugin.classpath" />
+
+								<echo message="[Webapps Install...]" />
+								
+								<echo message="1. Upload Application Source File(WAR)" />
+								
+								<!-- Build 폴더 생성 -->
+								<echo message="1-1. Make Build Folder" />
+								
+								<sshexec host="${remote.ip}" username="${remote.user}"
+									password="${remote.password}" trust="yes" failonerror="no"
+									port="${remote.ssh.port}" command="${remote.exec.init} ${remote.exec.build.make}" />
+								
+								<!-- War 파일 업로드 -->
+								<echo message="1-2. Upload..." />
+
+								<ftp action="send" server="${remote.ip}" remotedir="${remote.path.build}"
+									userid="${remote.user}" password="${remote.password}" depends="yes" passive="yes"
+									verbose="yes">
+									<fileset dir="${project.build.directory}">
+										<include name="${project.name}-${project.version}.war" />
+									</fileset>
+								</ftp>
+								
+								<echo message="2. Deploy Webapps" />
+								
+								<!-- WAR 파일 압축 해제 -->
+								<echo message="2-1. Extract..." />
+								
+								<sshexec host="${remote.ip}" username="${remote.user}"
+									password="${remote.password}" trust="yes" failonerror="no"
+									port="${remote.ssh.port}" command="${remote.exec.init} ${remote.exec.build.extract}" />
+
+								<!-- Tomcat 종료 -->
+								<echo message="2-2. Tomcat Shutown..." />
+
+								<sshexec host="${remote.ip}" username="${remote.user}"
+									password="${remote.password}" trust="yes" failonerror="no"
+									port="${remote.ssh.port}" command="${remote.exec.init} ${remote.exec.was.shutdown}" />
+
+								<sleep seconds="${remote.was.shutdown.sleep.time}" />
+										
+								<!-- 기존 파일 삭제 -->
+								<echo message="2-3. Delete Document Root" />
+								
+								<ftp action="del" server="${remote.ip}" remotedir="${remote.path.documentRoot}"
+									userid="${remote.user}" password="${remote.password}" passive="yes"
+									skipFailedTransfers="true" ignoreNoncriticalErrors="true">
+									<fileset>
+										<include name="**/**" />
+										<exclude name="upload/**" />
+										<exclude name="download/**" />
+										<exclude name="exception/**" />
+									</fileset>
+								</ftp>
+
+								<ftp action="rmdir" server="${remote.ip}" remotedir="${remote.path.documentRoot}"
+									userid="${remote.user}" password="${remote.password}" passive="yes"
+									skipFailedTransfers="true" ignoreNoncriticalErrors="true">
+									<fileset>
+										<include name="**/**" />
+										<exclude name="upload/**" />
+										<exclude name="download/**" />
+										<exclude name="exception/**" />
+									</fileset>
+								</ftp>
+								
+								<!-- Webapp 파일 복사 -->
+								<echo message="2-4. Copy Document..." />
+								
+								<sshexec host="${remote.ip}" username="${remote.user}"
+									password="${remote.password}" trust="yes" failonerror="no"
+									port="${remote.ssh.port}" command="${remote.exec.init} ${remote.exec.webapp.copy}" />
+
+								<!-- Tomcat 시작 -->
+								<echo message="2-5. Tomcat Startup..." />
+								
+								<sshexec host="${remote.ip}" username="${remote.user}"
+									password="${remote.password}" trust="yes" failonerror="no"
+									port="${remote.ssh.port}" command="${remote.exec.init} ${remote.exec.was.startup}" />
+										
+								<!-- 임시 파일 삭제 -->
+								<echo message="2-6. Delete Temp Webapps" />
+								
+								<sshexec host="${remote.ip}" username="${remote.user}"
+									password="${remote.password}" trust="yes" failonerror="no"
+									port="${remote.ssh.port}" command="${remote.exec.init} ${remote.exec.build.del}" />
+								
+								<echo message="Webapps Install Complete" />
+							</target>
+						</configuration>
+					</execution>
+					
+				</executions>
+
+				<dependencies>
+					<dependency>
+						<groupId>org.apache.ant</groupId>
+						<artifactId>ant-jsch</artifactId>
+						<version>1.9.2</version>
+					</dependency>
+					<dependency>
+						<groupId>com.jcraft</groupId>
+						<artifactId>jsch</artifactId>
+						<version>0.1.50</version>
+					</dependency>
+					<dependency>
+						<groupId>ant-contrib</groupId>
+						<artifactId>ant-contrib</artifactId>
+						<version>1.0b3</version>
+						<exclusions>
+							<exclusion>
+								<groupId>ant</groupId>
+								<artifactId>ant</artifactId>
+							</exclusion>
+						</exclusions>
+					</dependency>
+					<dependency>
+						<groupId>commons-net</groupId>
+						<artifactId>commons-net</artifactId>
+						<version>1.4.1</version>
+					</dependency>
+					<dependency>
+						<groupId>ant</groupId>
+						<artifactId>ant-commons-net</artifactId>
+						<version>1.6.5</version>
+					</dependency>
+				</dependencies>
+			</plugin>
+		</plugins>
+	</build>
+	
+
+	<repositories>
+		<repository>
+			<id>mvn2</id>
+			<url>http://repo1.maven.org/maven2/</url>
+			<releases>
+				<enabled>true</enabled>
+			</releases>
+			<snapshots>
+				<enabled>true</enabled>
+			</snapshots>
+		</repository>
+		<repository>
+		  <id>central</id>
+		  <url>http://nexus.anselm.co.kr/content/repositories/central</url>
+		  <releases>
+		  	<enabled>true</enabled>
+		  </releases>
+	      <snapshots>
+	        <enabled>true</enabled>
+	      </snapshots>
+		</repository>
+	    <repository>
+	      <id>release</id>
+	      <url>http://nexus.anselm.co.kr/content/repositories/releases</url>
+	      <releases>
+	      <enabled>true</enabled>
+	      </releases>
+	      <snapshots>
+	        <enabled>true</enabled>
+	      </snapshots>
+	    </repository>
+	    <repository>
+	      <id>snapshots</id>
+	      <url>http://nexus.anselm.co.kr/content/repositories/snapshots</url>
+	      <releases>
+	      <enabled>true</enabled>
+	      </releases>
+	      <snapshots>
+	        <enabled>true</enabled>
+	        <updatePolicy>always</updatePolicy>
+	      </snapshots>
+	    </repository>
+	    <repository>
+	      <id>thirdparty</id>
+	      <url>http://nexus.anselm.co.kr/content/repositories/thirdparty</url>
+	      <releases>
+	      <enabled>true</enabled>
+	      </releases>
+	      <snapshots>
+	        <enabled>true</enabled>
+	      </snapshots>
+	    </repository>
+		<repository>
+			<id>egovframe</id>
+			<url>http://www.egovframe.go.kr/maven/</url>
+			<releases>
+				<enabled>true</enabled>
+			</releases>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+
+	</repositories>
+	<dependencies>
+		<dependency>
+			<groupId>anselm</groupId>
+			<artifactId>anselm.egov</artifactId>
+			<version>${anselm.egov.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springmodules</groupId>
+			<artifactId>spring-modules-jakarta-commons</artifactId>
+			<version>0.8</version>
+			<exclusions>
+				<exclusion>
+					<artifactId>spring-core</artifactId>
+					<groupId>org.springframework</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>spring-beans</artifactId>
+					<groupId>org.springframework</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>spring-support</artifactId>
+					<groupId>org.springframework</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>spring-context</artifactId>
+					<groupId>org.springframework</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>spring-web</artifactId>
+					<groupId>org.springframework</groupId>
+				</exclusion>
+				<exclusion>
+					<artifactId>spring-webmvc</artifactId>
+					<groupId>org.springframework</groupId>
+				</exclusion>
+				<exclusion>
+					<groupId>log4j</groupId>
+					<artifactId>log4j</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>log4j</groupId>
+					<artifactId>log4j</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>commons-lang</groupId>
+					<artifactId>commons-lang</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency><!-- mysql driver -->
+			<groupId>mysql</groupId>
+			<artifactId>mysql-connector-java</artifactId>
+			<version>5.1.6</version>
+			<scope>provided</scope>
+		</dependency>
+	    <dependency>
+	      <groupId>org.tuckey</groupId>
+	      <artifactId>urlrewritefilter</artifactId>
+	      <version>3.2.0</version>
+	      <scope>compile</scope>
+	    </dependency>
+	    
+	    <dependency>
+	    	<groupId>javax.servlet</groupId>
+	    	<artifactId>servlet-api</artifactId>
+	    	<version>${servlet.version}</version>
+	    	<scope>provided</scope>
+	    </dependency>
+	    <dependency>
+	    	<groupId>javax.servlet.jsp</groupId>
+	    	<artifactId>jsp-api</artifactId>
+	    	<version>2.2</version>
+	    	<scope>provided</scope>
+	    </dependency>
+	    <dependency>
+	    	<groupId>taglibs</groupId>
+	    	<artifactId>standard</artifactId>
+	    	<version>1.1.2</version>
+	    </dependency>
+	    <dependency>
+	    	<groupId>javax.servlet.jsp.jstl</groupId>
+	    	<artifactId>jstl-api</artifactId>
+	    	<version>1.2</version>
+	    </dependency>
+
+	    <dependency>
+	    	<groupId>org.quartz-scheduler</groupId>
+	    	<artifactId>quartz</artifactId>
+	    	<version>1.8.6</version>
+	    </dependency>
+	</dependencies>
+	<name>www.mrbid1.co.kr</name>
+</project>

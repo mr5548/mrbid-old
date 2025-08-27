@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    로그인과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Login">
+	
+	<!-- 관리자 회원 조회 -->
+	<select id="getAdminStaff" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Login.getAdminStaff] */
+		SELECT A.idx
+			  ,A.id_num        AS idNum
+			  ,A.password      AS password
+			  ,A.level
+			  ,A.name
+			  ,A.position
+			  ,A.part_num AS partNum
+			  ,(SELECT Part_Name
+				  FROM BP_admin_part T2
+			    WHERE T2.Group_Number = A.group_number
+			      AND T2.idx = A.part_num 
+			    ) AS adminPartName
+			  ,A.mod_yn
+			  ,A.confirm0, A.confirm1, A.confirm2, A.confirm3, A.confirm4			  
+		  FROM admin_staff A
+		 WHERE A.id_num = #{idNum}
+		 and A.IsStaff='Y'
+	</select>
+
+	<!-- 사용자 회원 조회 -->
+	<select id="getFrontUser" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Login.getFrontUser] */
+		SELECT M.mp_num          AS mpNum
+			  ,M.mp_id           AS mpId
+			  ,M.mp_pw           AS mpPw
+			  ,M.mp_member_type  AS mpMemberType
+			  ,M.mp_c_name       AS mpCName
+			  ,M.mp_manager_name AS mpManagerName
+			  ,M.mp_busy_num      AS mpBusNum
+			  ,M.mp_busy_num2     AS mpBusNum2
+			  ,M.mp_president	AS mpPresident
+			  ,ifnull(M.server_seq,'1')	 AS serverSeq
+			  ,M.mp_pay_start_dt	AS mpPayStartDt
+			  ,M.mp_pay_end_dt	AS mpPayEndDt
+			  ,M.mp_level AS mpLevel,
+			  case when sysdate() between M.mp_pay_start_dt and M.mp_pay_end_dt then 'Y'
+              else 'N' end use_yn
+              ,M.agree_yn, M.agree_dt
+              ,ifnull(M.nakchal_yn,'N') AS nakchalYn
+		  FROM BP_member_public_new M
+		 WHERE M.mp_id = #{mpId}
+		 <!-- 미래입찰 임시로그이처리 : 공고보기 -->
+		 <if test='mpId != "test"'>
+		 AND   M.mp_stat = 'Prog'
+		 </if>
+		 <!-- 서버번호가 있으면 서버,유료기간 확인 -->
+		 <if test='mpId != "test" and server_seq != null and server_seq != ""'>
+		 AND ifnull(M.server_seq,'1') = #{server_seq}
+		 </if>
+		 <!-- <if test='mpId != "test" and server_seq == "4"'>
+		 and sysdate() between M.mp_pay_start_dt and M.mp_pay_end_dt
+		 </if> -->
+	</select>
+
+	<!-- 로그인 이력 목록 검색 조건 -->
+	<sql id="whereLoginHistoryList">
+          AND mp.mp_stat = 'Prog'
+          AND mp.mp_ask_ser='ser_bidin'
+          <!-- AND mp.mp_l_login <![CDATA[<= ]]> UNIX_TIMESTAMP(CURDATE()-7)-->
+          AND mp.mp_l_login  <![CDATA[<= ]]>   UNIX_TIMESTAMP(date_add(now(), interval -7 day))
+		<!-- 분석 담당자 검색 -->
+		<if test='analysisManagerIdx != null and analysisManagerIdx != "" and analysisManagerIdx != "0000"'>
+          AND EXISTS 
+          (
+              SELECT 1
+                FROM My_Analyze_Company ac
+                   , admin_staff adm
+               WHERE adm.idx = ac.Admin_Idx
+                 AND ac.Member_Number = mp.mp_num
+                 AND adm.Idx = #{analysisManagerIdx}
+          )
+		</if>
+		<!-- 영업 담당자 검색 -->
+		<if test='businessManagerIdx != null and businessManagerIdx != "" and businessManagerIdx != "0000"'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM admin_staff ads
+	           WHERE ads.idx = mp.mp_bidin_manager_idx
+                 AND ads.IsStaff='Y'
+                 AND (ads.Part_num = '12' OR ads.idx = '1')
+	             AND mp.mp_bidin_manager_idx = #{businessManagerIdx}
+          )
+		</if>
+	</sql>
+	
+	<!-- 사용자 로그인 이력 목록  -->
+ 	<select id="getFrontUserLoginHistoryList"  parameterType="paramMap" resultType="camelDataMap">
+ 		/* [SQLID: Login.getFrontUserLoginHistoryList] */
+        SELECT mp.mp_num
+             , mp.mp_c_name
+             , mp.mp_l_login
+             , FN_BIDIN_MANAGER_NM(mp.mp_num) AS analysisManagerName
+             , FN_SALES_MANAGER_NM(mp.mp_num) AS salesManagerName
+             , (
+                SELECT MAX(reg_unixtime)
+                  FROM BP_call_history ch
+                 WHERE ch.mp_num = mp.mp_num
+               ) AS mp_l_call
+             , mp.mp_flag AS mpFlag
+          FROM BP_member_public_new mp
+         WHERE 1 = 1
+        <include refid="whereLoginHistoryList"/>
+         ORDER BY mp.mp_l_login DESC
+         LIMIT #{limitFirst}, #{recordCountPerPage}
+ 	</select>
+	
+	<!-- 사용자 로그인 이력 목록 총개수 조회 -->
+	<select id="getFrontUserLoginHistoryListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: Login.getFrontUserLoginHistoryListTotalCount] */
+        SELECT COUNT(*)
+          FROM BP_member_public_new mp
+         WHERE 1 = 1
+        <include refid="whereLoginHistoryList"/>
+	</select>
+	
+	<!-- 로그인 후 counting  -->
+	<update id="updateLoginCount" parameterType="paramMap">
+        /* [SQLID: Login.updateLoginTime] */
+		update BP_member_public_new
+		   set  mp_login_num = mp_login_num + 1
+		   		,mp_l_login = UNIX_TIMESTAMP(SYSDATE())
+		 where mp_num = #{mpNum}
+	</update>
+	
+	
+	<select id="getAdminLoginCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: Login.getAdminLoginCount] */
+        SELECT COUNT(*)
+          FROM LogInOut
+         WHERE AdminIdx = #{idx}
+         and from_unixtime(CheckIn, '%Y-%m-%d') = date_format(sysdate(),'%Y-%m-%d')
+	</select>
+	
+	<insert id="insertAdminLogIn" parameterType="paramMap">
+		/* [SQLID: Login.insertAdminLogIn] */
+		INSERT INTO LogInOut(AdminIdx
+		  ,Address
+		  ,Part_num
+		  ,CheckIn)
+		VALUES(#{idx},#{Address},#{partNum},UNIX_TIMESTAMP(SYSDATE()))
+	</insert>
+
+</mapper>

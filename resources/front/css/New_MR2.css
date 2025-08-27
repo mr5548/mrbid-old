@@ -1,0 +1,31 @@
+@charset "utf-8";
+/* CSS Document */
+
+/* 2017.07.26 (작업시작날짜) */
+
+/* 웹폰트 적용 */
+@import url(http://fonts.googleapis.com/earlyaccess/nanumgothic.css);
+
+/* reset style [start] */
+html, body, div, span, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, address, big, cite, code, href, del, dfn, em, font, img, ins, q, s, samp, small, strike, strong, sub, sup, tt, var, b, u, i, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td { margin:0; padding:0; border:0; } /* vertical-align: baseline; outline: 0;  */
+
+
+	
+/* Table_05 */
+.tb_05								{  }
+.tb_05 thead th						{ padding:10px 0; height:auto; color:#fff; border-top:none; border-left:none; border-right:1px solid #d4d4d4; border-bottom:none; background-color:#213153; }
+.tb_05 tfoot td						{ padding:10px 0; border-top:none; border-left:none; border-right:1px solid #d4d4d4; border-bottom:1px solid #d4d4d4; }
+.tb_05 tbody td						{ border-top:none; border-left:none; border-right:1px solid #d4d4d4; border-bottom:1px solid #d4d4d4; }
+.tb_05 .bg01						{ color:#fff; border-bottom:none; background-color:#707686; }
+.tb_05 .bg02						{ color:#fff; background-color:#1f3a81; }
+.tb_05 .bg03						{ color:#fff; background-color:#5599e5; }
+.tb_05 .bg04						{ color:#fff; background-color:#3d48a1; }
+.tb_05 .bg05						{ background-color:#FFD9FA; }
+/* .tb_05 .red							{ font-weight:bold; color:#f40000; } */
+.tb_05 td font						{ font-weight:bold; color:#f40000; }
+.tb_05 .point						{ font-weight:bold; color:#f6e200; }
+.bottom_bg							{ color:#fff; background-color:#e65b9c; }
+.tb_11 tbody td						{ padding:8px 10px; font-size:11px; color:#fff; background-color:#888; border-color:#444; /*border:1px solid #3d48a1;*/ }
+.pd_st thead th						{ padding:0; }
+.pd_st tfoot td						{ padding:0; }
+.pd_st tbody td						{ padding:0; }

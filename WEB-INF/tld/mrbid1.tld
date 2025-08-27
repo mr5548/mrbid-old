@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<taglib xmlns="http://java.sun.com/xml/ns/j2ee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-jsptaglibrary_2_0.xsd"
+	version="2.0">
+	
+	<description>MRBID1 Tag Library (JSTL 1.1 core library 기반)</description>
+	<display-name>MRBID1 JSTL core</display-name>
+	<tlib-version>1.1</tlib-version>
+	<short-name>mr</short-name>
+	
+	<tag>
+		<description>공고 아이콘</description>
+		<name>noticeIcon</name>
+		<tag-class>kr.co.mrbid1.svc.announcement.taglib.NoticeIconTag</tag-class>
+		<body-content>empty</body-content>
+        <attribute>
+        	<description>계약방법</description>
+            <name>contractMethod</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>          
+        <attribute>
+        	<description>공고타입</description>
+            <name>noticeType</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>입찰타입</description>
+            <name>bidType</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute> 
+        <attribute>
+        	<description>현필여부</description>
+            <name>explainLimit</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>공동수급협정서접수여부</description>
+            <name>coWorkAccept</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>공동수급협정서마감일시</description>
+            <name>coWorkAcceptClose</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>정정 공고인 경우 마지막 공고 번호</description>
+            <name>lastNumber</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>발주처</description>
+            <name>noticeOrgan</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+	</tag>
+	
+	<tag>
+		<description>마이박스버튼</description>
+		<name>myBoxButton</name>
+		<tag-class>kr.co.mrbid1.svc.announcement.taglib.MyBoxButtonTag</tag-class>
+		<body-content>empty</body-content>
+        <attribute>
+        	<description>결과 여부</description>
+            <name>isResult</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>낙찰업체명</description>
+            <name>companyName</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+                  
+        <attribute>
+        	<description>공고 일련번호</description>
+            <name>number</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>          
+        <attribute>
+        	<description>투찰 마감일</description>
+            <name>closeBidTime</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>입찰 마감일</description>
+            <name>openBidTime</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>공고기관 일련번호</description>
+            <name>noticeOrgan</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		확인 결과 코드
+        		- 1 : 투찰 확인
+        		- 2 : 신청 확인
+        		- 3 : 투찰,신청 확인
+        	</description>
+            <name>mbResult</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>투찰실 신청버튼</description>
+            <name>requestCheck</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		분석서비스 신청유무
+        		- ser_bidin : 신청완료
+        		- ser_ok : 대기
+        		- ser_no : 미신청
+        	</description>
+            <name>mpAskSer</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		입찰버튼 클릭시 javascript
+        	</description>
+            <name>bidScript</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		G2B 입찰버튼 클릭시 javascript
+        	</description>
+            <name>bidG2BScript</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		신청 버튼 클릭시 javascript
+        	</description>
+            <name>requestScript</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		계산기 버튼 클릭시 javascript
+        	</description>
+            <name>calculatorScript</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		admin 여부
+        	</description>
+            <name>admin</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+	</tag>
+	
+	<tag>
+		<description>날짜 포맷</description>
+		<name>formatDate</name>
+		<tag-class>kr.co.mrbid1.svc.common.taglib.FormatDateTag</tag-class>
+		<body-content>empty</body-content>
+        <attribute>
+        	<description>
+        		날짜값 타입 (default : date 타입)
+        		- string : string 타입
+        		- long : long 타입
+        	</description>
+            <name>type</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>          
+        <attribute>
+        	<description>날짜값</description>
+            <name>value</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		날짜값이 string인 경우 format (default : yyyyMMddHHmmss)
+        	</description>
+            <name>format</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute> 
+        <attribute>
+        	<description>노출 pattern (default : yyyy/MM/dd HH:mm)</description>
+            <name>pattern</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		노출 타입 (default : yyyy/MM/dd HH:mm)
+        		- simple : MM/dd HH:mm
+        	</description>
+            <name>view</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>default 값</description>
+            <name>default</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>변수 선언</description>
+            <name>var</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+	</tag>
+	
+	
+	<tag>
+		<description>네비게이션 조회</description>
+		<name>navigation</name>
+		<tag-class>kr.co.mrbid1.cmm.menu.taglib.MenuNavigatorTag</tag-class>
+		<body-content>empty</body-content>   
+        <attribute>
+			<description>네비게이션 정보</description>
+            <name>navi</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>    
+		<attribute>
+			<description>네비게이션 타입 (admin/front)</description>
+			<name>type</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+		</attribute>
+	</tag>
+		
+	<tag>
+		<description>LNB 타이틀 조회</description>
+		<name>lnbTitle</name>
+		<tag-class>kr.co.mrbid1.cmm.menu.taglib.LnbTitleTag</tag-class>
+		<body-content>empty</body-content>   
+        <attribute>
+			<description>네비게이션 정보</description>
+            <name>navi</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>네비게이션 타입 (admin/front)</description>
+			<name>type</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+		</attribute>    
+	</tag>
+	
+</taglib>

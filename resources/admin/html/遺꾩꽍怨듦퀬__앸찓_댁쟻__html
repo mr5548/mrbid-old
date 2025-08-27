@@ -1,0 +1,718 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>미래입찰연구소 관리자모드</title>
+
+<link rel="stylesheet" href="css/Import_ad.css" type="text/css" />
+</head>
+
+<body>
+
+
+<table class="layout">
+
+	<tr>
+		<td class="lay_td01" valign="top" colspan="2">
+
+			<!--[header]-->
+			<div class="header">
+				<div class="logo"><a href="#"><img src="images/common/an_ad_logo.gif" /></a></div>
+				<div class="login_info">
+					<ul>
+						<li><a href="#"><img src="images/common/an_btn_logout.gif" /></a></li>
+						<li><a href="#"><img src="images/common/an_btn_openpop.gif" /></a></li>
+						<li class="login_txt"><strong>관리자</strong>님 반갑습니다.</li>
+					</ul>
+				</div>
+				<div class="clear"></div>
+			</div>
+			<!--[header end]-->
+
+			<!--[top menu]-->
+			<div class="gnbArea">
+
+				<ul class="gnb">
+					<li class="on"><a href="#">관리자관리</a></li>
+					<li><a href="#">회원관리</a></li>
+					<li><a href="#">분석관리</a></li>
+					<li><a href="#">결제관리</a></li>
+					<li><a href="#">입찰공고관리</a></li>
+					<li><a href="#">개찰공고관리</a></li>
+					<li><a href="#">자료실관리</a></li>
+					<li><a href="#">코드관리</a></li>
+				</ul>
+
+			</div>
+			<!--[top menu end]-->
+
+		</td>
+	</tr>
+
+	<tr>
+		<td class="lay_td02" valign="top">
+
+			<!--[left]-->
+			<div class="left">
+
+				<div class="left_title">
+					메뉴 타이틀
+				</div>
+
+				<!--[Left Menuv]-->
+				<div class="left_navi_box">
+
+					<div id="left_navi">
+						<ul>
+							<li>
+								<a id="current" href="#">뎁스 메뉴1</a>
+								<ul>
+									<li><a id="current2" href="#">뎁스 메뉴1-1</a></li>
+									<li><a href="#">뎁스 메뉴1-2</a></li>
+								</ul>
+							</li>
+							<li><a href="#">뎁스 메뉴 2</a></li>
+							<li><a href="#">뎁스 메뉴 3</a></li>
+						</ul>
+					</div>
+
+				</div>
+				<!--[Left Menu end]-->
+
+			</div>
+			<!--[left End]-->
+
+		</td>
+
+
+		<td class="lay_td03" valign="top">
+
+			<!--[body]-->
+			<div class="body">
+				
+				<!--[Local Map]-->
+				<div class="localmap_box">
+
+					<span class="fl cur"><img src="images/common/an_btn_leftclose.gif" alt="메뉴닫기" /></span><!--[펼쳤을때]-->
+					<!--<span class="fl cur"><img src="images/common/an_btn_leftopen.gif" alt="메뉴펼치기" /></span>--><!--[접혔을때]-->
+
+					<div class="localmap">뎁스메뉴1 > 뎁스메뉴1-1</div>
+					<div class="clear"></div>
+
+				</div>
+				<!--[Local Map End]-->
+
+				<!--[Title]-->
+				<div class="body_ico_title body_cont_title body_cont_line">콘텐츠 타이틀</div>
+				<div class="body_cont_line2"></div>
+				<!--[Title End]-->
+
+				<!--[Search area]-->
+				<div class="search_box">
+
+					<div style="margin-bottom:10px;">
+						<select name="">
+							<option selected>시설</option>
+						</select>
+
+						<select name="">
+							<option selected>모든기관</option>
+						</select>
+
+						<input name="" type="checkbox" value=""> 관리자
+
+						<select name="">
+							<option selected>==담당자==</option>
+						</select>
+
+						<input name="" type="checkbox" value=""> 메모만
+						<input name="" type="checkbox" value=""> 금액미제시
+						<input name="" type="checkbox" value=""> 금액미확인
+
+						<select name="">
+							<option selected>==업종==</option>
+						</select>
+
+						<select name="">
+							<option selected>전체</option>
+						</select>
+
+						<select name="">
+							<option selected>전국+타지역</option>
+						</select>
+
+						<select name="">
+							<option selected>10개</option>
+						</select>
+					</div>
+
+					<div>
+						<select name="">
+							<option selected>사용자</option>
+						</select>
+
+						<input name="" type="text" style="width:80px;">
+						<span><a href="#"><img src="images/common/an_btn_cal.gif" align="absmiddle" alt="달력" /></a></span>
+						~
+						<input name="" type="text" style="width:80px;">
+						<span><a href="#"><img src="images/common/an_btn_cal.gif" align="absmiddle" alt="달력" /></a></span>
+						<span><a href="#"><img src="images/common/an_btn_reset.gif" align="absmiddle" alt="초기화" /></a></span>
+
+						<select name="">
+							<option selected>공고명</option>
+						</select>
+
+						<input name="" type="text" style="width:180px;">
+						<span><a href="#"><img src="images/common/an_btn_search.gif" align="absmiddle" alt="검색" /></a></span>
+					</div>
+
+				</div>
+				<!--[Search area end]-->
+
+				<!--[Content area]-->
+				<div class="cont_box">
+
+
+					<!--[Tab]-->
+					<div class="tabs01">
+						<ul>
+							<li class="current"><a href="#"><span>전체</span></a></li>
+							<li><a href="#"><span>투찰</span></a></li>
+							<li><a href="#"><span>제시가불투찰</span></a></li>
+							<li><a href="#"><span>임의투찰</span></a></li>
+						</ul>
+					</div>
+					<div class="clear"></div>
+					<!--[Tab end]-->
+
+
+					<!--[Search count area]-->
+					<div class="search_count">
+						<span>총 1286 건 871 /406 : 464</span> <span class="red">(1)</span>
+					</div>
+					<!--[Search count area end]-->
+
+					<!--[Table content area]-->
+					<div class="table_box">
+
+						<table class="table01" width="100%">
+
+							<colgroup>
+								<col style="width:40px;"/>
+								<col style="width:40px;"/>
+								<col style="width:68px;"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+								<col style="width:auto"/>
+							</colgroup>
+
+							<caption>
+								목록
+							</caption>
+
+							<thead>
+								<tr>
+									<th scope="col">번호</th>
+									<th scope="col">분류</th>
+									<th scope="col">업체</th>
+									<th scope="col">공고명</th>
+									<th scope="col">발주처</th>
+									<th scope="col">면허</th>
+									<th scope="col">지역제한</th>
+									<th scope="col">기초금액</th>
+									<th scope="col">투찰마감<br />등록마감</th>
+									<th scope="col">입찰일시</th>
+									<th scope="col">업체명</th>
+									<th scope="col" class="bg">낙찰가</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr>
+									<td class="txt_pad">
+										<span>1,286</span>
+										<br />
+										<span class="cur"><img src="images/common/an_btn_open.gif" alt="펼치기" /></span><!--[접혔을때]-->
+										<!--<span class="cur"><img src="images/common/an_btn_close.gif" alt="닫기" /></span>//--><!--[펼쳤을때]-->
+									</td>
+									<td class="txt_pad">시설</td>
+									<td class="txt_pad">
+										<span>1/0:</span><span class="red">1</span>
+										<br />
+										<span><img src="images/common/an_icon00.gif" alt="정정" /></span>
+										<span><img src="images/common/an_icon01.gif" alt="취소" /></span>
+									</td>
+									<td class="blue txt_pad bod_lk">
+										<a href="#">태안 종합운동장 조성 공사</a>
+									</td>
+									<td class="txt_pad">20131219031-00 충청남도 태안군 문화체육센터</td>
+									<td class="txt_pad">토목공사업|건축공사업|토목건축공사업</td>
+									<td class="txt_pad">대구|경북|경남</td>
+									<td class="txt_pad green txt_r">3,775,200,000 원</td>
+									<td class="txt_pad">
+										<span class="red">2014-01-02 10:00</span>
+										<br />
+										<span>2014-01-01 18:00</span>
+									</td>
+									<td class="txt_pad">2014-01-02 11:00</td>
+									<td class="txt_pad">대신아이엔디(주)</td>
+									<td clas="bg">
+										<span class="blue">3,318,450,290</span>
+										<br />
+										<span class="red">101.2945 </span>
+                                    </td>
+								</tr>
+
+								<tr>
+									<td colspan="12">
+
+
+										<div class="Board_viewDIV">
+											<table width="100%" class="table02">
+
+												<tbody>
+													<tr>
+														<td class="border" style="text-align:left !important; width:60%;">
+
+															<div style="margin:0 10px 10px 0;">
+																<div class="fl div_margin">기초금액 : <input name="" type="text" style="width:80px;"></div>
+																<div class="fl div_margin">투찰율 : <input name="" type="text" style="width:80px;"> %</div>
+																<div class="fl div_margin">사정율 : <input name="" type="text" style="width:50px;"> ~ <input name="" type="text" style="width:50px;"></div>
+																<div class="clear"></div>
+															</div>
+
+															<div style="margin:0 10px 10px 0;">
+																<div class="fl div_margin">특이사항 : <input name="" type="checkbox" value=""></div>
+																<div class="clear"></div>
+																<div class=""><textarea name="" cols="90%" rows="6"></textarea></div>
+															</div>
+
+															<div style="margin:0 10px 10px 0;">
+																<div class="fl div_margin">공고원문 :</div>
+																<div class="fl div_margin">
+																	<div class="file"><a href="#">20131226539-00_1388030932047_가락중학교 교과교실제_및_홈베이스_설치공사_입찰공고문(긴급).hwp</a></div>
+																	<div class="file"><a href="#">20131226539-00_1388030932052_가락중학교 교과교실제 및 홈베이스 설치공사(공고내역서).xlsx</a></div>
+																</div>
+																<div class="clear"></div>
+															</div>
+
+															<div style="margin:0 10px 10px 0;">
+																<div class="fl div_margin">원문 점검 여부 :</div>
+																<div class="fl div_margin"><input name="" type="radio" value=""> 점검완료</div>
+																<div class="fl div_margin"><input name="" type="radio" value=""> 미점검</div>
+																<div class="fl div_margin"><a href="#"><img src="images/common/btn_modify_s.gif" alt="수정" /></a></div>
+																<div class="clear"></div>
+															</div>
+
+														</td>
+														<td class="border" style="text-align:left !important; width:40%;">
+
+															<div style="margin-bottom:10px;">
+																<div class="fl div_margin2">공고번호 : <a href="#">20131226539-00</a></div>
+																<div class="fl div_margin2">갱신일자 : 2013-12-26 13:27</div>
+																<div class="fl">검수자</div>
+																<div class="clear"></div>
+															</div>
+
+															<div style="margin-bottom:10px;">
+																<div class="fl div_margin">메&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;모 : <input name="" type="checkbox" value=""></div>
+																<div class="clear"></div>
+																<div><textarea name="" cols="60%" rows="6"></textarea></div>
+															</div>
+
+															<div style="margin-bottom:10px;">
+																<div class="fl div_margin">내부메모 : <input name="" type="checkbox" value=""> 일반사용자는 보이지 않습니다.</div>
+																<div class="clear"></div>
+																<div><textarea name="" cols="60%" rows="6"></textarea></div>
+															</div>
+
+															<div style="margin-bottom:10px;">
+																<div class="fl div_margin">전체메모 : <input name="" type="text" style="width:180px;"></div>
+																<div class="fl div_margin"><a href="#"><img src="images/common/btn_allwrite_s.gif" alt="전체메모입력" /></a></div>
+																<div class="clear"></div>
+															</div>
+
+														</td>
+													</tr>
+												</tbody>
+
+											</table>
+
+											<div style="margin:0 0 10px 0; border-top:#999 solid 1px; border-bottom:#999 solid 1px; padding:10px 0 10px 0;">
+
+												<div class="fr" style="margin-bottom:10px;">
+													<span><a href="#"><img src="images/common/btn_business.gif" alt="업체현황" /></a></span>
+													<span><a href="#"><img src="images/common/btn_auto_calculation.gif" alt="자동산출" /></a></span>
+													<span><a href="#"><img src="images/common/btn_10clear.gif" alt="10원절사" /></a></span>
+													<span><a href="#"><img src="images/common/btn_100clear.gif" alt="100원절사" /></a></span>
+													<span><a href="#"><img src="images/common/btn_1000clear.gif" alt="1000원절사" /></a></span>
+													<span><a href="#"><img src="images/common/btn_subcontract.gif" alt="도급" /></a></span>
+												</div>
+
+												<div class="clear" style="text-align:left !important; margin-bottom:10px;">
+													<strong>총 8건</strong> <span class="blue2">*분석지점을 넣어주셔야 투찰금액이 계산됩니다. 가격을 넣는경우 입력을 클릭해주세요.</span>
+												</div>
+
+												<table width="100%" class="table03">
+													<colgroup>
+														<col style="width:4%;"/>
+														<col style="width:4%;"/>
+														<col style="width:8%;"/>
+														<col style="width:15%;"/>
+														<col style="width:5%;"/>
+														<col style="width:11%;"/>
+														<col style="width:10%;"/>
+														<col style="width:18%;"/>
+														<col style="width:4%;"/>
+														<col style="width:auto;"/>
+														<col style="width:auto;"/>
+														<col style="width:9%;"/>
+													</colgroup>
+
+													<caption>
+														목록
+													</caption>
+
+													<thead>
+														<tr>
+															<th scope="col">체크</th>
+															<th scope="col">번호</th>
+															<th scope="col">담당자</th>
+															<th scope="col">업체명</th>
+															<th scope="col">평점</th>
+															<th scope="col">분석지점/사정율</th>
+															<th scope="col">투찰금액</th>
+															<th scope="col">업체메모</th>
+															<th scope="col">투찰확인</th>
+															<th scope="col">가격제시시간</th>
+															<th scope="col">가격확인시간</th>
+															<th scope="col">입력</th>
+														</tr>
+													</thead>
+
+													<tbody>
+														<tr>
+															<td>
+																<input name="" type="checkbox" value="">
+															</td>
+															<td>
+																1
+															</td>
+															<td>
+																강현미 과장
+															</td>
+															<td>
+																<a href="#">삼일종합건설(주)</a>
+																<a href="#"><img src="images/common/btn_close_s2.gif" align="absmiddle"  alt="삭제" /></a>
+															</td>
+															<td>
+																<input name="" type="text" style="width:34px;">
+															</td>
+															<td>
+																<input name="" type="text" style="width:85px;">
+															</td>
+															<td>
+																<input name="" type="text" style="width:85px;">
+															</td>
+															<td>
+																<input name="" type="text" style="width:167px;">
+															</td>
+															<td>
+																<img src="images/common/an_ico_ok.gif" align="absmiddle"  alt="투찰확인" />
+															</td>
+															<td>
+																2013/12/29 15:06
+															</td>
+															<td>
+																2014/01/02 09:35
+															</td>
+															<td>
+																<span><a href="#"><img src="images/common/btn_save_s.gif" align="absmiddle"  alt="저장" /></a></span>
+																<span><a href="#"><img src="images/common/btn_del_s.gif" align="absmiddle"  alt="삭제" /></a></span>
+															</td>
+														</tr>
+														<tr>
+															<td>
+																<input name="" type="checkbox" value="">
+															</td>
+															<td>
+																2
+															</td>
+															<td>
+																강현미 과장
+															</td>
+															<td>
+																<a href="#">삼일종합건설(주)</a>
+																<a href="#"><img src="images/common/btn_close_s2.gif" align="absmiddle"  alt="삭제" /></a>
+															</td>
+															<td>
+																<input name="" type="text" style="width:34px;">
+															</td>
+															<td>
+																<input name="" type="text" style="width:85px;">
+															</td>
+															<td>
+																<input name="" type="text" style="width:85px;">
+															</td>
+															<td>
+																<input name="" type="text" style="width:167px;">
+															</td>
+															<td>
+																<img src="images/common/an_ico_ok.gif" align="absmiddle"  alt="투찰확인" />
+															</td>
+															<td>
+																2013/12/29 15:06
+															</td>
+															<td>
+																2014/01/02 09:35
+															</td>
+															<td>
+																<span><a href="#"><img src="images/common/btn_save_s.gif" align="absmiddle"  alt="저장" /></a></span>
+																<span><a href="#"><img src="images/common/btn_del_s.gif" align="absmiddle"  alt="삭제" /></a></span>
+															</td>
+														</tr>
+													</tbody>
+
+												</table>
+
+												<div class="fr" style="margin-top:10px;">
+													<span class="red">*마감시간이 지난 공고는 입력할 수 없습니다.</span>
+													<a href="#"><img src="images/common/btn_allwrite_s2.gif" align="absmiddle" alt="모두입력" /></a>
+												</div>
+												<div class="clear"></div>
+
+											</div>
+
+
+											<div style="margin:auto; width:45px;">
+												<a href="#"><img src="images/common/btn_close_s.gif" alt="닫기" /></a>
+											</div>
+
+										</div>
+
+
+									</td>
+								</tr>
+
+
+								<!--[선택 강조된 "odd" 영역]-->
+								<tr class="odd">
+									<td class="txt_pad">
+										<span>1,286</span>
+										<br />
+										<span class="cur"><img src="images/common/an_btn_open.gif" alt="펼치기" /></span><!--[접혔을때]-->
+										<!--<span class="cur"><img src="images/common/an_btn_close.gif" alt="닫기" /></span>//--><!--[펼쳤을때]-->
+									</td>
+									<td class="txt_pad">시설</td>
+									<td class="txt_pad">
+										<span class="red fb">1/0:</span><span class="red fb">1</span>
+										<br />
+										<span><img src="images/common/an_icon02.gif" alt="공동" /></span>
+									</td>
+									<td class="blue txt_pad bod_lk">
+										<a href="#">태안 종합운동장 조성 공사</a>
+									</td>
+									<td class="txt_pad">20131219031-00 충청남도 태안군 문화체육센터</td>
+									<td class="txt_pad">토목공사업|건축공사업|토목건축공사업</td>
+									<td class="txt_pad">대구|경북|경남</td>
+									<td class="txt_pad green txt_r">3,775,200,000 원</td>
+									<td class="txt_pad">
+										<span class="red">2014-01-02 10:00</span>
+										<br />
+										<span>2014-01-01 18:00</span>
+									</td>
+									<td class="txt_pad">2014-01-02 11:00</td>
+									<td class="txt_pad">대신아이엔디(주)</td>
+									<td clas="bg">
+										<span class="blue">3,318,450,290</span>
+										<br />
+										<span class="red">101.2945 </span>
+                                    </td>
+								</tr>
+								<!--[선택 강조되는 영역 end]-->
+
+
+								<tr>
+									<td class="txt_pad">
+										<span>1,286</span>
+										<br />
+										<span class="cur"><img src="images/common/an_btn_open.gif" alt="펼치기" /></span><!--[접혔을때]-->
+										<!--<span class="cur"><img src="images/common/an_btn_close.gif" alt="닫기" /></span>//--><!--[펼쳤을때]-->
+									</td>
+									<td class="txt_pad">시설</td>
+									<td class="txt_pad">
+										<span>1/1</span>
+									</td>
+									<td class="blue txt_pad bod_lk">
+										<a href="#">태안 종합운동장 조성 공사</a>
+									</td>
+									<td class="txt_pad">20131219031-00 충청남도 태안군 문화체육센터</td>
+									<td class="txt_pad">토목공사업|건축공사업|토목건축공사업</td>
+									<td class="txt_pad">대구|경북|경남</td>
+									<td class="txt_pad green txt_r">3,775,200,000 원</td>
+									<td class="txt_pad">
+										<span class="red">2014-01-02 10:00</span>
+										<br />
+										<span>2014-01-01 18:00</span>
+									</td>
+									<td class="txt_pad">2014-01-02 11:00</td>
+									<td class="txt_pad">대신아이엔디(주)</td>
+									<td clas="bg">
+										<div class="bod_gray">
+											<span class="blue">3,318,450,290</span>
+											<br />
+											<span class="red">101.2945</span>
+										</div>
+                                    </td>
+								</tr>
+								<tr>
+									<td class="txt_pad">
+										<span>1,286</span>
+										<br />
+										<span class="cur"><img src="images/common/an_btn_open.gif" alt="펼치기" /></span><!--[접혔을때]-->
+										<!--<span class="cur"><img src="images/common/an_btn_close.gif" alt="닫기" /></span>//--><!--[펼쳤을때]-->
+									</td>
+									<td class="txt_pad">시설</td>
+									<td>
+										<span>38/34:</span><span class="red fb">4</span>
+										<br />
+										<span><img src="images/common/an_icon04.gif" alt="공동" /></span>
+									</td>
+									<td class="blue txt_pad bod_lk">
+										<a href="#">태안 종합운동장 조성 공사</a>
+									</td>
+									<td class="txt_pad">20131219031-00 충청남도 태안군 문화체육센터</td>
+									<td class="txt_pad">토목공사업|건축공사업|토목건축공사업</td>
+									<td class="txt_pad">대구|경북|경남</td>
+									<td class="txt_pad green txt_r">3,775,200,000 원</td>
+									<td class="txt_pad">
+										<span class="red">2014-01-02 10:00</span>
+										<br />
+										<span>2014-01-01 18:00</span>
+									</td>
+									<td class="txt_pad">2014-01-02 11:00</td>
+									<td class="txt_pad">대신아이엔디(주)</td>
+									<td clas="bg">
+										<div class="bod_red">
+											<span class="blue">3,318,450,290</span>
+											<br />
+											<span class="red">101.2945</span>
+										</div>
+                                    </td>
+								</tr>
+								<tr>
+									<td class="txt_pad">
+										<span>1,286</span>
+										<br />
+										<span class="cur"><img src="images/common/an_btn_open.gif" alt="펼치기" /></span><!--[접혔을때]-->
+										<!--<span class="cur"><img src="images/common/an_btn_close.gif" alt="닫기" /></span>//--><!--[펼쳤을때]-->
+									</td>
+									<td class="txt_pad">시설</td>
+									<td class="txt_pad">
+										<span>38/34:</span><span class="red fb">4</span>
+										<br />
+										<span><img src="images/common/an_icon02.gif" alt="공동" /></span>
+									</td>
+									<td class="blue txt_pad bod_lk">
+										<a href="#">태안 종합운동장 조성 공사</a>
+									</td>
+									<td class="txt_pad">20131219031-00 충청남도 태안군 문화체육센터</td>
+									<td class="txt_pad">토목공사업|건축공사업|토목건축공사업</td>
+									<td class="txt_pad">대구|경북|경남</td>
+									<td class="txt_pad green txt_r">3,775,200,000 원</td>
+									<td class="txt_pad">
+										<span class="red">2014-01-02 10:00</span>
+										<br />
+										<span>2014-01-01 18:00</span>
+									</td>
+									<td class="txt_pad">2014-01-02 11:00</td>
+									<td class="txt_pad">대신아이엔디(주)</td>
+									<td clas="bg">
+										<div class="bod_blue">
+											<span class="blue">3,318,450,290</span>
+											<br />
+											<span class="red">101.2945</span>
+										</div>
+                                    </td>
+								</tr>
+							</tbody>
+
+						</table>
+
+					</div>
+					<!--[Table content area end]-->
+
+					<!--[Paging]-->
+					<div style="width:300px; padding-top:10px; margin:auto;">
+						<div class="BoardDIV" style="width:9px; margin-right:10px; padding-top:5px;">
+							<ul>
+								<li class="Board_btn1"><a href="#"><img src="images/common/btn_pre2.gif" alt="맨 앞으로" /></a></li>
+							</ul>
+						</div>
+						<div class="BoardDIV" style="width:4px; margin-right:10px; padding-top:5px;">
+							<ul>
+								<li class="Board_btn1"><a href="#"><img src="images/common/btn_pre1.gif" alt="이전" /></a></li>
+							</ul>
+						</div>
+
+						<div class="BoardDIV">
+							<span class="Page_current PageNUM">1</span>
+							<span class="PageNUM"><a href="#">2</a></span>
+							<span class="PageNUM"><a href="#">3</a></span>
+							<span class="PageNUM"><a href="#">4</a></span>
+							<span class="PageNUM"><a href="#">5</a></span>
+							<span class="PageNUM"><a href="#">6</a></span>
+							<span class="PageNUM"><a href="#">7</a></span>
+							<span class="PageNUM"><a href="#">8</a></span>
+							<span class="PageNUM"><a href="#">9</a></span>
+							<span class="PageNUM"><a href="#">10</a></span>
+						</div>
+
+						<div class="BoardDIV" style="width:4px; margin-right:10px; padding-top:5px;">
+							<ul>
+								<li class="Board_btn1"><a href="#"><img src="images/common/btn_next1.gif" alt="다음" /></a></li>
+							</ul>
+						</div>
+						<div class="BoardDIV" style="width:9px; padding-top:5px;">
+							<ul>
+								<li class="Board_btn1"><a href="#"><img src="images/common/btn_next2.gif" alt="맨 뒤로" /></a></li>
+							</ul>
+						</div>
+
+						<div class="clear"></div>
+					</div>
+					<!--[Paging end]-->
+
+				</div>
+				<!--[Content area end]-->
+
+			</div>
+			<!--[body End]-->
+
+		</td>
+	</tr>
+
+
+	<tr>
+		<td class="lay_td04" valign="top" colspan="2">
+
+			<!--[copyright]-->
+			<div class="copyright">
+				Copyright ⓒ <strong>miraebid</strong>. All Rights Reserved.
+			</div>
+			<!--[copyright end]-->
+
+		</td>
+	</tr>
+
+</table>
+
+
+</body>
+</html>

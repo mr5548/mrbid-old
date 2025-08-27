@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    - DispatcherServlet application context for Application's web tier.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+        xmlns:p="http://www.springframework.org/schema/p"
+		xmlns:mvc="http://www.springframework.org/schema/mvc"
+        xmlns:context="http://www.springframework.org/schema/context"
+		xmlns:util="http://www.springframework.org/schema/util"
+        xsi:schemaLocation="http://www.springframework.org/schema/beans
+			        		http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+							http://www.springframework.org/schema/mvc
+							http://www.springframework.org/schema/mvc/spring-mvc.xsd
+			                http://www.springframework.org/schema/context
+			                http://www.springframework.org/schema/context/spring-context-3.2.xsd
+							http://www.springframework.org/schema/util
+							http://www.springframework.org/schema/util/spring-util.xsd">
+    
+    <!-- Property 로딩 -->
+    <bean class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+        <property name="properties">
+            <bean class="org.springmodules.commons.configuration.CommonsConfigurationFactoryBean">
+               <property name="configurations">
+                    <list>
+                         <ref bean="configuration"/>
+                    </list>
+                </property>
+            </bean>
+        </property>
+		<property name="fileEncoding">
+			<value>UTF-8</value>
+		</property>
+    </bean>
+    
+    <!-- 서비스 Controller 연결 -->
+    <context:component-scan base-package="kr.co.mrbid1">
+        <context:include-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
+        <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Service"/>
+        <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Repository"/>
+    </context:component-scan>
+    
+    <!--
+        - This bean resolves specific types of exceptions to corresponding logical 
+        - view names for error views. The default behaviour of DispatcherServlet 
+        - is to propagate all exceptions to the servlet container: this will happen 
+        - here with all other types of exceptions.
+    -->
+    <bean class="anselm.spring.mvc.handler.CustomMappingExceptionResolver">
+        <property name="defaultErrorView" value="/common/exception/exception"/>
+        <property name="exceptionMappings">
+            <props>
+                <prop key="org.springframework.dao.DataAccessException">/common/exception/exception</prop>
+                <prop key="org.springframework.transaction.TransactionException">/common/exception/exception</prop>
+                <prop key="egovframework.rte.fdl.cmmn.exception.EgovBizException">/common/exception/exception</prop>
+                <prop key="anselm.core.process.exception.ProcessPermissionAccessException">/common/exception/noAccessPermmision</prop>
+            </props>
+        </property>
+    </bean>
+	
+    <!--
+        - This bean configures the 'prefix' and 'suffix' properties of 
+        - InternalResourceViewResolver, which resolves logical view names 
+        - returned by Controllers. For example, a logical view name of "vets" 
+        - will be mapped to "/WEB-INF/jsp/vets.jsp".
+    -->
+	<!--      p:order="1" -->
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver"
+		    p:viewClass="org.springframework.web.servlet.view.JstlView" 
+		    p:prefix="/WEB-INF/jsp/"
+		    p:suffix=".jsp" />
+   
+	<!-- interceptor 세팅 -->
+	<mvc:interceptors>
+		<!-- 기본 데이터 설정 인터셉터 -->
+		<mvc:interceptor>
+			<mvc:mapping path="/**" />
+			<bean id="basicDataSettingInterceptor" class="kr.co.mrbid1.cmm.mvc.interceptor.BasicDataSettingInterceptor" />
+		</mvc:interceptor>
+		<!-- 어드민 페이지 인터셉터 -->
+		<mvc:interceptor>
+			<mvc:mapping path="/admin/**" />
+			<bean id="adminInterceptor" class="kr.co.mrbid1.cmm.mvc.interceptor.AdminInterceptor" />
+		</mvc:interceptor>
+		<!-- 프론트 페이지 인터셉터 -->
+		<mvc:interceptor>
+			<mvc:mapping path="/**" />
+			<mvc:exclude-mapping path="/admin/**"/>
+			<bean id="frontInterceptor" class="kr.co.mrbid1.cmm.mvc.interceptor.FrontInterceptor" />
+		</mvc:interceptor>
+		<!-- 접근 권한 인터셉터 -->
+		<mvc:interceptor>
+			<mvc:mapping path="/admin/**" />
+			<mvc:exclude-mapping path="/admin/login**"/>
+			<bean id="adminMenuAccessInterceptor" class="kr.co.mrbid1.cmm.menu.interceptor.AdminMenuAccessInterceptor" />
+		</mvc:interceptor>
+	</mvc:interceptors>
+   
+   
+    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver" >
+<!--     	<property name="maxUploadSize" value="5000000"/> -->
+    	<property name="maxUploadSize" value="104857600"/>
+    </bean>
+   
+	<!-- 페이징 세팅 -->
+	<bean id="frontPagingRenderer" class="kr.co.mrbid1.cmm.mvc.paging.render.FrontPagingRenderer" />
+	<bean id="adminPagingRenderer" class="kr.co.mrbid1.cmm.mvc.paging.render.AdminPagingRenderer" />
+	<bean id="paginationManager" class="egovframework.rte.ptl.mvc.tags.ui.pagination.DefaultPaginationManager" >
+		<property name="rendererType">
+			<map>
+				<entry key="front" value-ref="frontPagingRenderer" />
+				<entry key="admin" value-ref="adminPagingRenderer" />
+			</map>
+		</property>
+	</bean>
+	
+</beans>

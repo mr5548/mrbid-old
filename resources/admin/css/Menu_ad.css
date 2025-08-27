@@ -1,0 +1,229 @@
+@charset "utf-8";
+
+/*******************************************************************************
+ top menu
+*******************************************************************************/
+.gnbArea {
+	/*width:100%;*/
+	height:36px;
+	background:url(../images/common/bg_topmenu.gif) repeat-x left 0;
+	z-index:200;
+}
+
+.gnb {
+	position:relative;
+	height:36px;
+	padding:0 7px 0 7px;
+	background:url(../images/common/line_bg_topmenu.gif) no-repeat left top;
+	z-index:200;
+}
+
+.gnb li {
+	float:left;
+	line-height:16px;
+	background:url(../images/common/line_bg_topmenu.gif) no-repeat right top;
+}
+.gnb li a {
+	display:block;
+	height:26px;
+	padding:12px 20px 0 20px;
+	font-size:12px;
+	text-decoration:none;
+	color:#ffffff !important;
+	font-weight:bold;
+}
+.gnb li a:hover {
+	color:#00deff !important;
+	font-weight:bold;
+	background:url(../images/common/bg_topmenu_on.gif) repeat-x;
+}
+.gnb li.on {
+	background:url(../images/common/bg_topmenu_on.gif) repeat-x !important;
+}
+
+.gnb .on a,
+.gnb .on a:visited {
+	color:#ffe400 !important;
+	font-weight:bold;
+}
+
+
+/*******************************************************************************
+ left menu
+*******************************************************************************/
+.left_navi_box {
+	width:206px;
+	border-bottom:#e8ebed solid 1px;
+}
+
+#left_navi ul {
+	width:206px;
+	margin:0;
+	list-style:none;
+}
+#left_navi ul li a {
+	height:32px;
+	voice-family:"\"}\"";
+	voice-family:inherit;
+	height:24px;
+	text-decoration:none;
+}
+#left_navi ul li a:link, #left_navi ul li a:visited {
+	color:#333333;
+	display:block;
+	background:url(../images/common/left_navibg.gif);
+	padding:8px 25px 0 25px;
+}
+#left_navi ul li a:hover {
+	color:#333333;
+	background:url(../images/common/left_navibg.gif) 0 -64px;
+	padding:8px 25px 0 25px;
+	font-weight:bold;
+}
+#left_navi ul li #current {
+	color:#2079a3;
+	background:url(../images/common/left_navibg.gif) 0 -32px;
+	padding:8px 25px 0 25px;
+	font-weight:bold;
+}
+#left_navi ul li ul li {
+	background-color:#d5d5d5;
+	width:206px;
+}
+#left_navi ul li ul li a:link, #left_navi ul li ul li a:visited {
+	color:#666666;
+	background:url(../images/common/left_navibg.gif) 0 -128px;
+	font-size:12px;
+	padding-left:35px;
+}
+#left_navi  ul li ul li a:hover {
+	color:#555555;
+	background:url(../images/common/left_navibg.gif) 0 -96px;
+	font-weight:bold;
+}
+#left_navi ul li ul li #current2 {
+	color:#555555;
+	background:url(../images/common/left_navibg.gif) 0 -96px;
+	font-weight:bold;
+}
+
+.pd {
+	padding-top:10px;
+}
+
+
+/*******************************************************************************
+ Menu Tabs
+*******************************************************************************/
+.tabs10 {
+	float:left;
+	width:100%;
+	font-size:100%;
+	font-weight:bold;
+	border-bottom:1px solid #2763A5;
+	line-height:normal;
+}
+.tabs10 ul {
+	margin:0;
+	padding:10px 10px 0 0;
+	list-style:none;
+}
+.tabs10 li {
+	display:inline;
+	margin:0;
+	padding:0;
+}
+.tabs10 a {
+	float:left;
+	background:url("../images/common/tableft10.gif") no-repeat left top;
+	margin:0;
+	padding:0 0 0 4px;
+	text-decoration:none;
+}
+.tabs10 a span {
+	float:left;
+	display:block;
+	background:url("../images/common/tabright10.gif") no-repeat right top;
+	padding:5px 15px 4px 6px;
+	color:#FFF;
+}
+
+/* IE5-Mac hack \*/
+.tabs10 a span {float:none;}
+/* End IE5-Mac hack */
+
+.tabs9 a:hover span {
+	color:#FFF;
+}
+.tabs10 a:hover {
+	background-position:0% -42px;
+}
+.tabs10 a:hover span {
+	background-position:100% -42px;
+}
+
+.tabs10 .current a {
+	background-position:0% -42px;
+}
+.tabs10 .current a span {
+	background-position:100% -42px;
+}
+
+
+/*******************************************************************************
+ Tabs Menu
+*******************************************************************************/
+.tabs01 {
+	float:left;
+	width:100%;
+	font-size:100%;
+	font-weight:bold;
+	border-bottom:1px solid #2763A5;
+	line-height:normal;
+	margin-bottom:20px;
+}
+.tabs01 ul {
+	margin:0;
+	padding:/*10px*/0 10px 0 0;
+	list-style:none;
+}
+.tabs01 li {
+	display:inline;
+	margin:0;
+	padding:0;
+}
+.tabs01 a {
+	float:left;
+	background:url(../images/common/mr_tableft01.gif) no-repeat left top;
+	margin:0;
+	padding:0 0 0 4px;
+	text-decoration:none;
+}
+.tabs01 a span {
+	float:left;
+	display:block;
+	background:url(../images/common/mr_tabright01.gif) no-repeat right top;
+	padding:5px 15px 4px 6px;
+	color:#FFF;
+}
+
+/* IE5-Mac hack \*/
+.tabs01 a span {float:none;}
+/* End IE5-Mac hack */
+
+.tabs9 a:hover span {
+	color:#FFF;
+}
+.tabs01 a:hover {
+	background-position:0% -42px;
+}
+.tabs01 a:hover span {
+	background-position:100% -42px;
+}
+
+.tabs01 .current a {
+	background-position:0% -42px;
+}
+.tabs01 .current a span {
+	background-position:100% -42px;
+}

@@ -1,0 +1,590 @@
+<%
+ /**
+  * @File Name : category_06.jsp
+  * @Description : 부가서비스_경영상태평균비율표_2013년
+  * @Modification Information
+  * 
+  * @author snup
+  * @since 2014.07.09
+  * @version 1.0
+  * @see
+  *  
+  * Copyright (C) All right reserved.
+  */
+%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ include file="/WEB-INF/jsp/common/layout/includeCommon.jsp" %>
+
+<c:set var="menuid" value="007007" />
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontHead.jsp" />
+</head>
+
+<body>
+
+
+<div class="Layout01">
+
+	<!--[Top]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontTop.jsp" >
+		<jsp:param name="menuid" value="${menuid}"/>
+	</jsp:include>			
+	<!--[Top End]-->
+
+	<!--[Content]-->
+	<div class="Middle">
+
+		<div class="Sub_body01"></div>
+		<div class="Sub_body03">
+
+			<!--[Left]--> 
+				<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontLnb.jsp" >
+					<jsp:param name="menuid" value="${menuid}"/>
+				</jsp:include>			
+			<!--[Left end]-->
+
+			<!--[Body]-->
+			<div class="fl Sub_body_cont">
+
+			<div class="Sub_body015 fr">부가서비스 &gt; 경영상태평균비율표 &gt; 
+			<c:choose>
+			    <c:when test="${search eq '2016'}">2016</c:when> 
+				<c:when test="${search eq '2015'}">2015</c:when>
+				<c:when test="${search eq '2014'}">2014</c:when>
+				<c:otherwise>2013</c:otherwise>
+			</c:choose>
+			년</div>
+				<div class="clear"></div>
+			
+			<%-- <!--[menu navi]-->
+				<jsp:include url="/WEB-INF/jsp/include/frontNavi.jsp">
+					<jsp:param name="menuid" value="${menuid}"/>
+				</jsp:include>			
+			<!--[menu navi end]--> --%>
+
+				<!--[Content]-->
+				<div class="txt_pad4">
+
+					<!--[Tab]-->
+					<div class="tabs03">
+						<ul>
+						    <li class="${search eq '2016' ? 'current':''}"><a href="/front/addition/category_06.do?tab=2016"><span>2016년</span></a></li>
+						    <li class="${search eq '2015' ? 'current':''}"><a href="/front/addition/category_06.do?tab=2015"><span>2015년</span></a></li>
+						    <li class="${search eq '2014' ? 'current':''}"><a href="/front/addition/category_06.do?tab=2014"><span>2014년</span></a></li> 
+						    <li class="${search eq '2013' ? 'current':''}"><a href="/front/addition/category_06.do?tab=2013"><span>2013년</span></a></li>
+							<li><a href="/front/addition/category_01.do"><span>2012년</span></a></li>
+							<li><a href="/front/addition/category_02.do"><span>2011년</span></a></li>
+							<!-- <li><a href="/front/addition/category_03.do"><span>2010년</span></a></li> -->
+							<!-- <li><a href="/front/addition/category_04.do"><span>2009년</span></a></li> -->
+							<li><a href="/front/addition/category_05.do"><span>업종별 평균비율의 의미 및 적용기간</span></a></li>
+						</ul>
+					</div>
+					<div class="clear"></div>
+					<!--[Tab end]-->
+
+					<!--[Txt]-->
+					<div class="div_margin9">
+
+						<div class="content_ico_div5">
+							 <c:choose>
+							 <c:when test="${search eq '2016'}">2016</c:when>
+				<c:when test="${search eq '2015'}">2015</c:when>
+				<c:when test="${search eq '2014'}">2014</c:when>
+				<c:otherwise>2013</c:otherwise>
+			</c:choose>년도말 기준 종합건설업등 경영상태 평균비율 공고
+						</div>
+						<div class="txt_pad4 div_margin13 div_margin11">
+							<table width="100%" class="table08">
+								<colgroup>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+								</colgroup>
+
+								<thead>
+									<tr>
+										<th scope="col">구 분</th>
+										<th scope="col">실내건축</th>
+										<th scope="col">토 공</th>
+										<th scope="col">미장방수</th>
+										<th scope="col">석 공</th>
+										<th scope="col">도 장</th>
+										<th scope="col">비 계</th>
+										<th scope="col">금속구조</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									<tr>
+										<td>부채비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>78.24%</td>
+										<td>99.14%</td>
+										<td>93.39%</td>
+										<td>81.84%</td>
+										<td>84.79%</td>
+										<td>111.54%</td>
+										<td>89.6%</td>
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>73.23%</td>
+										<td>79.62%</td>
+										<td>85.18%</td>
+										<td>65.20%</td>
+										<td>76.88%</td>
+										<td>84.63%</td>
+										<td>78.73%</td>
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>76.26%</td>
+										<td>96.33%</td>
+										<td>76.83%</td>
+										<td>100.56%</td>
+										<td>72.54%</td>
+										<td>104.19%</td>
+										<td>92.91%</td>
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>80.50%</td>
+										<td>84.56%</td>
+										<td>83.49%</td>
+										<td>57.06%</td>
+										<td>67.79%</td>
+										<td>88.35%</td>
+										<td>84.86%</td>
+										</c:when>
+										</c:choose>
+									</tr>
+									
+									<tr>
+										<td>유동비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>140.4%</td>
+										<td>141.61%</td>
+										<td>118.22%</td>
+										<td>153.39%</td>
+										<td>125.13%</td>
+										<td>120.02%</td>
+										<td>141.68%</td>
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>158.91%</td>
+										<td>168.14%</td>
+										<td>119.24%</td>
+										<td>205.56%</td>
+										<td>127.88%</td>
+										<td>154.27%</td>
+										<td>149.15%</td>
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>150.24%</td>
+										<td>123.99%</td>
+										<td>113.25%</td>
+										<td>103.53%</td>
+										<td>128.41%</td>
+										<td>109.63%</td>
+										<td>126.87%</td>
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>145.30%</td>
+										<td>166.13%</td>
+										<td>110.02%</td>
+										<td>236.43%</td>
+										<td>128.68%</td>
+										<td>124.44%</td>
+										<td>142.35%</td>
+										</c:when>
+										</c:choose>
+									</tr>
+								</tbody>
+
+							</table>
+						</div>
+
+						<div class="txt_pad4 div_margin13 div_margin11">
+							<table width="100%" class="table08">
+								<colgroup>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+								</colgroup>
+
+								<thead>
+									<tr>
+										<th scope="col">구 분</th>
+										<th scope="col">지붕판금</th>
+										<th scope="col">철 콘</th>
+										<th scope="col">상하수도</th>
+										<th scope="col">보 링</th>
+										<th scope="col">철도궤도</th>
+										<th scope="col">포 장</th>
+										<th scope="col">수 중</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									<tr>
+										<td>부채비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>108.46%</td>
+										<td>83.84%</td>
+										<td>82.65%</td>
+										<td>114.61%</td>
+										<td>119.6%</td>
+										<td>80.55%</td>
+										<td>70.86%</td>
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>99.38%</td>
+										<td>71.17%</td>
+										<td>64.82%</td>
+										<td>110.52%</td>
+										<td>108.70%</td>
+										<td>76.64%</td>
+										<td>66.48%</td>
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>104.21%</td>
+										<td>85.03%</td>
+										<td>68.9%</td>
+										<td>88.79%</td>
+										<td>121.94%</td>
+										<td>61.21%</td>
+										<td>67.83%</td>
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>99.74%</td>
+										<td>78.59%</td>
+										<td>59.76%</td>
+										<td>90.30%</td>
+										<td>197.89%</td>
+										<td>65.26%</td>
+										<td>65.68%</td>
+										</c:when>
+										</c:choose>
+									</tr>
+									<tr>
+										<td>유동비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>108.22%</td>
+										<td>175.12%</td>
+										<td>190.89%</td>
+										<td>146.5%</td>
+										<td>135.52%</td>
+										<td>188.93%</td>
+										<td>164.56%</td>
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>118.74%</td>
+										<td>191.01%</td>
+										<td>196.83%</td>
+										<td>145.36%</td>
+										<td>154.05%</td>
+										<td>182.57%</td>
+										<td>181.74%</td>
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>103.53%</td>
+										<td>138.28%</td>
+										<td>193.48%</td>
+										<td>149.62%</td>
+										<td>143.21%</td>
+										<td>197.17%</td>
+										<td>177.63%</td>
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>106.88%</td>
+										<td>176.66%</td>
+										<td>176.14%</td>
+										<td>152.12%</td>
+										<td>121.61%</td>
+										<td>203.77%</td>
+										<td>170.74%</td>
+										</c:when>
+										</c:choose>
+									</tr>
+								</tbody>
+
+							</table>
+						</div>
+
+						<div class="txt_pad4 div_margin13 div_margin11">
+							<table width="100%" class="table08">
+								<colgroup>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+								</colgroup>
+
+								<thead>
+									<tr>
+										<th scope="col">구 분</th>
+										<th scope="col">조경식재</th>
+										<th scope="col">조경시설</th>
+										<th scope="col">강구조물</th>
+										<th scope="col">철강재</th>
+										<th scope="col">삭 도</th>
+										<th scope="col">준 설</th>
+										<th scope="col">승강기</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									<tr>
+										<td>부채비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>131.69%</td>
+										<td>77.86%</td>
+										<td>140.99%</td>
+										<td>158.52%</td>
+										<td>201.63%</td>
+										<td>150.64%</td>
+										<td>135.39%</td>
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>109.23%</td>                       
+										<td>66.25%</td>                       
+										<td>108.97%</td>                       
+										<td>161.11%</td>                      
+										<td>183.39%</td>                     
+										<td>145.83%</td>                     
+										<td>122.14%</td>                      
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>115.07%</td>                       
+										<td>93.2%</td>                       
+										<td>85.6%</td>                       
+										<td>223.43%</td>                      
+										<td>158%</td>                     
+										<td>160.65%</td>                     
+										<td>112.78%</td>                      
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>108.17%</td>                       
+										<td>87.00%</td>                       
+										<td>107.07%</td>                       
+										<td>176.98%</td>                      
+										<td>123.86%</td>                     
+										<td>182.58%</td>                     
+										<td>98.96%</td>                      
+										</c:when>
+										</c:choose>
+									</tr>
+									<tr>
+										<td>유동비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>143.72%</td>                                    
+										<td>156.22%</td>                                    
+										<td>111.93%</td>                                    
+										<td>117.15%</td>                                    
+										<td>61.07%</td>                                     
+										<td>134.71%</td>                                    
+										<td>138.4%</td>                                     
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>159.88%</td>                       
+										<td>176.89%</td>                       
+										<td>127.61%</td>                       
+										<td>116.19%</td>                      
+										<td>59.48%</td>                     
+										<td>143.05%</td>                     
+										<td>156.93%</td>                      
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>110.07%</td>                       
+										<td>106.94%</td>                       
+										<td>140.87%</td>                       
+										<td>102.35%</td>                      
+										<td>57.55%</td>                     
+										<td>141.36%</td>                     
+										<td>107.84%</td>                      
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>115.02%</td>                       
+										<td>111.89%</td>                       
+										<td>145.48%</td>                       
+										<td>106.11%</td>                      
+										<td>58.09%</td>                     
+										<td>132.80%</td>                     
+										<td>111.81%</td>                      
+										</c:when>
+										</c:choose>
+									</tr>
+								</tbody>
+
+							</table>
+						</div>
+
+						<div class="txt_pad4 div_margin13 div_margin11">
+							<table width="100%" class="table08">
+								<colgroup>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+								</colgroup>
+
+								<thead>
+									<tr>
+										<th scope="col">구 분</th>
+										<th scope="col">일반건설</th>
+										<th scope="col">전 기</th>
+										<th scope="col">소 방</th>
+										<th scope="col">통 신</th>
+										<th scope="col">기계설비</th>
+										<th scope="col">가스공사</th>
+										<th scope="col">시설물</th>
+										<th scope="col">지하수</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									<tr>
+										<td>부채비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>147.88%</td>                                    
+										<td>168.20%</td>                                    
+										<td>157.98%</td>                                    
+										<td>145.47%</td>                                    
+										<td>135.8%</td>                                     
+										<td>173.98%</td>                                    
+										<td>76.04%</td> 
+										<td>57.40%</td>                                        
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>143.68%</td>                         
+										<td>166.89%</td>                       
+										<td>146.50%</td>                       
+										<td>147.46%</td>                       
+										<td>130.59%</td>                          
+										<td>167.00%</td>                         
+										<td>71.22%</td>                        
+										<td>56.20%</td>                              
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>149.26%</td>                         
+										<td>160.90%</td>                       
+										<td>154.89%</td>                       
+										<td>146.63%</td>                       
+										<td>122.27%</td>                          
+										<td>169.75%</td>                         
+										<td>76.98%</td>                        
+										<td>64.1%</td>                              
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>132.53%</td>                         
+										<td>154.25%</td>                       
+										<td>133.54%</td>                       
+										<td>148.76%</td>                       
+										<td>104.78%</td>                          
+										<td>155.60%</td>                         
+										<td>81.50%</td>                        
+										<td>67.80%</td>                              
+										</c:when>
+										</c:choose>
+									</tr>
+									<tr>
+									    <td>유동비율</td>
+										<c:choose>
+										<c:when test="${search eq '2013'}">
+										<td>138.32%</td>            
+										<td>130.85%</td>            
+										<td>133.18%</td>            
+										<td>125.81%</td>            
+										<td>131.42%</td>            
+										<td>124.59%</td>            
+										<td>208.82%</td>           
+										<td>256.41%</td>            
+										</c:when>
+										<c:when test="${search eq '2014'}">
+										<td>141.17%</td>           
+										<td>132.46%</td>           
+										<td>136.01%</td>           
+										<td>127.42%</td>           
+										<td>126.64%</td>           
+										<td>122.87%</td>           
+										<td>219.75%</td>           
+										<td>265.70%</td>           
+										</c:when>
+										<c:when test="${search eq '2015'}">
+										<td>131.63%</td>           
+										<td>133.44%</td>           
+										<td>128.17%</td>           
+										<td>128.64%</td>           
+										<td>123.43%</td>           
+										<td>115.57%</td>           
+										<td>202.56%</td>           
+										<td>216.4%</td>           
+										</c:when>
+										<c:when test="${search eq '2016'}">
+										<td>134.68%</td>           
+										<td>135.28%</td>           
+										<td>134.31%</td>           
+										<td>125.04%</td>           
+										<td>131.17%</td>           
+										<td>113.06%</td>           
+										<td>193.15%</td>           
+										<td>196.40%</td>           
+										</c:when>
+										</c:choose>
+									</tr>
+								</tbody>
+
+							</table>
+						</div>
+
+					</div>
+					<!--[Txt end]-->
+
+				</div>
+				<!--[Content end]-->
+
+			</div>
+			<!--[Body end]-->
+			<div class="clear"></div>
+
+		</div>
+		<div class="Sub_body02"></div>
+	</div>
+	<!--[Content End]-->
+
+
+	<!--[Copyright]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontFooter.jsp" />			
+	<!--[Copyright end]-->
+
+</div>
+
+
+</body>
+</html>

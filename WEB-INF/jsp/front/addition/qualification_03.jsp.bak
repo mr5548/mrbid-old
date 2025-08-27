@@ -1,0 +1,812 @@
+<%
+ /**
+  * @File Name : qualification_03.jsp
+  * @Description : 부가서비스_발주처별투찰율.적격심사표_전기.소방.통신공 사업
+  * @Modification Information
+  * 
+  * @author snup
+  * @since 2014.07.09
+  * @version 1.0
+  * @see
+  *  
+  * Copyright (C) All right reserved.
+  */
+%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ include file="/WEB-INF/jsp/common/layout/includeCommon.jsp" %>
+
+<c:set var="menuid" value="007004" />
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontHead.jsp" />
+</head>
+
+<body>
+
+
+<div class="Layout01">
+
+	<!--[Top]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontTop.jsp" >
+		<jsp:param name="menuid" value="${menuid}"/>
+	</jsp:include>			
+	<!--[Top End]-->
+
+	<!--[Content]-->
+	<div class="Middle">
+
+		<div class="Sub_body01"></div>
+		<div class="Sub_body03">
+
+			<!--[Left]--> 
+				<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontLnb.jsp" >
+					<jsp:param name="menuid" value="${menuid}"/>
+				</jsp:include>			
+			<!--[Left end]-->
+
+			<!--[Body]-->
+			<div class="fl Sub_body_cont">
+
+			<div class="Sub_body015 fr">부가서비스 &gt; 발주처별투찰율.적격심사표 &gt; 전기·소방·통신공 사업</div>
+				<div class="clear"></div>
+			
+			<%-- <!--[menu navi]-->
+				<jsp:include url="/WEB-INF/jsp/include/frontNavi.jsp">
+					<jsp:param name="menuid" value="${menuid}"/>
+				</jsp:include>			
+			<!--[menu navi end]--> --%>
+
+				<!--[Content]-->
+				<div class="txt_pad4">
+
+					<!--[Tab]-->
+					<div class="tabs03">
+						<ul>
+							<li><a href="/front/addition/qualification_01.do"><span>일반건설업</span></a></li>
+							<li><a href="/front/addition/qualification_02.do"><span>전문건설업</span></a></li>
+							<li class="current"><a href="/front/addition/qualification_03.do"><span>전기·소방·통신공 사업</span></a></li>
+						</ul>
+					</div>
+					<div class="clear"></div>
+					<!--[Tab end]-->
+
+					<!--[Txt]-->
+					<div class="div_margin9">
+
+						<div class="content_ico_div5">
+							전기,소방,통신공사업
+						</div>
+
+						<div class="txt_pad4 div_margin13 div_margin11">
+							<table width="100%" class="table08">
+								<colgroup>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+								</colgroup>
+
+								<thead>
+									<tr>
+										<th colspan="2" scope="col">발주처</th>
+										<th colspan="2" scope="col">조달청</th>
+										<th colspan="2" scope="col">행자부</th>
+										<th colspan="2" scope="col">대한주택공사</th>
+										<th colspan="2" scope="col">한국전력</th>
+										<th colspan="2" scope="col">한국도로공사</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									<tr>
+										<td class="bgblue" colspan="2">적격평가금액</td>
+										<td class="bgyellow" colspan="2">예비가격기초금액</td>
+										<td class="bgyellow" colspan="2">추정가격</td>
+										<td class="bgyellow" colspan="2">예정금액(추정가+부가세)</td>
+										<td class="bgyellow" colspan="2">예정가격(추정가+부가세)</td>
+										<td class="bgyellow" colspan="2">설계가격(추정가+부가세)</td>
+									</tr>
+									<tr>
+										<td class="bgblue" colspan="2" rowspan="5">실적평가</td>
+										<td>10~50억</td>
+										<td>1배</td>
+										<td>3~50억</td>
+										<td>0.8배</td>
+										<td>10~50억</td>
+										<td>2배</td>
+										<td>10~50억</td>
+										<td>2배</td>
+										<td>10~50억</td>
+										<td>2배</td>
+									</tr>
+									<tr>
+										<td>3~10억</td>
+										<td>0.5배</td>
+										<td rowspan="2">1.5~3억</td>
+										<td>4년이상70%</td>
+										<td>3~10억</td>
+										<td>1배</td>
+										<td>3~10억</td>
+										<td>1배</td>
+										<td>3~10억</td>
+										<td>1배</td>
+									</tr>
+									<tr>
+										<td>8천-3억</td>
+										<td>0.5배</td>
+										<td>4년미만60%</td>
+										<td>8천~3억</td>
+										<td>0.5배</td>
+										<td>8천~3억</td>
+										<td>0.5배</td>
+										<td>8천~3억</td>
+										<td>0.5배</td>
+									</tr>
+									<tr>
+										<td>8천미만</td>
+										<td>X</td>
+										<td rowspan="2">1.5억미만</td>
+										<td>4년미만60%</td>
+										<td>8천미만</td>
+										<td>X</td>
+										<td>8천미만</td>
+										<td>X</td>
+										<td>8천미만</td>
+										<td>X</td>
+									</tr>
+									<tr>
+										<td></td>
+										<td></td>
+										<td>4년미만50%</td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="bgblue" rowspan="15">경영상태</td>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+										<td class="bgyellow" colspan="2">30~50억</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+									</tr>
+									<tr>
+										<td class="bgred">부채비율</td>
+										<td>50% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>7</td>
+										<td>100% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>120%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td class="bgred">영업기간</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+									</tr>
+									<tr>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">10-30억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+									</tr>
+									<tr>
+										<td class="bgred">부채비율</td>
+										<td>100%미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>8</td>
+										<td>100%미만</td>
+										<td>7</td>
+										<td>100%미만</td>
+										<td>7</td>
+										<td>100%미만</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>100%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>100%이상</td>
+										<td>7</td>
+										<td>100%이상</td>
+										<td>7</td>
+										<td>100%이상</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td class="bgred">영업기간</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td></td>
+										<td></td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+									</tr>
+									<tr>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+									</tr>
+									<tr>
+										<td class="bgred">부채비율</td>
+										<td>100%미만</td>
+										<td>3</td>
+										<td>100%미만</td>
+										<td>5</td>
+										<td>100%미만</td>
+										<td>3</td>
+										<td>100%미만</td>
+										<td>3</td>
+										<td>100%미만</td>
+										<td>3</td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>100%이상</td>
+										<td>2</td>
+										<td>100%이상</td>
+										<td>5</td>
+										<td>100%이상</td>
+										<td>2</td>
+										<td>100%이상</td>
+										<td>2</td>
+										<td>100%이상</td>
+										<td>2</td>
+									</tr>
+									<tr>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+										<td class="bgyellow" colspan="2">1.5-3억</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+									</tr>
+									<tr>
+										<td height="16" class="bgred">부채비율</td>
+										<td>100%미만</td>
+										<td>5</td>
+										<td>100%미만</td>
+										<td>5</td>
+										<td>100%미만</td>
+										<td>5</td>
+										<td>100%미만</td>
+										<td>5</td>
+										<td>100%미만</td>
+										<td>5</td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>100%이상</td>
+										<td>5</td>
+										<td>100%이상</td>
+										<td>5</td>
+										<td>100%이상</td>
+										<td>5</td>
+										<td>100%이상</td>
+										<td>5</td>
+										<td>100%이상</td>
+										<td>5</td>
+									</tr>
+									<tr>
+										<td class="bgred">비고</td>
+										<td colspan="2">특별신인도2점부여</td>
+										<td colspan="2">1.5억미만상동</td>
+										<td colspan="2">특별신인도2점부여</td>
+										<td colspan="2">특별신인도2점부여</td>
+										<td colspan="2">특별신인도2점부여</td>
+									</tr>
+									<tr>
+										<td class="bgblue" colspan="2" rowspan="2">낙찰 최저 하한율</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+									</tr>
+									<tr>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+									</tr>
+									<tr>
+										<td class="bgblue" rowspan="3">복수예가</td>
+										<td class="bgyellow">사정율범위</td>
+										<td class="bgyellow" colspan="2">+2% ~ -2%</td>
+										<td class="bgyellow" colspan="2">+3% ~ -3%</td>
+										<td class="bgyellow" colspan="2">0% ~ -6%</td>
+										<td class="bgyellow" colspan="2">+2.5% ~ -2.5%</td>
+										<td class="bgyellow" colspan="2">예가발표</td>
+									</tr>
+									<tr>
+										<td class="bgred" rowspan="2">복수예가 작성기준</td>
+										<td>+2% ~ 0%</td>
+										<td>8개</td>
+										<td>+3% ~ 0%</td>
+										<td>7개</td>
+										<td>15개예가</td>
+										<td>4개추첨</td>
+										<td>+2.5%~0%</td>
+										<td>8개</td>
+										<td>15개예가</td>
+										<td>4개추첨</td>
+									</tr>
+									<tr>
+										<td>0% ~ -2%</td>
+										<td>7개</td>
+										<td>0% ~ -3%</td>
+										<td>8개</td>
+										<td></td>
+										<td></td>
+										<td>0%~-2.5%</td>
+										<td>7개</td>
+										<td></td>
+										<td></td>
+									</tr>
+								</tbody>
+
+							</table>
+
+							<br /><br />
+
+							<table width="100%" class="table08">
+								<colgroup>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+									<col style="width:auto;"/>
+								</colgroup>
+
+								<thead>
+									<tr>
+										<th colspan="2" scope="col">발주처</th>
+										<th colspan="2" scope="col">국방부</th>
+										<th colspan="2" scope="col">한국농촌공사</th>
+										<th colspan="2" scope="col">한국토지공사</th>
+										<th colspan="2" scope="col">한국수자원공사</th>
+										<th colspan="2" scope="col">SH공사</th>
+									</tr>
+								</thead>
+
+								<tbody>
+									<tr>
+										<td class="bgblue" colspan="2">적격평가금액</td>
+										<td class="bgyellow" colspan="2">예비가격기초금액</td>
+										<td class="bgyellow" colspan="2">설계금액(추정가+부가세)</td>
+										<td class="bgyellow" colspan="2">기준가격(추정가+부가세)</td>
+										<td class="bgyellow" colspan="2">추정금액(추정가격+부가세)</td>
+										<td class="bgyellow" colspan="2">예정금액</td>
+									</tr>
+									<tr>
+										<td class="bgblue" colspan="2" rowspan="5">실적평가</td>
+										<td>10~50억</td>
+										<td>2배</td>
+										<td>10~50억</td>
+										<td>2배</td>
+										<td>10~50억</td>
+										<td>2배</td>
+										<td>10~50억</td>
+										<td>2배</td>
+										<td>3~50억</td>
+										<td>1배</td>
+									</tr>
+									<tr>
+										<td>3~10억</td>
+										<td>1배</td>
+										<td>3~10억</td>
+										<td>1배</td>
+										<td>3~10억</td>
+										<td>1배</td>
+										<td>3~10억</td>
+										<td>1배</td>
+										<td rowspan="2">1.5~3억</td>
+										<td>4년이상70%</td>
+									</tr>
+									<tr>
+										<td>8천~3억</td>
+										<td>0.5배</td>
+										<td>8천~3억</td>
+										<td>0.5배</td>
+										<td>8천~3억</td>
+										<td>0.5배</td>
+										<td>8천~3억</td>
+										<td>0.5배</td>
+										<td>4년이상60%</td>
+									</tr>
+									<tr>
+										<td>8천미만</td>
+										<td>X</td>
+										<td>8천미만</td>
+										<td>X</td>
+										<td>8천미만</td>
+										<td>X</td>
+										<td>8천미만</td>
+										<td>X</td>
+										<td rowspan="2">1.5억미만</td>
+										<td>4년이상60%</td>
+									</tr>
+									<tr>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td>4년미만50%</td>
+									</tr>
+									<tr>
+										<td class="bgblue" rowspan="19">경영상태</td>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+										<td class="bgyellow" colspan="2">10~50억</td>
+										<td class="bgyellow" colspan="2">30~50억</td>
+									</tr>
+									<tr>
+										<td class="bgred">부채비율</td>
+										<td>50% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td class="bgred">영업기간</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+									</tr>
+									<tr>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+									</tr>
+									<tr>
+										<td class="bgred">부채비율</td>
+										<td>100%미만</td>
+										<td>7</td>
+										<td>100% 미만</td>
+										<td>7</td>
+										<td>100% 미만</td>
+										<td>7</td>
+										<td>100% 미만</td>
+										<td>7</td>
+										<td>50% 미만</td>
+										<td>8</td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>100%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+										<td>100%이상</td>
+										<td>7</td>
+										<td>100%이상</td>
+										<td>7</td>
+										<td>150%이상</td>
+										<td>7</td>
+									</tr>
+									<tr>
+										<td class="bgred">영업기간</td>
+										<td>1년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td>3년이상</td>
+										<td>1</td>
+										<td></td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+										<td class="bgyellow" colspan="2">8천-3억</td>
+										<td class="bgyellow" colspan="2">3-10억</td>
+									</tr>
+									<tr>
+										<td class="bgred">부채비율</td>
+										<td>100%미만</td>
+										<td>3</td>
+										<td>100%미만</td>
+										<td>3</td>
+										<td>100%미만</td>
+										<td>3</td>
+										<td>100%미만</td>
+										<td>3</td>
+										<td>100%미만</td>
+										<td>5</td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>100%이상</td>
+										<td>2</td>
+										<td>100%이상</td>
+										<td>2</td>
+										<td>100%이상</td>
+										<td>2</td>
+										<td>100%이상</td>
+										<td>2</td>
+										<td>100%이상</td>
+										<td>5</td>
+									</tr>
+									<tr>
+										<td class="bgred">비고</td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td colspan="2">당해업종구분업이합산</td>
+										<td></td>
+										<td></td>
+										<td colspan="2"></td>
+									</tr>
+									<tr>
+										<td class="bgyellow">추정가격</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+										<td class="bgyellow" colspan="2">8천미만</td>
+										<td class="bgyellow" colspan="2">1.5-3억</td>
+									</tr>
+									<tr>
+										<td class="bgred">부채비율</td>
+										<td>100%미만</td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="bgred">유동비율</td>
+										<td>100%이상</td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="bgred">비고</td>
+										<td colspan="2">특별신인도2점부여</td>
+										<td colspan="2">특별신인도2점부여</td>
+										<td colspan="2">특별신인도2점부여</td>
+										<td colspan="2">특별신인도2점부여</td>
+										<td colspan="2">1.5억미만상동</td>
+									</tr>
+									<tr>
+										<td class="bgred"></td>
+										<td colspan="2" class="red">20억~3억이상</td>
+										<td colspan="2"></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td colspan="2">1억미만 접근성0.2점</td>
+									</tr>
+									<tr>
+										<td class="bgred"></td>
+										<td colspan="2" class="red">영업기간1년 만점</td>
+										<td colspan="2"></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="bgred">&nbsp;</td>
+										<td></td>
+										<td></td>
+										<td colspan="2"></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="bgblue" colspan="2" rowspan="2">낙찰 최저 하한율</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+										<td>3~50억</td>
+										<td>86.745%</td>
+									</tr>
+									<tr>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+										<td>3억미만</td>
+										<td>87.745%</td>
+									</tr>
+									<tr>
+										<td class="bgblue" rowspan="3">복수예가</td>
+										<td class="bgyellow">사정율범위</td>
+										<td class="bgyellow" colspan="2">+5%~-5%</td>
+										<td class="bgyellow" colspan="2">+2% ~ -2%</td>
+										<td class="bgyellow" colspan="2"> +2.5% ~ -2.5%</td>
+										<td class="bgyellow" colspan="2">예가발표</td>
+										<td class="bgyellow" colspan="2">+3% ~ -3%</td>
+									</tr>
+									<tr>
+										<td class="bgred" rowspan="2">복수예가 작성기준</td>
+										<td>+2% ~ 0%</td>
+										<td>8개</td>
+										<td>+3% ~ 0%</td>
+										<td>7개</td>
+										<td>15개예가</td>
+										<td>4개추첨</td>
+										<td>15개예가</td>
+										<td>4개추첨</td>
+										<td>15개예가</td>
+										<td>4개추첨</td>
+									</tr>
+									<tr>
+										<td>0% ~ -2%</td>
+										<td>7개</td>
+										<td>0% ~ -3%</td>
+										<td>8개</td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+									</tr>
+								</tbody>
+
+							</table>
+						</div>
+
+					</div>
+					<!--[Txt end]-->
+
+				</div>
+				<!--[Content end]-->
+
+			</div>
+			<!--[Body end]-->
+			<div class="clear"></div>
+
+		</div>
+		<div class="Sub_body02"></div>
+	</div>
+	<!--[Content End]-->
+
+
+	<!--[Copyright]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontFooter.jsp" />
+	<!--[Copyright end]-->
+
+</div>
+
+
+</body>
+</html>

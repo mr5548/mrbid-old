@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<taglib xmlns="http://java.sun.com/xml/ns/j2ee"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-jsptaglibrary_2_0.xsd"
+	version="2.0">
+	
+	<description>Anselm Core Tag Library (JSTL 1.1 core library 기반)</description>
+	<display-name>Anselm Core JSTL</display-name>
+	<tlib-version>1.1</tlib-version>
+	<short-name>asm.core</short-name>
+  	<uri>http://www.anselm.co.kr/tags/core</uri>
+  	
+	<tag>
+		<description>
+			YN Combo 태그 생성
+		</description>
+		<name>ynCombo</name>
+		<tag-class>anselm.core.ui.taglib.YnComboTag</tag-class>
+		<body-content>empty</body-content>
+        <attribute>
+			<description>Y값 Name (default : 사용)</description>
+            <name>yName</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>Y값 Name (default : Y)</description>
+            <name>yValue</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>N값 Name (default : 미사용)</description>
+            <name>nName</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>N값 Name (default : N)</description>
+            <name>yValue</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>선택값</description>
+            <name>selected</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>복수선택값 구분자</description>
+            <name>split</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>
+			    <![CDATA[
+				뒤에 추가할 Value (key~~value&&key~~value 방식의 String으로 표현)
+			    ]]>
+			</description>
+            <name>append</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>
+			    <![CDATA[
+			    앞에 추가할 Value (key~~value&&key~~value 방식의 String으로 표현)
+			    ]]>
+			</description>
+            <name>prepend</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 앞에 들어올 문자</description>
+            <name>prefix</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 앞에 뒤 문자</description>
+            <name>suffix</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 타입 속성</description>
+            <name>type</name>
+            <required>true</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 이름 속성</description>
+            <name>name</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 아이디 속성</description>
+            <name>id</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 클래스 속성</description>
+            <name>clazz</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>타이틀 속성</description>
+            <name>title</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 스타일 속성</description>
+            <name>style</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 클릭 이벤트 속성</description>
+            <name>onclick</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 체인지 이벤트 속성</description>
+            <name>onchange</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+	</tag>
+
+	<tag>
+		<description>
+			Time Combo 태그 생성
+		</description>
+		<name>timeCombo</name>
+		<tag-class>anselm.core.ui.taglib.TimeComboTag</tag-class>
+		<body-content>empty</body-content>
+        <attribute>
+			<description>Time Type (hour, min, sec)</description>
+            <name>time</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>선택값</description>
+            <name>selected</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>복수선택값 구분자</description>
+            <name>split</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>
+			    <![CDATA[
+				뒤에 추가할 Value (key~~value&&key~~value 방식의 String으로 표현)
+			    ]]>
+			</description>
+            <name>append</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>
+			    <![CDATA[
+			    앞에 추가할 Value (key~~value&&key~~value 방식의 String으로 표현)
+			    ]]>
+			</description>
+            <name>prepend</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 앞에 들어올 문자</description>
+            <name>prefix</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 앞에 뒤 문자</description>
+            <name>suffix</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 타입 속성</description>
+            <name>type</name>
+            <required>true</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 이름 속성</description>
+            <name>name</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 아이디 속성</description>
+            <name>id</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 클래스 속성</description>
+            <name>clazz</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>타이틀 속성</description>
+            <name>title</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 스타일 속성</description>
+            <name>style</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 클릭 이벤트 속성</description>
+            <name>onclick</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 체인지 이벤트 속성</description>
+            <name>onchange</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>간격</description>
+            <name>interval</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+	</tag>
+
+	<tag>
+		<description>
+			ResultDataList Combo 태그 생성
+		</description>
+		<name>combo</name>
+		<tag-class>anselm.core.ui.taglib.ResultDataListComboTag</tag-class>
+		<body-content>empty</body-content>
+		<attribute>
+			<description>목록 아이템</description>
+			<name>items</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+		</attribute>
+        <attribute>
+			<description>이름이 들어간 key명</description>
+            <name>nameKey</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>값이 들어간 key명</description>
+            <name>valueKey</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>선택값</description>
+            <name>selected</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>복수선택값 구분자</description>
+            <name>split</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>
+			    <![CDATA[
+				뒤에 추가할 Value (key~~value&&key~~value 방식의 String으로 표현)
+			    ]]>
+			</description>
+            <name>append</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>
+			    <![CDATA[
+			    앞에 추가할 Value (key~~value&&key~~value 방식의 String으로 표현)
+			    ]]>
+			</description>
+            <name>prepend</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 앞에 들어올 문자</description>
+            <name>prefix</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 앞에 뒤 문자</description>
+            <name>suffix</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 타입 속성</description>
+            <name>type</name>
+            <required>true</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 이름 속성</description>
+            <name>name</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 아이디 속성</description>
+            <name>id</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 클래스 속성</description>
+            <name>clazz</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>타이틀 속성</description>
+            <name>title</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 스타일 속성</description>
+            <name>style</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 클릭 이벤트 속성</description>
+            <name>onclick</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>엘리먼트 체인지 이벤트 속성</description>
+            <name>onchange</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+        <attribute>
+			<description>내부에서 세로운 list를 생성</description>
+            <name>clone</name>
+            <required>false</required>
+            <rtexprvalue>false</rtexprvalue>
+        </attribute>
+	</tag>
+	
+	<tag>
+		<description>
+			ParamMap의 값들로 hidden 태그 생성
+		</description>
+		<name>paramMapToHiddenTag</name>
+		<tag-class>anselm.core.ui.taglib.ParamMapToHiddenTag</tag-class>
+		<body-content>empty</body-content>
+		<attribute>
+			<description>목록 아이템</description>
+			<name>paramMap</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+		</attribute>
+		<attribute>
+			<description>포함할 파라미터 (, 구분자로 복수 처리)</description>
+			<name>include</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+		</attribute>
+		<attribute>
+			<description>제외할 파라미터 (, 구분자로 복수 처리)</description>
+			<name>exclude</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+		</attribute>
+		<attribute>
+			<description>테스트 모드 (렌더링 되는 값들을 화면에 노출)</description>
+			<name>test</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+		</attribute>
+	</tag>
+	
+	<tag>
+		<description>날짜 포맷</description>
+		<name>formatDate</name>
+		<tag-class>anselm.core.ui.taglib.FormatDateTag</tag-class>
+		<body-content>empty</body-content>
+        <attribute>
+        	<description>
+        		날짜값 타입 (default : date 타입)
+        		- string : string 타입
+        		- long : long 타입
+        	</description>
+            <name>type</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>          
+        <attribute>
+        	<description>날짜값</description>
+            <name>value</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>
+        		날짜값이 string인 경우 format (default : yyyyMMddHHmmss)
+        	</description>
+            <name>format</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute> 
+        <attribute>
+        	<description>노출 pattern (default : yyyy/MM/dd HH:mm)</description>
+            <name>pattern</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>default 값</description>
+            <name>default</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>변수 선언</description>
+            <name>var</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+	</tag>
+	
+	<tag>
+		<description>HTML 변경</description>
+		<name>replaceHtml</name>
+		<tag-class>anselm.core.ui.taglib.ReplaceHtmlTag</tag-class>
+		<body-content>empty</body-content>  
+        <attribute>
+        	<description>변수명</description>
+            <name>var</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>범위</description>
+            <name>scope</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>HTML</description>
+            <name>html</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>         
+        <attribute>
+        	<description>시작값</description>
+            <name>start</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>    
+        <attribute>
+        	<description>종료값</description>
+            <name>end</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>     
+	</tag>
+	
+	<tag>
+		<description>HTML 변경</description>
+		<name>text2html</name>
+		<tag-class>anselm.core.ui.taglib.Text2HtmlTag</tag-class>
+		<body-content>empty</body-content>  
+        <attribute>
+        	<description>변수명</description>
+            <name>var</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>범위</description>
+            <name>scope</name>
+            <required>false</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>
+        <attribute>
+        	<description>Text</description>
+            <name>text</name>
+            <required>true</required>
+            <rtexprvalue>true</rtexprvalue>
+        </attribute>          
+	</tag>
+	
+</taglib>

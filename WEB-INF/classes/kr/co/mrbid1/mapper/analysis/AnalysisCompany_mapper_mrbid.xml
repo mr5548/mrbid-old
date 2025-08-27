@@ -1,0 +1,1066 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    분석 업체와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="AnalysisCompany">
+
+	<!-- 분석 업체 검색 조건 -->
+	<sql id="whereAnalysisCompanyList">
+          <if test='server_seq != "4"'>
+	          AND mp.mp_ask_ser = 'ser_bidin' 
+	          </if>
+	          <if test='server_seq != null and server_seq != ""'>
+                <![CDATA[
+                AND ifnull(mp.server_seq,'1') = #{server_seq}
+	            ]]>
+			  </if>
+          AND mp.mp_stat = 'Prog'
+        <!--업체상태 -->
+        <if test='companyStatusList != null and companyStatusList != ""'>
+          AND mp.mp_flag = #{companyStatusList}
+        </if>
+		<!-- 회원 타입 설정 -->
+		<choose>
+			<when test='memberType == "new"'>
+			<!-- 신규 업체 -->
+            AND mp.mp_end_time > UNIX_TIMESTAMP()
+            AND NOT EXISTS 
+            (
+                SELECT 1
+                  FROM My_Analyze_Company ac
+                     , admin_staff adm
+                 WHERE adm.idx = ac.Admin_Idx
+                   AND ac.Member_Number = mp.mp_num
+            )
+			</when>
+			<when test='memberType == "manage"'>
+			<!-- 관리 업체 -->
+            AND EXISTS 
+            (
+                SELECT 1
+                  FROM My_Analyze_Company ac
+                     , admin_staff adm
+                 WHERE adm.idx = ac.Admin_Idx
+                   AND ac.Member_Number = mp.mp_num
+            )
+			</when>
+		</choose>
+		
+		<!-- 검색어 설정 -->
+		<if test='searchType != null and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "mpCName"'>
+				<!-- 업체명 -->
+				AND mp.mp_c_name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "mpId"'>
+				<!-- 아이디 -->
+				AND mp.mp_id LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "mpCKindType"'>
+				<!-- 업태 -->
+				AND mp.mp_c_kind_type = #{searchKeyword}
+				</when>
+				<when test='searchType == "mpManagerTel"'>
+				<!-- 전화번호 -->
+				AND mp.mp_manager_tel LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "tel"'>
+				<!-- 전화번호 -->
+				AND mp.mp_manager_tel LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "mpManagerFax"'>
+				<!-- 팩스 -->
+				AND mb.mp_manager_fax LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "fax"'>
+				<!-- 팩스 -->
+				AND mb.mp_manager_fax LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "companyName"'>
+				<!-- 업체명 -->
+				AND mp.mp_c_name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "companyKindType"'>
+				<!-- 업태 -->
+				AND mp.mp_c_kind_type = #{searchKeyword}
+				</when>
+			</choose>
+		</if>
+		<!-- 종목 검색 -->
+		<if test='license != null and license != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM BP_analyze_company_info aci
+	               , TLicenseInfo lii
+	           WHERE lii.Part = aci.ltype
+			   AND lii.Code = aci.lname
+			   AND aci.mp_idx = mp.mp_num
+			   AND lii.grpno = #{license}
+	          )
+		</if>
+		<!-- 지역 검색 -->
+		<if test='local1 != null and local1 != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM BP_analyze_service ans
+	           WHERE ans.member_idx = mp.mp_id
+	             AND ans.sido = (SELECT Local1 from TLocalInfo where Code = #{local1})
+	             <if test='server_seq != null and server_seq != ""'>
+	             AND ifnull(ans.server_seq,'1') = #{server_seq}
+	             </if>
+          )
+		</if>
+		<!-- 지역 검색 -->
+		<if test='local2 != null and local2 != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM BP_analyze_service ans
+	           WHERE ans.member_idx = mp.mp_id
+	             AND ans.gugun = (SELECT Local2 from TLocalInfo where Code = #{local2})
+	             <if test='server_seq != null and server_seq != ""'>
+	             AND ifnull(ans.server_seq,'1') = #{server_seq}
+	             </if>
+          )
+		</if>
+		<!-- 분석 담당자 검색 -->
+		<if test='analysisManagerIdx != null and analysisManagerIdx != "" and analysisManagerIdx != 0000'>
+          AND EXISTS 
+          (
+              SELECT 1
+                FROM My_Analyze_Company ac
+                   , admin_staff adm
+               WHERE adm.idx = ac.Admin_Idx
+                 AND ac.Member_Number = mp.mp_num
+                 AND adm.Idx = #{analysisManagerIdx}
+          )
+		</if>
+		<!-- 영업 담당자 검색 -->
+		<if test='businessManagerIdx != null and businessManagerIdx != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM admin_staff ads
+	           WHERE ads.idx = mp.mp_bidin_manager_idx
+                 AND ads.IsStaff='Y'
+                 AND (ads.Part_num = '12' OR ads.idx = '1')
+	             AND mp.mp_bidin_manager_idx = #{businessManagerIdx}
+          )
+		</if>
+		<!-- 상품명 검색 -->
+		<if test='productItem != null and productItem != ""'>
+          AND EXISTS 
+          (
+              SELECT 1
+                FROM New_pay_info pai
+               WHERE pai.mp_num = mp.mp_num
+                 AND pai.ustatus = 'Y'
+                 AND pai.item = #{productItem}
+          )
+		</if>
+		<!-- 종료 예정 업체 -->
+		<if test='mpEndYn != null and mpEndYn != ""'>
+		<choose>
+			<when test='server_seq == "4"'>
+			AND DATEDIFF(FROM_UNIXTIME(mp.mp_end_time),sysdate()) between 0 and  10
+			</when>
+			<otherwise>
+			AND DATEDIFF(FROM_UNIXTIME(mp.mp_end_time),sysdate()) between 0 and  20
+			</otherwise>
+		</choose>
+          AND mp.mp_level != '무료'
+		</if>
+		<!-- 가입목적(요금제) -->
+		 <if test='searchMpLevel != null and searchMpLevel != ""'>
+          AND mp.mp_level = #{searchMpLevel}
+        </if>
+        <if test="etcYn != null">
+       	AND mp.etc_yn = #{etcYn}
+       	</if>
+       	<if test='check1_yn != null and check1_yn != ""'>
+          AND mp.check1_yn = #{check1_yn}
+        </if>
+        <if test='check2_yn != null and check2_yn != ""'>
+          AND mp.check2_yn = #{check2_yn}
+        </if>
+        <if test='check3_yn != null and check3_yn != ""'>
+          AND mp.check3_yn = #{check3_yn}
+        </if>
+        <if test='check4_yn != null and check4_yn != ""'>
+          AND mp.check4_yn = #{check4_yn}
+        </if>
+        <if test='check56 == "56"'>
+			AND check5_yn = 'Y' 
+			AND check6_yn = 'Y'
+		</if>
+		<if test='check56 == "5"'>
+			AND check5_yn = 'Y'
+			AND ifnull(check6_yn,'N') != 'Y'
+		</if>
+		<if test='check56 == "6"'>
+			AND ifnull(check5_yn,'N') != 'Y'
+			AND check6_yn = 'Y'
+		</if>
+	</sql>
+
+	<!-- 분석 업체 목록 조회 -->
+	<select id="getAnalysisCompanyList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyList] */
+        SELECT distinct mp.mp_num
+             , mp.mp_id
+             , mp.mp_c_name
+             , mp.mp_manager_name
+             , mp.mp_end_time
+             , mp.mp_stat
+             , mp.mp_c_kind_type
+             , mp.mp_busy_num
+             , mp.mp_l_login
+             , mp.mp_login_num
+             , mp.mp_bidin_manager
+             , mp.mp_others2
+             , mp.mp_local1
+             , mp.mp_local2
+             , mp.mp_con_code
+             , mp.mp_ser_code
+             , mp.mp_pro_code
+             , mp.analyze_set
+             , mp.mp_flag
+             , mp.mp_pw
+             , DATEDIFF(FROM_UNIXTIME(mp.mp_end_time, '%Y-%m-%d'), FROM_UNIXTIME(UNIX_TIMESTAMP(), '%Y-%m-%d')) AS endDay
+             , ans.sido
+             , ans.gugun
+             , FN_BIDIN_MANAGER_IDX(mp.mp_num) AS analysisManagerIdx
+             , FN_BIDIN_MANAGER_NM(mp.mp_num) AS analysisManagerName
+             , FN_SALES_MANAGER_NM(mp.mp_num) AS salesManagerName
+             , (
+                SELECT MAX(pai.item)
+                  FROM New_pay_info pai
+                 WHERE pai.mp_num = mp.mp_num
+                   AND pai.ustatus = 'Y'
+               ) AS productItem
+             , (
+                SELECT GROUP_CONCAT(lii.Category, '(', FORMAT(IFNULL(aci.jibang, 0), 0) ,')')
+                  FROM BP_analyze_company_info aci
+                     , TLicenseInfo lii
+                 WHERE lii.Part = aci.ltype
+                   AND lii.Code = aci.lname
+                   AND aci.mp_idx = mp.mp_num
+               ) AS licenseInfo
+             , (
+                SELECT ci.iswoman
+                  FROM TCompany_Info ci
+                 WHERE ci.Company_Number = mp.mp_busy_num2
+               ) AS isWomen
+             , (
+                SELECT COUNT(*)
+                  FROM BP_bid_nakchal ab
+                 WHERE ab.mp_num = mp.mp_num
+               ) AS bidCnt
+             , (
+                SELECT MAX(reg_unixtime)
+                  FROM BP_call_history ch
+                 WHERE ch.mp_num = mp.mp_num
+               ) AS mp_l_call
+             , mp.server_seq
+             , mp.mp_level
+             , mp.mp_f_date
+          FROM BP_member_public_new mp
+               LEFT OUTER JOIN BP_analyze_service ans
+                            ON ans.member_idx = mp.mp_id and ifnull(mp.server_seq,'1') = ifnull(ans.server_seq,'1')
+         WHERE 1 = 1
+        <include refid="whereAnalysisCompanyList"/>
+	     ORDER BY mp.mp_f_date DESC
+	   	<if test='mediaType != "excel" and mediaType != "word"'>
+         LIMIT #{limitFirst}, #{recordCountPerPage}
+        </if>
+	</select>
+
+	<!-- 분석 업체 목록 총개수 조회 -->
+	<select id="getAnalysisCompanyListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyListTotalCount] */
+        SELECT COUNT(*)
+          FROM BP_member_public_new mp
+         WHERE 1 = 1
+        <include refid="whereAnalysisCompanyList"/>
+	</select>
+
+	<!-- 분석 업체 마이박스 개수 목록 조회 -->
+	<select id="getAnalysisCompanyMyBoxCountList" parameterType="paramMap" resultType="camelDataMap" timeout="20000" >
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyMyBoxCountList] */
+        SELECT mb.mb_user_num
+             , SUM(mb.price_cnt) AS priceChkCnt
+             , SUM(mb.memo_cnt) AS memoChkCnt
+             , IFNULL(SUM(mb.price_cnt), 0) + IFNULL(SUM(mb.memo_cnt), 0) AS totalMyboxCnt
+          FROM (
+                SELECT mb.mb_user_num
+                     , CASE WHEN mb.mb_price > 0 THEN 1 END AS price_cnt
+                     , CASE WHEN (mb.mb_memo != '' or mb.mb_price is null or mb.mb_price=0) THEN 1 END AS memo_cnt
+                  FROM BP_mybox mb
+                 WHERE mb.mb_input_bid_closing > #{startTime}
+                 <if test="endTime != null">
+                   <![CDATA[
+                   AND mb.mb_input_bid_closing < #{endTime}
+	               ]]>
+                 </if>
+                   AND mb.mb_user_num IN (
+		                                 <foreach collection="mbUserNumList" item="item" index="index" separator=",">
+		                                     #{item}
+		                                 </foreach>
+                                         )
+               ) mb
+         GROUP BY mb.mb_user_num
+	</select>
+
+	<!-- 내 분석 업체 개수 조회 -->
+	<select id="getMyAnalysisCompanyCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: AnalysisCompany.getMyAnalysisCompanyCount] */
+        SELECT COUNT(*)
+          FROM My_Analyze_Company
+         WHERE Member_Number = #{memberNumber}
+	</select>
+	
+	<!-- 내 분석 업체 담당자 수정 -->
+	<update id="updateMyAnalysisCompany" parameterType="paramMap" >
+	/* [SQLID: AnalysisCompany.updateMyAnalysisCompany] */
+		UPDATE My_Analyze_Company
+		   SET Admin_Idx = #{adminIdx}
+         WHERE Member_Number = #{memberNumber}
+	</update>
+	
+	<!-- 내 분석 업체 정보 등록 -->
+	<insert id="insertMyAnalysisCompany" parameterType="paramMap" >
+       <selectKey keyProperty="idx" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertMyAnalysisCompanyKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey> 
+        /* [SQLID: AnnouncementMng.insertMyAnalysisCompany] */
+        INSERT INTO My_Analyze_Company ( Admin_Idx   , Member_Number      ) VALUES  (#{adminIdx} , #{memberNumber}     )
+     </insert>
+     
+	<!-- 내 분석 업체 분석담당자 정보  삭제 -->
+	<insert id="deleteMyAnalysisCompany" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteMyAnalysisCompany] */
+        DELETE FROM My_Analyze_Company WHERE Member_Number = #{memberNumber}  
+     </insert>
+     
+
+	<!-- 내 분석 업체 정보 수정 -->
+	<update id="updateAnalysisCompanyMember" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateAnalysisCompanyInfo] */
+        UPDATE BP_member_public_new
+           SET mp_flag = #{mpFlag}
+             , mp_stat3 = #{mpStat3} -- 협회 가입 여부
+             , mp_stat4 = #{mpStat4} -- 정보 이용 등록
+             , mp_admin_memo = #{mpAdminMemo} -- 관리자 메모
+             , cut_config_type = #{cutConfigType} -- 내림설정
+             , mybox_config_type = #{myboxConfigType} -- 사용자설정
+             , presented_day = #{presentedDay} -- 제시일
+             , sms_time_type = #{smsTimeType} -- SMS 발송 시간 타입
+             , construction_company_type = #{construction_company_type} -- 종합업체 구분
+             , etc_yn = #{etcYn}
+             , view_yn = #{view_yn} -- 나의입찰실 지점표시
+             , nakchal_yn = #{nakchal_yn} -- 낙찰현황 표시
+             , check1_yn = #{check1_yn} -- 무정전
+             , check2_yn = #{check2_yn} -- 고압가능
+             , check3_yn = #{check3_yn} -- 지중배전
+             , check4_yn = #{check4_yn} -- 지중가능
+             , check5_yn = #{check5_yn} -- 도내
+             , check6_yn = #{check6_yn} -- 관내
+         WHERE mp_num = #{mpNum}
+	</update>
+	
+	<!-- 분석 업체 결제 조회 -->
+	<select id="getAnalysisNewPayInfo" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisNewPayInfo] */
+        SELECT npi.idx
+             , npi.mp_num
+             , npi.bidper
+             , npi.item
+             , npi.pstatus
+             , npi.regdate
+          FROM New_pay_info npi
+         WHERE npi.mp_num = #{mpNum}
+	</select>
+	
+	<!-- 분석 업체 결제 등록 -->
+	<insert id="insertAnalysisNewPayInfo" parameterType="paramMap" >
+        <selectKey keyProperty="number" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisNewPayInfoKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisNewPayInfo] */
+        INSERT INTO New_pay_info
+        (
+            mp_num -- 회원 아이디
+            ,item -- 상품
+            ,period -- 상품기간
+            ,pstatus -- 상품상태
+            ,bidper
+            ,ustatus
+            ,event_type
+            ,regdate
+        )
+        VALUES
+        (
+            #{mpNum}   -- 공고 고유번호
+            ,#{item}   -- 관리자 이름
+            ,0 -- 상품기간
+            ,#{pstatus} -- 상품상태
+            ,#{bidper} 
+            ,'Y'
+            ,'분석'
+            ,UNIX_TIMESTAMP()
+        )
+	</insert>
+	
+	<!-- 업체 요율 히스토리 -->
+	<insert id="insertAnalysisNewPayInfoHst" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertAnalysisNewPayInfoHst] */
+        INSERT INTO New_pay_info_hst
+        (
+            mp_num -- 회원 아이디
+            ,item -- 상품
+            ,pstatus -- 상품상태
+            ,bidper
+            ,regdate
+        )
+        VALUES
+        (
+            #{mpNum}   -- 공고 고유번호
+            ,#{item}   -- 관리자 이름
+            ,#{pstatus} -- 상품상태
+            ,#{bidper} 
+            ,UNIX_TIMESTAMP()
+        )
+	</insert>
+	
+	<!-- 분석 업체 결제 수정 -->
+	<update id="updateAnalysisNewPayInfo" parameterType="paramMap" >
+        /* [SQLID: AnalysisCompany.updateAnalysisNewPayInfo] */
+        UPDATE New_pay_info
+           SET item = #{item} -- 상품
+             , period = 0 -- 상품기간
+             , pstatus = #{pstatus} -- 상품상태
+             , bidper = #{bidper}
+         WHERE mp_num = #{mpNum}
+	</update>
+	
+	<!-- 분석 업체 서비스 조회 -->
+	<select id="getAnalysisService" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisService] */
+        SELECT ans.idx
+             , ans.member_idx
+             , ans.sido
+             , ans.gugun
+             , ans.LicenseCount
+             , ans.reg_date
+          FROM BP_analyze_service ans
+         WHERE ans.member_idx = #{memberIdx}
+           <if test="serverSeq !=null">
+           and ifnull(ans.server_seq,'1') = #{serverSeq}
+           </if>
+	</select>
+	
+	<!-- 분석 업체 서비스 등록 -->
+	<insert id="insertAnalysisService" parameterType="paramMap" >
+        <selectKey keyProperty="number" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisServiceKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisService] */
+        INSERT INTO BP_analyze_service
+        (
+            member_idx    -- 회원 아이디
+            ,sido         -- 지역
+            ,gugun        -- 관내
+            ,LicenseCount -- 면허
+            ,reg_date     -- 등록 일시
+            ,server_seq
+        )
+        VALUES
+        (
+            #{memberIdx}      -- 회원 아이디
+            ,#{sido}          -- 지역
+            ,#{gubun}         -- 관내
+            ,#{licenseCount}  -- 면허
+            ,UNIX_TIMESTAMP() -- 등록 일시
+            ,#{serverSeq}
+        )
+	</insert>
+	
+	<!-- 분석 업체 서비스 정보 수정 -->
+	<update id="updateAnalysisService" parameterType="paramMap" >
+        /* [SQLID: AnalysisCompany.updateAnalysisService] */
+        UPDATE BP_analyze_service
+           SET sido = #{sido}                 -- 지역
+             , gugun = #{gugun}               -- 관내
+             , LicenseCount = #{licenseCount} -- 면허
+             <if test="regDate != null">
+             , reg_date = UNIX_TIMESTAMP(#{regDate}) -- 등록 일시
+             </if>
+         WHERE member_idx = #{memberIdx}
+         <if test="serverSeq !=null">
+          and ifnull(server_seq,'1') = #{serverSeq}
+          </if>
+	</update>
+
+	<!-- 분석 업체 자산 정보 조회( 경영상태 ) -->
+	<select id="getAnalysisCompanyAsset" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyAsset] */
+        SELECT mp.mp_num
+             , mp.mp_id
+             , mp.CurrentAssets
+             , mp.FloatingLiabilities
+             , mp.TotalLiabilities
+             , mp.TotalAssets
+             , mp.tMoveRate
+             , mp.MoveRate
+             , mp.tLiabilitiesRate
+             , mp.LiabilitiesRate
+             , mp.Result2001 AS Result2004
+             , mp.Result2002 AS Result2005
+             , mp.Result2003 AS Result2006
+             , mp.Result2004 AS Result2007
+             , mp.Result2005 AS Result2008
+             , IFNULL(mp.Result2003, 0)
+               + IFNULL(mp.Result2004, 0)
+               + IFNULL(mp.Result2005, 0) AS Result3Year
+             , IFNULL(mp.Result2001, 0)
+               + IFNULL(mp.Result2002, 0)
+               + IFNULL(mp.Result2003, 0)
+               + IFNULL(mp.Result2004, 0)
+               + IFNULL(mp.Result2005, 0) AS Result5Year
+          FROM BP_member_public_new mp
+         WHERE mp.mp_num = #{mpNum}
+	</select>
+	<!-- 분석 업체 실적정보 -->
+	<select id="getAnalysisCompanyResult" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyResult] */
+			select 
+				idx AS idx,
+				mp_num as mpNum,
+				year,
+				result
+          FROM BP_analyze_result mp
+         WHERE mp.mp_num = #{mpNum}
+         <![CDATA[
+           AND year  >=  #{searchYear}
+	     ]]>
+         
+         order by year asc
+	</select>
+	
+	<!-- 분석 업체 경영상태 업데이트 -->
+	<update id="updateAnalysisCompanyAsset" parameterType="paramMap" >
+        /* [SQLID: AnalysisCompany.updateAnalysisCompanyAsset] */
+        UPDATE BP_member_public_new
+           SET currentAssets = IF(#{currentAssets}, #{currentAssets},NULL)  -- 유동자산
+             , floatingLiabilities = IF(#{floatingLiabilities},#{floatingLiabilities},NULL) -- 유동부채
+             , totalLiabilities = IF(#{totalLiabilities},#{totalLiabilities},NULL)       -- 부채총계
+             , totalAssets = IF(#{totalAssets}, #{totalAssets} ,NULL)               -- 자본총계
+             , tMoveRate = IF(#{tMoveRate},   #{tMoveRate},0)                  -- 유동
+             , tLiabilitiesRate = IF(#{tLiabilitiesRate}, #{tLiabilitiesRate},0)      -- 부채
+             , moveRate = IF(#{moveRate}, #{moveRate} ,0)                     -- 유동비율
+             , liabilitiesRate = IF(#{liabilitiesRate}, #{liabilitiesRate} ,0)       -- 부채비율
+         WHERE mp_num = #{mpNum}
+	</update>
+	
+	<!-- 년도별 실적 삭제 -->
+	<delete id="deleteCompanyResult" parameterType="paramMap" >
+        /* [SQLID: AnalysisCompany.deleteCompanyResult] */
+		DELETE FROM BP_analyze_result WHERE mp_num = #{mpNum} AND year = #{year}
+	</delete>
+	
+	<!-- 년도별 실적 등록 -->
+	<insert id="insertCompanyResult" parameterType="paramMap">
+        /* [SQLID: AnalysisCompany.insertCompanyResult] */
+		INSERT INTO BP_analyze_result(mp_num, year, result) values (#{mpNum}, #{year}, #{result})
+	</insert>
+	
+
+	<!-- 분석 업체 계약 목록 조회 -->
+	<select id="getAnalysisCompanyContractList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyContractList] */
+        SELECT ans.idx
+             , ans.mp_num
+             , ans.contract_number
+             , ans.contract_price
+             , ans.contract_start_dd
+             , ans.contract_end_dd
+             , ans.contract_memo
+             , ans.reg_admin_idx
+             , ans.reg_unixtime
+             , DATE_FORMAT(STR_TO_DATE(ans.contract_start_dd, '%Y%m%d'), '%Y-%m-%d') AS contract_start_dd_str
+             , DATE_FORMAT(STR_TO_DATE(ans.contract_end_dd, '%Y%m%d'), '%Y-%m-%d') AS contract_end_dd_str
+          FROM BP_analyze_contract ans
+         WHERE ans.mp_num = #{mpNum}
+	</select>
+	
+	<!-- 분석 업체 계약 정보 등록 -->
+	<insert id="insertAnalysisCompanyContract" parameterType="paramMap" >
+        <selectKey keyProperty="idx" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyContractKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyContract] */
+        INSERT INTO BP_analyze_contract
+        (
+            mp_num               -- 회원 일련번호
+            , contract_number    -- 계약 번호
+            , contract_price     -- 계약 금액
+            , contract_start_dd  -- 계약 시작일
+            , contract_end_dd    -- 계약 마감일
+            , contract_memo      -- 계약 메모
+            , reg_admin_idx      -- 등록 관리자 일련번호
+            , reg_unixtime       -- 등록 유닉스타임
+        )
+        VALUES
+        (
+            #{mpNum}              -- 회원 일련번호
+            , #{contractNumber}   -- 계약 번호
+            , #{contractPrice}    -- 계약 금액
+            , REPLACE(#{contractStartDd}, '-', '')  -- 계약 시작일
+            , REPLACE(#{contractEndDd}, '-', '')    -- 계약 마감일
+            , #{contractMemo}     -- 계약 메모
+            , #{regAdminIdx}      -- 등록 관리자 일련번호
+            , UNIX_TIMESTAMP()    -- 등록 유닉스타임
+        )
+	</insert>
+
+	<!-- 분석 업체 계약 정보 수정 -->
+	<update id="updateAnalysisCompanyContract" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateAnalysisCompanyContract] */
+        UPDATE BP_analyze_contract
+           SET contract_number       = #{contractNumber}  -- 계약 번호
+             , contract_price        = #{contractPrice}   -- 계약 금액
+             , contract_start_dd     = REPLACE(#{contractStartDd}, '-', '') -- 계약 시작일
+             , contract_end_dd       = REPLACE(#{contractEndDd}, '-', '')   -- 계약 마감일
+             , contract_memo         = #{contractMemo}    -- 계약 메모
+         WHERE idx = #{idx}
+	</update>
+
+	<!-- 분석 업체 계약 정보 삭제 -->
+	<delete id="deleteAnalysisCompanyContract" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteAnalysisCompanyContract] */
+        DELETE FROM BP_analyze_contract
+         WHERE idx = #{idx}
+	</delete>
+
+	<!-- 분석 업체 종목 목록 조회 -->
+	<select id="getAnalysisCompanyLicenseInfoList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyLicenseInfoList] */
+        SELECT aci.mp_idx
+             , aci.idx
+             , aci.ltype
+             , aci.lname
+             , aci.siljuk
+             , aci.siljuk5
+             , aci.jodal
+             , aci.jibang
+             , aci.sigongNungRuk
+             , aci.license_date
+             , aci.standard_year
+             , lii.Number as codeNumber
+             , lii.Code
+             , lii.LicenseName
+             , lii.ShortName
+             , mp.mp_l_login
+             , lii.webView
+          FROM BP_analyze_company_info aci
+             , TLicenseInfo lii
+             , BP_member_public_new mp
+         WHERE lii.Part = aci.ltype
+           AND lii.Code = aci.lname
+           AND aci.mp_idx = mp.mp_num
+           AND aci.mp_idx = #{mpNum}
+	</select>
+	
+	<!-- 분석 업체 종목 정보 등록 -->
+	<insert id="insertAnalysisCompanyLicenseInfo" parameterType="paramMap" >
+        <selectKey keyProperty="idx" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyLicenseInfoKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyLicenseInfo] */
+        INSERT INTO BP_analyze_company_info
+        (
+            ltype              -- 종목
+            , lname            -- 면허
+            , siljuk           -- 실적
+            , siljuk5          -- 5년 실적
+            , jodal            -- 조달 (구매 : 신용평가)
+            , jibang           -- 지방 (구매 : 신인도)
+            , sigongNungRuk    -- 시공능력 (구매 : 기타)
+            , standard_year    -- 기준연도
+            , license_date     -- 면허취득일
+            , mp_idx           -- 회원 일련번호
+        )
+        VALUES
+        (
+            #{ltype}           -- 종목
+            , #{lname}         -- 면허
+            , trim(#{siljuk})        -- 실적
+            , trim(#{siljuk5})       -- 5년 실적
+            , trim(#{jodal})        -- 조달 (구매 : 신용평가)
+            , trim(#{jibang})        -- 지방 (구매 : 신인도)
+            , trim(#{sigongNungRuk}) -- 시공능력 (구매 : 기타)
+            , #{standardYear}  -- 기준연도
+            , #{licenseDate}   -- 면허취득일
+            , #{mpIdx}         -- 회원 일련번호
+        )
+	</insert>
+
+	<!-- 분석 업체 종목 정보 수정 -->
+	<update id="updateAnalysisCompanyLicenseInfo" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateAnalysisCompanyLicenseInfo] */
+        UPDATE BP_analyze_company_info
+           SET ltype = #{ltype}                 -- 종목
+             , lname = #{lname}                 -- 면허
+             , siljuk = trim(#{siljuk})               -- 실적
+             , siljuk5 = trim(#{siljuk5})             -- 5년 실적
+             , jodal = trim(#{jodal})                 -- 조달 (구매 : 신용평가)
+             , jibang = trim(#{jibang})              -- 지방 (구매 : 신인도)
+             , sigongNungRuk = trim(#{sigongNungRuk}) -- 시공능력 (구매 : 기타)
+             , standard_year = #{standardYear}  -- 기준연도
+             , license_date = #{licenseDate}    -- 면허취득일
+         WHERE idx = #{idx}
+	</update>
+
+	<!-- 분석 업체 종목 정보 삭제 -->
+	<delete id="deleteAnalysisCompanyLicenseInfo" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteAnalysisCompanyLicenseInfo] */
+        DELETE FROM BP_analyze_company_info
+         WHERE idx = #{idx}
+	</delete>
+
+	<!-- 분석 업체 면허 목록 조회 -->
+	<select id="getAnalysisCompanyLicenseList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyLicenseList] */
+        SELECT aj.idx
+             , aj.member_idx
+             , aj.license
+             , aj.price
+             , aj.percent
+             , aj.license_type
+             , aj.mp_num
+          FROM BP_analyze_join aj, BP_member_public_new bm
+         WHERE aj.member_idx = #{mpId}
+         and aj.member_idx = bm.mp_id
+         and bm.mp_num = #{mpNum}
+         ORDER BY license DESC
+                , license_type ASC
+	</select>
+	
+	<!-- 분석 업체 면허 정보 등록 -->
+	<insert id="insertAnalysisCompanyLicense" parameterType="paramMap" >
+        <selectKey keyProperty="idx" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyLicenseKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyLicense] */
+        INSERT INTO BP_analyze_join
+        (
+            license        -- 면허
+            , license_type -- 구분
+            , percent      -- 투찰율
+            , price        -- 금액
+            , member_idx   -- 회원 아이디
+            , mp_num
+        )
+        VALUES
+        (
+            #{license}        -- 면허
+            , #{licenseType}  -- 구분
+            , #{percent}      -- 투찰율
+            , #{price}        -- 금액
+            , #{memberIdx}    -- 회원 아이디
+            , #{mpNum}
+        )
+	</insert>
+
+	<!-- 분석 업체 면허 정보 수정 -->
+	<update id="updateAnalysisCompanyLicense" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateAnalysisCompanyLicense] */
+        UPDATE BP_analyze_join
+           SET license = #{license}          -- 면허
+             , license_type = #{licenseType} -- 구분
+             , percent = #{percent}          -- 투찰율
+             , price = #{price}              -- 금액
+         WHERE idx = #{idx}
+	</update>
+
+	<!-- 분석 업체 면허 정보 삭제 -->
+	<delete id="deleteAnalysisCompanyLicense" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteAnalysisCompanyLicense] */
+        DELETE FROM BP_analyze_join
+         WHERE idx = #{idx}
+	</delete>
+
+	<!-- 분석 업체 미낙찰 목록 조회 -->
+	<select id="getAnalysisCompanyBidNotList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyBidNotList] */
+        SELECT abn.idx
+             , abn.member_idx
+             , abn.ordering_name
+             , abn.bid_price
+             , abn.reg_date
+             , abn.memo
+             , FROM_UNIXTIME(abn.reg_date, '%Y-%m-%d') AS regDateStr
+             , abn.mp_num
+          FROM BP_analyze_bid_not abn, BP_member_public_new bm
+         WHERE member_idx = #{mpId}
+         and abn.member_idx=bm.mp_id
+         and bm.mp_num = #{mpNum}         
+         ORDER BY abn.idx DESC
+	</select>
+	
+	<!-- 분석 업체 미낙찰 목록 조회 -->
+	<select id="getAnalysisCompanyBidNotListTotalPrice" parameterType="paramMap" resultType="String">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyBidNotListTotalPrice] */
+        SELECT IFNULL(SUM(abn.bid_price),0) AS bid_price
+          FROM BP_analyze_bid_not abn, BP_member_public_new bm
+         WHERE member_idx = #{mpId}   
+         and abn.member_idx=bm.mp_id
+         and bm.mp_num = #{mpNum}  
+	</select>
+	
+	<!-- 분석 업체 미낙찰 정보 등록 -->
+	<insert id="insertAnalysisCompanyBidNot" parameterType="paramMap" >
+        <selectKey keyProperty="idx" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyBidNotKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyBidNot] */
+        INSERT INTO BP_analyze_bid_not
+        (
+            reg_date      -- 날짜
+            , ordering_name -- 발주처
+            , bid_price     -- 금액
+            , memo          -- 메모
+            , member_idx     -- 회원 아이디
+            , mp_num
+        )
+        VALUES
+        (
+            UNIX_TIMESTAMP(#{regDate}) -- 날짜
+            , #{orderingName} -- 발주처
+            , #{bidPrice}     -- 금액
+            , #{memo}         -- 메모
+            , #{memberIdx}    -- 회원 아이디
+            ,#{mpNum}
+        )
+	</insert>
+	
+	<insert id="insertAnalysisCompanyBidNot2" parameterType="paramMap" >
+        <selectKey keyProperty="idx" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyBidNotKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyBidNot2] */
+        INSERT INTO BP_analyze_bid_not
+        (
+            reg_date      -- 날짜
+            , ordering_name -- 발주처
+            , bid_price     -- 금액
+            , memo          -- 메모
+            , member_idx     -- 회원 아이디
+            , mp_num
+            , keyBaseTable -- 공고 고유번호
+        )
+        select 
+            UNIX_TIMESTAMP(#{nakchalDate}) -- 날짜
+            , organOrder -- 발주처
+            , #{mbPrice}     -- 금액
+            , concat(NoticeName,'\n',NoticeNumber,'-',NoticeChasu)         -- 공고명,공고번호-차수
+            , (select mp_id from BP_member_public_new where mp_num = #{mpNum}) as member_idx    -- 회원 아이디
+            ,#{mpNum}
+            ,#{keyBaseTable}
+        from TNoticeBase_Con 
+        where number= #{keyBaseTable}
+	</insert>
+
+	<!-- 분석 업체 미낙찰 정보 수정 -->
+	<update id="updateAnalysisCompanyBidNot" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateAnalysisCompanyBidNot] */
+        UPDATE BP_analyze_bid_not
+           SET reg_date = UNIX_TIMESTAMP(#{regDate}) -- 날짜
+             , ordering_name = #{orderingName} -- 발주처
+             , bid_price = #{bidPrice}         -- 금액
+             , memo = #{memo}                  -- 메모
+         WHERE idx = #{idx}
+	</update>
+
+	<!-- 분석 업체 미낙찰 정보 삭제 -->
+	<delete id="deleteAnalysisCompanyBidNot" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteAnalysisCompanyBidNot] */
+        DELETE FROM BP_analyze_bid_not
+         WHERE idx = #{idx}
+	</delete>
+
+	<!-- 분석 업체 낙찰 목록 조회 -->
+	<select id="getAnalysisCompanyBidList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompanyBidList] */
+        SELECT ab.idx
+             , ab.member_idx
+             , ab.ordering_name
+             , ab.bid_price
+             , ab.reg_date
+             , FROM_UNIXTIME(ab.reg_date, '%Y-%m-%d') AS regDateStr
+             , ab.memo
+          FROM BP_analyze_bid ab
+         WHERE member_idx = #{mpId}
+         ORDER BY ab.idx DESC
+	</select>
+	
+	<!-- 분석 업체 낙찰 정보 등록 -->
+	<insert id="insertAnalysisCompanyBid" parameterType="paramMap" >
+        <selectKey keyProperty="idx" resultType="integer" order="AFTER">
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyBidKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: AnnouncementMng.insertAnalysisCompanyBid] */
+        INSERT INTO BP_analyze_bid
+        (
+            reg_date      -- 날짜
+            , ordering_name -- 발주처
+            , bid_price     -- 금액
+            , memo          -- 메모
+            , member_idx     -- 회원 아이디
+        )
+        VALUES
+        (
+            UNIX_TIMESTAMP(#{regDate}) -- 날짜
+            , #{orderingName} -- 발주처
+            , #{bidPrice}     -- 금액
+            , #{memo}         -- 메모
+            , #{memberIdx}    -- 회원 아이디
+        )
+	</insert>
+
+	<!-- 분석 업체 낙찰 정보 수정 -->
+	<update id="updateAnalysisCompanyBid" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.updateAnalysisCompanyBid] */
+        UPDATE BP_analyze_bid
+           SET reg_date = UNIX_TIMESTAMP(#{regDate}) -- 날짜
+             , ordering_name = #{orderingName} -- 발주처
+             , bid_price = #{bidPrice}         -- 금액
+             , memo = #{memo}                  -- 메모
+         WHERE idx = #{idx}
+	</update>
+
+	<!-- 분석 업체 낙찰 정보 삭제 -->
+	<delete id="deleteAnalysisCompanyBid" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.deleteAnalysisCompanyBid] */
+        DELETE FROM BP_analyze_bid
+         WHERE idx = #{idx}
+	</delete>
+
+	<!-- 경쟁사 관리 목록 검색 조건 -->
+	<sql id="whereAnalysisCompetitorsList">
+		<!-- 검색어 설정 -->
+		<if test='searchType != null and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "companyName"'>
+				<!-- 업체명 -->
+				AND ci.Company_Name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "ceoName"'>
+				<!-- 대표자명 -->
+				AND ci.Person_Name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "tel"'>
+				<!-- 전화번호 -->
+				AND ci.Tel_Number = #{searchKeyword}
+				</when>
+				<when test='searchType == "address"'>
+				<!-- 주소 -->
+				AND ci.Address LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "bizNum"'>
+				<!-- 사업자번호 -->
+				AND ci.Company_Number = #{searchKeyword}
+				</when>
+			</choose>
+		</if>
+		<if test='license != null and license_nm != null and license_nm != ""'>
+			AND ci.license LIKE CONCAT('%', #{license_nm}, '%')
+		</if>
+		<if test='local1 != null and local1_nm != null and local1_nm != ""'>
+			AND ci.local LIKE CONCAT('%', #{local1_nm}, '%')
+		</if>
+		<if test='local2 != null and local2_nm != null and local2_nm != ""'>
+			AND ci.local LIKE CONCAT('%', #{local2_nm}, '%')
+		</if>
+	</sql>
+	
+	<!-- 분석관리 경쟁사 관리 목록 조회 -->
+	<select id="getAnalysisCompetitorsList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: AnalysisCompany.getAnalysisCompetitorsList] */
+        SELECT Company_Number
+             , Company_Name
+             , Person_Name
+             , license
+             , local
+             , Address
+             , Tel_Number
+             , fax
+             , FROM_UNIXTIME(Input_Time) as Input_Time
+             , FROM_UNIXTIME(Reg_Date) as Reg_Date
+             , IF((SELECT COUNT(*) FROM BP_member_public_new WHERE mp_busy_num2 = ci.Company_Number) > 0, 'Y', 'N') AS joinYn
+          FROM TCompany_Info ci
+         <where>
+        	<include refid="whereAnalysisCompetitorsList"/>
+         </where>
+         LIMIT #{limitFirst}, #{recordCountPerPage}
+	</select>
+	
+	<!-- 경쟁사 관리 목록 총개수 조회 -->
+	<select id="getAnalysisCompetitorsListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: AnalysisCompany.getAnalysisCompetitorsListTotalCount] */
+        SELECT COUNT(*)
+          FROM TCompany_Info ci
+         <where>
+        	<include refid="whereAnalysisCompetitorsList"/>
+         </where>
+	</select>
+	
+	<!-- 경쟁사 정보 수정
+		※ Company_mapper_mrbid.xml에 updateCompanyInfo와 유사한 기능이나
+		   업무 정의가 분명하지 않아 동작에 따라 재정의 하는 방향으로 진행
+		   추후 해당 기능 병합 여부 판단 필요
+	 -->
+	<update id="updateAnalysisCompetitors" parameterType="paramMap" >
+        /* [SQLID: AnalysisCompany.updateAnalysisCompetitors] */
+        UPDATE TCompany_Info
+           SET Company_Name   = #{CompanyName}        -- 업체명
+             , Person_Name    = #{PersonName}         -- 담당자명
+             , local          = #{local}              -- 지역
+             , license        = #{license}            -- 종목
+             , Tel_Number     = #{TelNumber}          -- 연락처
+             , fax            = #{fax}                -- FAX
+             , Address        = #{Address}            -- 주소
+             , Input_Time     = UNIX_TIMESTAMP(NOW()) -- 입력일
+         WHERE Company_Number = #{CompanyNumber}
+	</update>
+ 	
+ 	<!--통화 이력 등록 -->
+ 	<insert id="insertCallHistory"  parameterType="paramMap">
+ 		/* [SQLID: AnalysisCompany.insertCallHistory] */
+        INSERT INTO BP_call_history
+        (
+            mp_num
+            , reg_unixtime
+        )
+        VALUES
+        (
+            #{mpNum}
+            , UNIX_TIMESTAMP()
+        )
+ 	</insert>
+	
+</mapper>

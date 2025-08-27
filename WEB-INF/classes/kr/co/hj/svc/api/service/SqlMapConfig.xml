@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration
+PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+
+<typeAliases>
+<typeAlias alias="paramMap" type="anselm.core.collection.ParamMap" />
+<typeAlias alias="resultDataMap" type="anselm.core.collection.ResultDataMap" />
+<typeAlias alias="camelDataMap" type="anselm.core.collection.CamelResultDataMap" />
+<typeAlias alias="resultDataList" type="anselm.core.collection.ResultDataList" />
+</typeAliases>
+  
+  <environments default="development">
+    <environment id="development">
+      <transactionManager type="JDBC"/>
+      <dataSource type="POOLED">
+        <property name="driver" value="com.mysql.jdbc.Driver"/>
+        <property name="url" value="jdbc:mysql://115.68.13.92:3306/NewBidinTest"/>
+        <property name="username" value="root"/>
+        <property name="password" value="dev201579"/>
+      </dataSource>
+    </environment>
+  </environments>
+  
+  <mappers>
+    <mapper resource="kr/co/hj/mapper/api/Api_mapper_mrbid.xml"/>
+    <mapper resource="kr/co/mrbid1/mapper/organization/Organization_mapper_mrbid.xml"/>
+    <mapper resource="kr/co/mrbid1/mapper/announcement/AnnouncementMng_mapper_mrbid.xml"/>
+  </mappers>
+  
+</configuration>

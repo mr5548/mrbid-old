@@ -1,0 +1,727 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    분석과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Analysis">
+
+ 	<sql id="whereAnalysis">
+		   AND nb.isResult = 'Y' 
+		<if test='analysisNumber != null and analysisNumber !=""'>
+		   AND nb.number IN (
+		                   <foreach collection="numberList" item="item" index="index" separator=",">
+		                       #{item}
+		                   </foreach>
+                          )
+		</if>   
+		<choose>
+			<when test='searchTimeType == "openBidTime" or searchTimeType == "openBidTimeASC"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.OpenBidTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.OpenBidTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+			<when test='searchTimeType == "closeBidTime" or searchTimeType == "closeBidTimeASC"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.CloseBidTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.CloseBidTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+			<when test='searchTimeType == "inputTime" or searchTimeType == "inputTimeASC"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.inputTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.inputTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+		</choose>
+		   AND nb.NoticeNumber = jb.Notice_Number 
+		   AND nb.NoticeNumber = pp.Notice_Number
+		<if test='companyNumber != null and companyNumber !=""'>
+		   AND MATCH(Rank_List) AGAINST(#{companyNumber})
+		</if>
+		<if test='organRealName != null and organRealName != ""'>
+		   AND nb.organReal LIKE CONCAT('%', #{organRealName}, '%')
+		</if>
+		<if test='organOrder != null and organOrder != ""'>
+		   AND nb.organOrder LIKE CONCAT('%', #{organOrder}, '%')
+		</if>
+		<if test='noticeOrgan != null and noticeOrgan != ""'>
+		   AND nb.noticeOrgan = #{noticeOrgan}
+		</if>
+		<if test='noticeNumber2 != null and noticeNumber2 !=""'>
+		   AND nb.NoticeNumber LIKE CONCAT('%', #{noticeNumber2}, '%')
+		</if>
+		<if test='analysisType != null and analysisType == "ranking"'>
+			AND nb.Company_Number = #{companyNumber}
+		</if>
+		<!-- 기초 금액 최소값 설정 -->
+		<if test='minBasePrice != null and minBasePrice.toString() != ""'>
+          AND IFNULL(pp.basePrice, nb.basePrice) >= #{minBasePrice}
+		</if>
+		<!-- 기초 금액 최대값 설정 -->
+		<if test='maxBasePrice != null and maxBasePrice.toString() != ""'>
+          <![CDATA[
+          AND IFNULL(pp.basePrice, nb.basePrice) <= #{maxBasePrice}
+          ]]>
+		</if>
+		<!-- 종목 검색 -->
+		<if test='license != null and license != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM TNoticeLicense_Con nlic
+	           WHERE nlic.KeyBaseTable = nb.Number
+	             AND nlic.Code IN (
+	            SELECT 
+					code 
+				FROM 
+					TLicenseInfo 
+				WHERE Part = '0'
+				AND (grpno = #{license}
+				<!-- 종목2 검색(미래분석실 업종 2개 선택 기능, (분석팀 요청 2022-07-11) -->
+				<if test='license2 != null and license2 != ""'>
+				or grpno = #{license2}
+				</if>
+				))
+          )
+		</if>
+		<!-- 지역 검색 -->
+		<if test='local1 != null and local1 != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM TNoticeLocal_Con nloc
+	           WHERE nloc.KeyBaseTable = nb.Number 
+	           <choose>
+		            <when test='local2 != null and local2 != ""'>
+		                AND nloc.Code1 = SUBSTR(#{local1}, 1, 2)
+	                    AND nloc.Code2 = SUBSTR(#{local2}, 3, 2)
+		            </when>
+		            <otherwise>
+		                AND nloc.Code1 = SUBSTR(#{local1}, 1, 2)
+	                    AND nloc.Code2 = SUBSTR(#{local1}, 3, 2)
+		            </otherwise>
+		       </choose>
+			           
+          )
+		</if>
+ 	</sql>
+ 	
+ 	<sql id="whereAnalysisNew">
+		   AND nb.isResult = 'Y' 
+		<if test='analysisNumber != null and analysisNumber !=""'>
+		   AND nb.number IN (
+		                   <foreach collection="numberList" item="item" index="index" separator=",">
+		                       #{item}
+		                   </foreach>
+                          )
+		</if>   
+		<choose>
+			<when test='searchTimeType == "openBidTime" or searchTimeType == "openBidTimeASC"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nbr.OpenBidTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nbr.OpenBidTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+			<when test='searchTimeType == "closeBidTime" or searchTimeType == "closeBidTimeASC"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.CloseBidTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.CloseBidTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+			<when test='searchTimeType == "inputTime" or searchTimeType == "inputTimeASC"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.inputTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.inputTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+		</choose>
+		  
+		<if test='companyNumber != null and companyNumber !=""'>
+		   AND MATCH(Rank_List) AGAINST(#{companyNumber})
+		</if>
+		<if test='organRealName != null and organRealName != ""'>
+		   AND nb.organReal LIKE CONCAT('%', #{organRealName}, '%')
+		</if>
+		<if test='organOrder != null and organOrder != ""'>
+		   AND nb.organOrder LIKE CONCAT('%', #{organOrder}, '%')
+		</if>
+		<if test='noticeOrgan != null and noticeOrgan != ""'>
+		   AND nb.noticeOrgan = #{noticeOrgan}
+		</if>
+		<if test='analysisType != null and analysisType == "ranking"'>
+			AND nb.Company_Number = #{companyNumber}
+		</if>
+		<!-- 기초 금액 최소값 설정 -->
+		<if test='minBasePrice != null and minBasePrice.toString() != ""'>
+          AND IFNULL(pp.basePrice, nb.basePrice) >= #{minBasePrice}
+		</if>
+		<!-- 기초 금액 최대값 설정 -->
+		<if test='maxBasePrice != null and maxBasePrice.toString() != ""'>
+          <![CDATA[
+          AND IFNULL(pp.basePrice, nb.basePrice) <= #{maxBasePrice}
+          ]]>
+		</if>
+		<!-- 종목 검색 -->
+		<if test='license != null and license != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM TNoticeLicense_Con nlic
+	           WHERE nlic.KeyBaseTable = nb.Number
+	             AND nlic.Code IN (
+	            SELECT 
+					code 
+				FROM 
+					TLicenseInfo 
+				WHERE Part = '0'
+				AND grpno = #{license})
+          )
+		</if>
+		<!-- 지역 검색 -->
+		<if test='local1 != null and local1 != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM TNoticeLocal_Con nloc
+	           WHERE nloc.KeyBaseTable = nb.Number 
+	           <choose>
+		            <when test='local2 != null and local2 != ""'>
+		                AND nloc.Code1 = SUBSTR(#{local1}, 1, 2)
+	                    AND nloc.Code2 = SUBSTR(#{local2}, 3, 2)
+		            </when>
+		            <otherwise>
+		                AND nloc.Code1 = SUBSTR(#{local1}, 1, 2)
+	                    AND nloc.Code2 = SUBSTR(#{local1}, 3, 2)
+		            </otherwise>
+		       </choose>
+			           
+          )
+		</if>
+ 	</sql>
+
+ 	<sql id="orderByAnalysis">
+		<choose>
+			<when test='searchTimeType == "openBidTime"'>
+		        ORDER BY nb.OpenBidTime DESC,nb.NoticeNumber,nb.noticechasu DESC
+			</when>
+			<when test='searchTimeType == "openBidTimeASC"'>
+		        ORDER BY nb.OpenBidTime,nb.NoticeNumber,nb.noticechasu DESC
+			</when>
+			<when test='searchTimeType == "closeBidTime"'>
+		        ORDER BY nb.CloseBidTime DESC,nb.NoticeNumber,nb.noticechasu DESC
+			</when>
+			<when test='searchTimeType == "closeBidTimeASC"'>
+		        ORDER BY nb.CloseBidTime,nb.NoticeNumber,nb.noticechasu DESC
+			</when>
+			<when test='searchTimeType == "inputTime"'>
+		        ORDER BY nb.inputTime DESC,nb.NoticeNumber,nb.noticechasu DESC
+			</when>
+			<when test='searchTimeType == "inputTimeASC"'>
+		        ORDER BY nb.inputTime,nb.NoticeNumber,nb.noticechasu DESC
+			</when>
+		</choose>
+ 	</sql>
+ 	
+ 	
+
+	<!-- 기본 분석 목록 조회 -->
+	<select id="getBasicAnalysisList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Analysis.getBasicAnalysisList] */
+        /* [REFID: RivalMember.noticeList] */
+		select * from (
+		SELECT (CASE @vnoticeNumber WHEN nb.noticeNumber THEN @rownum:=@rownum+1 ELSE @rownum:=1 END) rnum,
+				(@vnoticeNumber:=nb.noticeNumber) vnoticeNumber,
+				nb.Number
+             , nb.NoticeNumber
+             , nb.NoticeName
+             , nb.NoticeChasu
+             , nb.OpenBidTime
+             , nb.Result_Price
+             , nb.ContractMethod
+             , nb.NoticeType
+             , nb.BidType
+             , nb.ExplainLimit
+             , nb.CoWorkAccept
+             , nb.CoWorkAcceptClose
+             #, nb.OpenBidTime
+             #, nb.Result_Price
+             , nb.Notice_LowLimit
+             , nb.prePrice 
+             , nb.basePrice
+             #, nb.PrePrice
+             #, nb.BasePrice
+             , nb.Company_Number AS rank1CompanyNumber
+             , nb.Company_Name AS rank1CompanyName
+             , nb.Total_joiner AS totalJoinCompanyCount
+             , nb.Rank_List
+             , (
+                SELECT GROUP_CONCAT(l.LicenseName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+               , (
+                SELECT GROUP_CONCAT(l.ShortName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code                
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort
+             , (
+                SELECT GROUP_CONCAT(l.local1, ' ', l.local2 SEPARATOR '|')
+                  FROM TNoticeLocal_Con nl
+                     , TLocalInfo l
+                 WHERE l.Code = CONCAT(nl.Code1, nl.Code2)
+                   AND nl.KeyBaseTable = nb.number
+               ) AS localName
+               , nb.A_price
+               , nb.Notice_Memo
+          FROM (
+                SELECT nb.Number
+                     , nb.NoticeNumber
+                     , nb.NoticeName
+                     , nb.NoticeChasu
+                     , nb.OpenBidTime
+                     , nb.Result_Price
+                     , nb.Notice_LowLimit 
+                     , nb.ContractMethod
+                     , nb.NoticeType
+                     , nb.BidType
+                     , nb.ExplainLimit
+                     , nb.CoWorkAccept
+                     , nb.CoWorkAcceptClose
+                     , nb.Company_Number
+                     , nb.Company_Name
+                     , jb.Rank_List
+                     , CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.prePrice, nb.prePrice)
+                            ELSE nb.prePrice
+                            END AS prePrice 
+                     , CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.basePrice, nb.basePrice)
+                            ELSE nb.basePrice
+                            END AS basePrice
+                     , nb.Total_joiner
+                     , nb.A_price
+                     , nb.Notice_Memo
+                  FROM TNoticeBase_Con AS nb use index (OpenBidTime,NoticeNumber)
+                     , TPrePrice_Con AS pp
+				  	 , TJoin_Bid_Con jb
+				  	 , (SELECT @vnoticeNumber:=0, @rownum:=0 FROM DUAL) b
+                 WHERE 1 = 1
+                   AND pp.Notice_Number = nb.NoticeNumber 
+                   AND jb.Notice_Number = pp.Notice_Number
+                 <include refid="whereAnalysis"/>
+                 <include refid="orderByAnalysis"/>
+                 ) nb
+               ) result where rnum=1
+               LIMIT #{recordCountPerPage}
+	</select>
+	
+	<select id="getAdminBasicAnalysisList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Analysis.getAdminBasicAnalysisList] */
+        /* [REFID: RivalMember.noticeList] */
+		select * from (
+		SELECT (CASE @vnoticeNumber WHEN nb.noticeNumber THEN @rownum:=@rownum+1 ELSE @rownum:=1 END) rnum,
+				(@vnoticeNumber:=nb.noticeNumber) vnoticeNumber,
+				nb.Number
+             , nb.NoticeNumber
+             , nb.NoticeName
+             , nb.NoticeChasu
+             , nb.OpenBidTime
+             , nb.Result_Price
+             , nb.ContractMethod
+             , nb.NoticeType
+             , nb.BidType
+             , nb.ExplainLimit
+             , nb.CoWorkAccept
+             , nb.CoWorkAcceptClose
+             , nb.Notice_LowLimit
+             , nb.prePrice 
+             , nb.basePrice
+             , nb.Company_Number AS rank1CompanyNumber
+             , nb.Company_Name AS rank1CompanyName
+             , nb.Total_joiner AS totalJoinCompanyCount
+             , nb.Rank_List
+             , FN_NOTICE_CATEGORY_NM(nb.number) AS licenseName
+             , (
+                SELECT GROUP_CONCAT(l.local1, ' ', l.local2 SEPARATOR '|')
+                  FROM TNoticeLocal_Con nl
+                     , TLocalInfo l
+                 WHERE l.Code = CONCAT(nl.Code1, nl.Code2)
+                   AND nl.KeyBaseTable = nb.number
+               ) AS localName
+          FROM (
+                SELECT nb.Number
+                     , nb.NoticeNumber
+                     , nb.NoticeName
+                     , nb.NoticeChasu
+                     , nb.OpenBidTime
+                     , nb.Result_Price
+                     , nb.Notice_LowLimit 
+                     , nb.ContractMethod
+                     , nb.NoticeType
+                     , nb.BidType
+                     , nb.ExplainLimit
+                     , nb.CoWorkAccept
+                     , nb.CoWorkAcceptClose
+                     , nb.Company_Number
+                     , nb.Company_Name
+                     , jb.Rank_List
+                     , CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.prePrice, nb.prePrice)
+                            ELSE nb.prePrice
+                            END AS prePrice 
+                     , CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.basePrice, nb.basePrice)
+                            ELSE nb.basePrice
+                            END AS basePrice
+                     , nb.Total_joiner
+                  FROM TNoticeBase_Con_Cp AS nb use index (OpenBidTime,NoticeNumber)
+                     , TPrePrice_Con AS pp
+				  	 , TJoin_Bid_Con jb
+				  	 , (SELECT @vnoticeNumber:=0, @rownum:=0 FROM DUAL) b
+                 WHERE 1 = 1
+                   AND pp.Notice_Number = nb.NoticeNumber 
+                   AND jb.Notice_Number = pp.Notice_Number
+                 <include refid="whereAnalysis"/>
+                 <include refid="orderByAnalysis"/>
+                 ) nb
+               ) result where rnum=1
+               <choose>
+				<when test='limitFirst != null and limitFirst !=""'>
+				LIMIT #{limitFirst}, #{recordCountPerPage}
+				</when>
+				<otherwise>
+				LIMIT #{recordCountPerPage}
+				</otherwise>
+			   </choose>
+	</select>
+	
+	<select id="getAdminBasicAnalysisListNew" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Analysis.getAdminBasicAnalysisListNew] */
+		   select nb.Number
+             , nb.NoticeNumber
+             , nb.NoticeName
+             , nb.NoticeChasu
+             , nb.OpenBidTime
+             , nb.Result_Price
+             , nb.ContractMethod
+             , nb.NoticeType
+             , nb.BidType
+             , nb.ExplainLimit
+             , nb.CoWorkAccept
+             , nb.CoWorkAcceptClose
+             , nb.Notice_LowLimit
+             , nbr.prePrice 
+             , nbr.basePrice
+             , nb.Company_Number AS rank1CompanyNumber
+             , nb.Company_Name AS rank1CompanyName
+             , nb.Total_joiner AS totalJoinCompanyCount             
+             , nbr.license AS licenseName
+             , nbr.localNm AS localName
+             ,(nbr.prePrice / nbr.basePrice) * 100 AS confirmRateStr
+             ,nbr.resultRate as soldRateStr
+             ,nb.A_price
+             <if test='rankList != null and rankList == "Y"'>
+             ,jb.Rank_List
+             </if>
+			FROM TNoticeBase_Con_Cp AS nb,TNoticeBaseResult AS nbr
+			<if test='rankList != null and rankList == "Y"'>
+			,TJoin_Bid_Con jb
+			</if>
+			WHERE nb.number = nbr.KeyBaseTable
+			<if test='rankList != null and rankList == "Y"'>
+			 AND jb.Notice_Number = nbr.NoticeNumber
+			</if>
+                 <include refid="whereAnalysisNew"/>
+                 <include refid="orderByAnalysis"/>
+               <choose>
+				<when test='limitFirst != null and limitFirst !=""'>
+				LIMIT #{limitFirst}, #{recordCountPerPage}
+				</when>
+				<otherwise>
+				LIMIT #{recordCountPerPage}
+				</otherwise>
+			   </choose>
+	</select>
+
+
+	<!-- 기본 분석 목록 개수 조회 -->
+	<select id="getBasicAnalysisListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: Analysis.getBasicAnalysisList] */
+        /* [REFID: RivalMember.noticeList] */
+        SELECT COUNT(*)
+          FROM TNoticeBase_Con AS nb use index (OpenBidTime,NoticeNumber)
+             , TPrePrice_Con AS pp
+		 	 , TJoin_Bid_Con jb
+         WHERE 1 = 1
+           AND pp.Notice_Number = nb.NoticeNumber 
+           AND jb.Notice_Number = pp.Notice_Number
+         <include refid="whereAnalysis"/>
+         <include refid="orderByAnalysis"/>
+	</select>
+	
+	<!-- 기본 분석 목록 개수 조회 -->
+	<select id="getAdminBasicAnalysisListTotalCountNew" parameterType="paramMap" resultType="int">
+        /* [SQLID: Analysis.getAdminBasicAnalysisListTotalCountNew] */
+        SELECT COUNT(*)
+          FROM TNoticeBase_Con_Cp AS nb,TNoticeBaseResult AS nbr
+			WHERE nb.number = nbr.KeyBaseTable
+         <include refid="whereAnalysisNew"/>
+         <include refid="orderByAnalysis"/>
+	</select>
+	
+	<select id="getAdminBasicAnalysisListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: Analysis.getAdminBasicAnalysisListTotalCount] */
+        /* [REFID: RivalMember.noticeList] */
+        SELECT COUNT(*)
+          FROM TNoticeBase_Con_Cp AS nb use index (OpenBidTime,NoticeNumber)
+             , TPrePrice_Con AS pp
+		 	 , TJoin_Bid_Con jb
+         WHERE 1 = 1
+           AND pp.Notice_Number = nb.NoticeNumber 
+           AND jb.Notice_Number = pp.Notice_Number
+         <include refid="whereAnalysis"/>
+         <include refid="orderByAnalysis"/>
+	</select>
+
+	<!-- 15개 예가 목록 조회 -->
+	<select id="getPrePriceAnalysisList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Analysis.getPrePriceAnalysisList] */
+        /* [REFID: RivalMember.noticeList] */
+		SELECT nb.organOrder,nb.NoticeOrgan,nb.Number
+             , nb.NoticeNumber
+             , nb.OpenBidTime
+             , nb.Result_Price
+              ,nb.prePrice 
+              ,nb.basePrice
+             , nb.PrePrice
+             , nb.BasePrice
+             , nb.Notice_LowLimit
+             , nb.Price1
+             , nb.Price2
+             , nb.Price3
+             , nb.Price4
+             , nb.Price5
+             , nb.Price6
+             , nb.Price7
+             , nb.Price8
+             , nb.Price9
+             , nb.Price10
+             , nb.Price11
+             , nb.Price12
+             , nb.Price13
+             , nb.Price14
+             , nb.Price15
+             , nb.Percentage1
+             , nb.Percentage2
+             , nb.Percentage3
+             , nb.Percentage4
+             , nb.Percentage5
+             , nb.Percentage6
+             , nb.Percentage7
+             , nb.Percentage8
+             , nb.Percentage9
+             , nb.Percentage10
+             , nb.Percentage11
+             , nb.Percentage12
+             , nb.Percentage13
+             , nb.Percentage14
+             , nb.Percentage15
+             , nb.Count1
+             , nb.Count2
+             , nb.Count3
+             , nb.Count4
+             , nb.Count5
+             , nb.Count6
+             , nb.Count7
+             , nb.Count8
+             , nb.Count9
+             , nb.Count10
+             , nb.Count11
+             , nb.Count12
+             , nb.Count13
+             , nb.Count14
+             , nb.Count15
+             , nb.Total_joiner AS noticeNumber
+             , (
+                SELECT GROUP_CONCAT(l.LicenseName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+               , (
+                SELECT GROUP_CONCAT(l.ShortName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code                
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort
+             , (
+                SELECT GROUP_CONCAT(l.local1, ' ', l.local2 SEPARATOR '|')
+                  FROM TNoticeLocal_Con nl
+                     , TLocalInfo l
+                 WHERE l.Code = CONCAT(nl.Code1, nl.Code2)
+                   AND nl.KeyBaseTable = nb.number
+               ) AS localName
+          FROM (
+                SELECT nb.organOrder,nb.NoticeOrgan,nb.Number
+                     , nb.NoticeNumber
+                     , nb.OpenBidTime
+                     , nb.Result_Price
+                     , CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.prePrice, nb.prePrice)
+                            ELSE nb.prePrice
+                            END AS prePrice 
+                     , CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.basePrice, nb.basePrice)
+                            ELSE nb.basePrice
+                            END AS basePrice 
+                     , nb.Notice_LowLimit
+                     , pp.Price1
+                     , pp.Price2
+                     , pp.Price3
+                     , pp.Price4
+                     , pp.Price5
+                     , pp.Price6
+                     , pp.Price7
+                     , pp.Price8
+                     , pp.Price9
+                     , pp.Price10
+                     , pp.Price11
+                     , pp.Price12
+                     , pp.Price13
+                     , pp.Price14
+                     , pp.Price15
+                     , pp.Percentage1
+                     , pp.Percentage2
+                     , pp.Percentage3
+                     , pp.Percentage4
+                     , pp.Percentage5
+                     , pp.Percentage6
+                     , pp.Percentage7
+                     , pp.Percentage8
+                     , pp.Percentage9
+                     , pp.Percentage10
+                     , pp.Percentage11
+                     , pp.Percentage12
+                     , pp.Percentage13
+                     , pp.Percentage14
+                     , pp.Percentage15
+                     , pp.Count1
+                     , pp.Count2
+                     , pp.Count3
+                     , pp.Count4
+                     , pp.Count5
+                     , pp.Count6
+                     , pp.Count7
+                     , pp.Count8
+                     , pp.Count9
+                     , pp.Count10
+                     , pp.Count11
+                     , pp.Count12
+                     , pp.Count13
+                     , pp.Count14
+                     , pp.Count15
+                     , nb.Total_joiner
+                  FROM TNoticeBase_Con AS nb use index (OpenBidTime,NoticeNumber)
+                     , TPrePrice_Con AS pp
+				  	 , TJoin_Bid_Con jb
+                 WHERE 1 = 1
+                   AND pp.Notice_Number = nb.NoticeNumber 
+                   AND jb.Notice_Number = pp.Notice_Number
+                 <include refid="whereAnalysis"/>
+                 <include refid="orderByAnalysis"/>
+                 <if test='recordCountPerPage != "0"'>
+                 LIMIT #{recordCountPerPage}
+                 </if>
+               ) nb
+	</select>
+
+	<!-- 분석통합 예가 목록 목록 조회 -->
+	<select id="getTotalAnalysisPrePriceListNew" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Analysis.getTotalAnalysisPrePriceListNew] */
+		        SELECT nb.noticeNumber,IFNULL(nbr.prePrice / IFNULL(nbr.basePrice, nb.AssumPrice) * 100,0) AS prePriceRate
+		          FROM TNoticeBase_Con nb,TNoticeBaseResult AS nbr		            
+		         WHERE nb.number = nbr.KeyBaseTable
+		         <include refid="whereAnalysisNew"/>
+		         <include refid="orderByAnalysis"/>	         
+	</select>
+	
+	<!-- 분석통합 예가 목록 목록 조회 -->
+	<select id="getTotalAnalysisPrePriceList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Analysis.getTotalAnalysisPrePriceList] */
+        /* [REFID: RivalMember.noticeList] */
+        select * from 
+        (
+	         SELECT (CASE @vnoticeNumber WHEN noticeNumber THEN @rownum:=@rownum+1 ELSE @rownum:=1 END) rnum,
+	         (@vnoticeNumber:=noticeNumber) vnoticeNumber, 
+	         IFNULL(PrePrice / IFNULL(basePrice, AssumPrice) * 100,0) AS prePriceRate
+	         FROM (
+		        SELECT nb.noticeNumber,pp.PrePrice,pp.basePrice, nb.AssumPrice
+		          FROM TNoticeBase_Con nb use index (OpenBidTime,NoticeNumber)
+		             , TPrePrice_Con pp
+					 , TJoin_Bid_Con jb
+					 , (SELECT @vnoticeNumber:=0, @rownum:=0 FROM DUAL) b
+		         WHERE pp.Notice_Number = nb.NoticeNumber
+		           AND jb.Notice_Number = pp.Notice_Number
+		         <include refid="whereAnalysis"/>
+		         <include refid="orderByAnalysis"/>
+	         ) nb
+         )result where rnum=1
+         LIMIT #{recordCountPerPage}
+	</select>
+	
+</mapper>

@@ -1,0 +1,192 @@
+@charset "utf-8";
+
+/*******************************************************************************
+  Default
+*******************************************************************************/
+* {margin:0; padding:0; }
+html, body, div, p, ul, li, fieldset, legend {margin:0;padding:0;}
+html, body	{height:auto;}
+body {
+	font:12px Dotum,"돋움", tahoma,sans-serif,arial,verdana;
+	color:#666666;
+	line-height:15px;
+	background:url(../images/login/body_bg.gif) repeat-x 0 0;
+}
+body {padding:0; margin:0; height:100%;}
+
+img, fieldset {border:none;}
+img {vertical-align:middle;}
+
+ul,li {list-style:none;}
+legend {display:none;}
+
+a:link {color:#0083ca; text-decoration:none;}
+a:visited {color:#0083ca; text-decoration:none;}
+a:active {color:#0083ca; text-decoration:none;}
+a:hover {color:#0083ca; text-decoration:underline;}
+
+
+/*******************************************************************************
+  Input
+*******************************************************************************/
+select {
+	border:1px solid #DBDBDB;
+	font-size:12px;
+	font-family:Arial;
+	color:#000000;
+	line-height:16px;
+	height:20px;
+	vertical-align:middle;
+}
+textarea {
+	border:1px solid #DBDBDB;
+	font-size:12px;
+	font-family:dotum;
+	color:#6C6C6C;
+	padding:5px;
+}
+input {
+	font-size:100%;
+	vertical-align:middle;
+	height:16px;
+	line-height:16px;
+	border:1px solid #DBDBDB;
+}
+.input_po {
+	font-size:100%;
+	vertical-align:middle;
+	height:16px;
+	line-height:16px;
+	border:1px solid #007dff;
+}
+
+/*******************************************************************************
+  Login
+*******************************************************************************/
+.loginWrap {
+	width:100%;
+	height:100%;
+	overflow:hidden;
+}
+.loginArea {
+	background:url(../images/login/bg_box.png) no-repeat left top;
+	position:absolute;
+	width:615px;
+	height:285px;
+	top:50%;
+	left:50%;
+	margin-top:-200px;
+	margin-left:-306px;
+}
+.loginArea h1 {
+	position:absolute;
+	top:29px;
+	left:10px;
+}
+.loginArea .btm_txt {
+	position:absolute;
+	top:299px;
+	left:142px;
+	font-size:11px;
+}
+
+
+
+/*------ 일반로그인 ------*/
+.loginBox {
+	width:255px;
+	height:118px;
+	position:absolute;
+	left:300px;
+	top:145px;
+}
+.loginBox h2 {
+	height:60px;
+	position:relative;
+}
+.loginBox .txt {
+	position:absolute;
+	left:0;
+	top:30px;
+}
+.loginBox  legend {display:none}
+.loginBox fieldset ul {margin:10px 0 0 0}
+.loginBox fieldset li {
+	padding:5px 0;
+	text-align:left;
+}
+.loginBox fieldset li label {
+	display:inline-block;
+	width:40px;
+}
+.loginBox fieldset li input {
+	width:142px;
+	height:16px;
+	background:#f6f6f6;
+	border:0;
+	border:solid 1px #d3d3d3;
+}
+.loginBox fieldset .loginBtn {
+	float:right;
+	margin-top:-52px;
+	margin-right:0;
+}
+.loginBox .copyright {
+	padding-top:30px;
+	text-align:center;
+}
+
+
+
+/*------ 외부로그인 ------*/
+.loginBox2 {
+	width:255px;
+	height:118px;
+	position:absolute;
+	left:300px;
+	top:145px;
+}
+.loginBox2 h2 {
+	height:60px;
+	position:relative;
+}
+.loginBox2 .txt {
+	position:absolute;
+	left:0;
+	top:30px;
+}
+.loginBox2  legend {display:none}
+.loginBox2 fieldset ul {margin:10px 0 0 0}
+.loginBox2 fieldset li {
+	padding:2px 0;
+	text-align:left;
+}
+*:first-child+html .loginBox2 fieldset li {padding:1px 0;}
+
+.loginBox2 fieldset li label {
+	display:inline-block;
+	width:40px;
+}
+.loginBox2 fieldset li input {
+	width:142px;
+	height:16px;
+	background:#f6f6f6;
+	border:0;
+	border:solid 1px #d3d3d3;
+}
+.loginBox2 fieldset li .input_po {
+	width:142px;
+	height:16px;
+	background:#f6f6f6;
+	border:0;
+	border:solid 1px #007dff;
+}
+.loginBox2 fieldset .loginBtn2 {
+	float:right;
+	margin-top:-64px;
+	margin-right:0;
+}
+.loginBox2 .copyright {
+	padding-top:30px;
+	text-align:center;
+}

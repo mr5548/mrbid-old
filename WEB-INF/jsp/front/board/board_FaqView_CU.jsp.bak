@@ -1,0 +1,158 @@
+<%
+ /**
+  * @File Name : board_FaqView.CU.jsp
+  * @Description : 사용자_게시판_FAQ_상세보기
+  * @Modification Information
+  * 
+  * @author snup
+  * @since 2014.07.09
+  * @version 1.0
+  * @see
+  *  
+  * Copyright (C) All right reserved.
+  */
+%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ include file="/WEB-INF/jsp/common/layout/includeCommon.jsp" %>
+
+<c:set var="menuid" value="006005" />
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontHead.jsp" />
+</head>
+<body>
+
+<div class="Layout01">
+
+	<!--[Top]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontTop.jsp" >
+		<jsp:param value="${menuid}" name="menuid"/>
+	</jsp:include>
+	<!--[Top End]-->
+
+	<!--[Content]-->
+	<div class="Middle">
+
+		<div class="Sub_body01"></div>
+		<div class="Sub_body03">
+
+			<!--[Left]-->
+			<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontLnb.jsp" >
+				<jsp:param value="${menuid}" name="menuid"/>
+			</jsp:include>
+			<!--[Left end]-->
+
+
+			<!--[Body]-->
+			<div class="fl Sub_body_cont">
+				<div class="Sub_body015 fr">고객센터 &gt; FAQ</div>
+					<div class="clear"></div>
+				<div>
+				
+				<div class="Sub_body016">
+					<img src="${resourcePrefix }/images/06customer/mr_title_customer06.gif" alt="FAQ" />
+				</div>
+
+					<!--[Button]-->
+					<div class="fr div_margin6">
+<%-- 						<a href="javascript:board_FaqList();"><img src="${resourcePrefix}/images/common/mr_btn_list.gif" alt="목록" /></a> --%>
+						<a href="/front/board/faq.do" class="btn_go_faq_list"><img src="${resourcePrefix}/images/common/mr_btn_list.gif" alt="목록" /></a>
+<%-- 						<a href="javascript:board_FaqDelete(${faqView.no });"><img src="${resourcePrefix}/images/common/mr_btn_delete.gif" alt="삭제" /></a> --%>
+					</div>
+					<!--[Button end]-->
+
+					<!--[List]-->
+					<div class="clear div_margin6">
+						<table width="100%" class="table02">
+							<caption>
+								게시판 상세화면
+							</caption>
+
+							<tbody>
+								<tr>
+									<td class="tbg">제목</td>
+									<td colspan="5" class="fb thb">
+										<c:out value="${faqView.subject }"/>
+									</td>
+								</tr>
+								<tr>
+									<td class="tbg">작성자</td>
+									<td><c:out value="${faqView.writer }"/></td>
+									<td class="tbg">작성일</td>
+									<td><c:out value="${faqView.day }"/></td>
+									<td class="tbg">조회수</td>
+									<td class="thb"><c:out value="${faqView.cnt }"/></td>
+								</tr>
+								<tr>
+									<td colspan="6" class="thb">
+										<div id="txtContent"><c:out value='${faqView.content }' escapeXml="false"/></div>
+									</td>
+								</tr>
+							</tbody>
+
+						</table>
+					</div>
+					<!--[List end]-->
+
+					<!--[Button]-->
+					<!-- <div style="margin:auto; padding-top:10px; widtd:100px; text-align:center;">
+						<a href="#"><img src="/front/images/common/mr_btn_pre.gif" alt="이전글" /></a>
+						<a href="#"><img src="/front/images/common/mr_btn_next.gif" alt="다음글" /></a>
+					</div> -->
+					<!--[Button end]-->
+				</div>
+
+			</div>
+			<!--[Body end]-->
+			<div class="clear"></div>
+
+		</div>
+		<div class="Sub_body02"></div>
+	</div>
+	<!--[Content End]-->
+
+	<!--[Copyright]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontFooter.jsp" />
+	<!--[Copyright end]-->
+
+</div>
+
+<form name="detailForm" id="detailForm" method="post">
+	<input type="hidden" name="no" value="${searchMap.no}"/>
+	<input type="hidden" name="pageIndex" value="${searchMap.pageIndex}"/>
+	<input type="hidden" name="searchCondition" value="${searchMap.searchCondition}" />
+	<input type="hidden" name="searchKeyword" value="${searchMap.searchKeyword}" />
+</form>
+
+<script type="text/javaScript" language="javascript" defer="defer">
+$(document).ready( function() {
+	// 목록 버튼 클릭 바인딩
+	$('.btn_go_faq_list').bind('click', function(e) {
+		e.preventDefault();
+		
+		$('#detailForm').prop('action', this.href);
+		$('#detailForm').submit();
+	});
+	
+});
+
+// //리스트로 가기
+// function board_FaqList(){
+// 	document.getElementById("detailForm").action = "<c:url value='/front/board/faq.do'/>";
+//    	document.getElementById("detailForm").submit();
+// }
+
+function board_FaqDelete(no){
+	if(confirm("정말 삭제하시겠습니까?")){
+		document.getElementById("detailForm").no.value = no;
+		document.getElementById("detailForm").action = "<c:url value='/front/board/board_FaqDelete.do'/>";
+		document.getElementById("detailForm").submit();
+	}
+}
+
+</script>
+
+</body>
+</html>

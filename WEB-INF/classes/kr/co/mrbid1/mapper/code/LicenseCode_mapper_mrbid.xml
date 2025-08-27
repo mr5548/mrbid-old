@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    입찰과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="LicenseCode">
+	
+	<sql id="searchLicenseCondition">
+	<if test='searchKey !=null and searchKeyword != null and searchKeyword != ""'>
+		<choose>
+			<when test='searchKey == "category"'>AND Category = #{searchKeyword}</when>
+			<when test='searchKey == "shortName"'>AND ShortName  like concat(#{searchKeyword},'%')</when>
+			<when test='searchKey == "licenseName"'>AND LicenseName like concat(#{searchKeyword},'%') </when>
+			<when test='searchKey == "code"'>AND Code = #{searchKeyword} </when>
+			<!-- <when test='searchKey == "code"'>AND Code like concat(#{searchKeyword},'%') </when> -->
+		</choose>
+	</if>
+	</sql>
+	
+	<!-- 면허 total coount-->
+	<select id="getLicenseListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: LicenseCode.getLicenseListTotalCount] */
+        SELECT count(*)
+		  FROM TLicenseInfo 
+		WHERE Part = #{searchPart}
+		<include refid="searchLicenseCondition"/>
+	</select>
+	
+	<!-- 면허 목록 조회 -->
+	<select id="getLicenseList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: LicenseCode.getLicenseList] */
+        SELECT Number as number
+		     ,Part as part
+		     ,Category as category
+		     ,LicenseName as licenseName
+		     ,ShortName as shortName
+		     ,Code as code
+		     ,grpno 
+		     ,webView
+		  FROM TLicenseInfo 
+		WHERE Part = #{searchPart}
+		<include refid="searchLicenseCondition"/>
+		order by LicenseName
+         LIMIT #{limitFirst}, #{recordCountPerPage}
+	</select>
+	
+	<select id="getLicenseList2" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: LicenseCode.getLicenseList2] */
+        SELECT Number as number
+		     ,Part as part
+		     ,Category as category
+		     ,LicenseName as licenseName
+		     ,ShortName as shortName
+		     ,Code as code
+		     ,grpno 
+		     ,webView
+		  FROM TLicenseInfo 
+		WHERE Part = '0'
+		AND webView='Y'
+		order by LicenseName
+     
+	</select>
+	<!-- 면허 그룹목록 -->
+	<select id="getLicenseGroupList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: LicenseCode.getLicenseGroupList] */
+        SELECT Category as category ,grpno 
+		  FROM TLicenseInfo 
+		WHERE Part =#{searchPart}
+		GROUP BY Category,grpno 
+	</select>
+	
+	<!-- 면허조회 -->
+	<select id="getLicense" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: LicenseCode.getLicense] */
+        SELECT Number as number
+		     ,Part as part
+		     ,Category as category
+		     ,LicenseName as licenseName
+		     ,ShortName as shortName
+		     ,Code as code
+		     ,grpno
+		     ,webView 
+		  FROM TLicenseInfo 
+		WHERE Number = #{number}
+	</select>
+	
+	<insert id="insertLicense" parameterType="paramMap">
+        /* [SQLID: LicenseCode.insertLicense] */
+		<![CDATA[
+			INSERT INTO TLicenseInfo 
+			(Part,Category,LicenseName,ShortName,Code,grpno,webView)
+			VALUES ( 
+			#{part}
+			, #{category}
+			, #{licenseName} 
+			, #{shortName}
+			/*, ( SELECT ifnull(max(a.Code)+1,1)
+				   FROM TLicenseInfo a
+				  WHERE a.Part = '0'
+				   and  a.Code < 1000 )*/
+		    , #{code}
+	    	, #{grpno}
+	    	, #{webView}
+	    	 )	
+	    	]]>
+	</insert>
+	<update id="updateLicense" parameterType="paramMap">
+        /* [SQLID: LicenseCode.updateLicense] */
+			UPDATE TLicenseInfo
+			   SET  LicenseName = #{licenseName}
+			   		, ShortName = #{shortName}
+			   		, Category = #{category}
+			   		, Code = #{code}
+			   		, grpno = #{grpno}
+			   		, webView = #{webView}
+			WHERE Number = #{number}
+	</update>
+	
+	<delete id="deleteLicense" parameterType="paramMap">
+        /* [SQLID: LicenseCode.deleteLicense] */
+		DELETE FROM TLicenseInfo WHERE Number = #{number}
+	</delete>
+
+</mapper>

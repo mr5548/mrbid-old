@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:oxm="http://www.springframework.org/schema/oxm"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+						http://www.springframework.org/schema/oxm http://www.springframework.org/schema/oxm/spring-oxm-3.0.xsd">
+	
+    <bean class="org.springframework.web.servlet.mvc.annotation.AnnotationMethodHandlerAdapter">
+		<property name="customArgumentResolvers">
+			<list>
+	        	<bean class="anselm.spring.mvc.bind.support.MultipartFileParamMapResolver">
+	        		<property name="defaultValueMap">
+						<map>
+							<entry key="pageIndex" value="1" />
+							<entry key="recordCountPerPage" value="20" />
+						</map>
+	        		</property>
+	        	</bean>
+	        	<bean class="anselm.spring.mvc.bind.support.ParamMapResolver">
+	        		<property name="defaultValueMap">
+						<map>
+							<entry key="pageIndex" value="1" />
+							<entry key="recordCountPerPage" value="20" />
+						</map>
+	        		</property>
+	        	</bean>
+			</list>
+		</property>
+		<property name="messageConverters">
+			<list>
+				<bean id="byteArrayMessageConverter" class="org.springframework.http.converter.ByteArrayHttpMessageConverter" />
+				<bean id="jacksonMessageConverter" class="org.springframework.http.converter.json.MappingJacksonHttpMessageConverter" />
+			</list>
+		</property>
+	</bean>
+	
+	<bean class="org.springframework.web.servlet.view.ContentNegotiatingViewResolver">
+		<property name="mediaTypes">
+			<map>
+				<entry key="do" value="text/html" />
+				<entry key="json" value="application/json" />
+				<!-- <entry key="json" value="text/plain" /> -->
+			</map>
+		</property>
+		<property name="order" value="0" />
+		<property name="defaultViews">
+	        <list>
+	            <bean class="org.springframework.web.servlet.view.json.MappingJacksonJsonView">
+	            	<property name="contentType" value="application/json"/>
+	            	<!-- <property name="contentType" value="text/plain"/> -->
+	            	<property name="prefixJson" value="false"/>
+	            </bean>
+	        </list>
+	    </property>
+	</bean>
+
+	<bean class="org.springframework.web.servlet.view.BeanNameViewResolver">
+		<property name="order" value="0" />
+	</bean>
+
+	<bean class="org.springframework.web.servlet.mvc.annotation.AnnotationMethodHandlerExceptionResolver">
+		<property name="order" value="1" />
+	</bean>
+</beans>

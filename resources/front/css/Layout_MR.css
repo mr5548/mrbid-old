@@ -1,0 +1,169 @@
+@charset "utf-8";
+
+/*******************************************************************************
+ common
+*******************************************************************************/
+.fl {float:left;}
+.fr {float:right;}
+.clear {clear:both}
+
+
+/*******************************************************************************
+ layout
+*******************************************************************************/
+.Layout01 {
+	width:1000px;
+	margin:auto;
+}
+
+.Layout02 {
+	width:98%;
+	margin:auto;
+}
+
+/*******************************************************************************
+ header
+*******************************************************************************/
+.Header {
+	margin-bottom:17px;
+}
+
+
+/*******************************************************************************
+ Middle
+*******************************************************************************/
+.Middle {}
+*:first-child+html .Middle {border:#f7f7f7 solid 1px;}
+
+
+/*******************************************************************************
+ Sub body 01
+*******************************************************************************/
+.Sub_body01 {
+	width:1000px;
+	height:17px;
+	background:url(../images/common/mr_body_topbg01.png) left top no-repeat;
+}
+.Sub_body02 {
+	width:1000px;
+	height:17px;
+	background:url(../images/common/mr_body_bottombg01.png) left top no-repeat;
+}
+.Sub_body03 {
+	padding:0 17px 0 17px;
+	height:auto;
+	background:url(../images/common/mr_body_middlebg01.png) left top repeat-y;
+}
+*:first-child+html .Sub_body03 {
+	width:1000px;
+	background:url(../images/common/mr_body_middlebg01.png) left top repeat-y;
+}
+
+.Sub_body_left {
+	width:218px;
+	margin-right:44px;
+}
+.Sub_body_cont {
+	width:704px;
+}
+
+
+
+/*******************************************************************************
+ Sub body 02
+*******************************************************************************/
+.Sub_body04 {
+	width:17px;
+	height:17px;
+	background:url(../images/common/mr_body_topbg02-1.png) left top no-repeat;
+}
+.Sub_body05 {
+	width:17px;
+	height:17px;
+	background:url(../images/common/mr_body_topbg02-2.png) right top no-repeat;
+}
+.Sub_body06 {
+	height:17px;
+	background:url(../images/common/mr_body_topbg02-3.png) left top repeat-x;
+}
+.Sub_body07 {
+	width:17px;
+	height:17px;
+	background:url(../images/common/mr_body_topbg02-4.png) left top no-repeat;
+}
+.Sub_body08 {
+	width:17px;
+	height:17px;
+	background:url(../images/common/mr_body_topbg02-5.png) right top no-repeat;
+}
+.Sub_body09 {
+	height:17px;
+	background:url(../images/common/mr_body_topbg02-6.png) left top repeat-x;
+}
+.Sub_body010 {
+	width:17px;
+	height:17px;
+	background:url(../images/common/mr_body_middlebg02-1.png) left top repeat-y;
+}
+.Sub_body011 {
+	width:17px;
+	height:auto;
+	background:url(../images/common/mr_body_middlebg02-2.png) right top repeat-y;
+}
+.Sub_body012 {
+	width:auto;
+	height:auto;
+	background:#ffffff;
+}
+.Sub_body013 {
+	width:auto;
+	height:40px;
+	background:url(../images/common/mr_bodytitle_bg02.gif) left top repeat-x;
+}
+.Sub_body014 {
+	width:17px;
+	height:40px;
+	background:url(../images/common/mr_bodytitle_bg01.gif) right top no-repeat;
+}
+
+.Sub_body015 {
+	padding-left:50px;
+	margin-top:2px;
+	color:#7a7a7a;
+	font:11px Dotum,"돋움", tahoma,sans-serif,arial,verdana;
+	background:url(../images/common/mr_ico_home.gif) left 1px no-repeat;
+}
+.Sub_body016 {
+	border-bottom:#dcdcdc solid 1px;
+	margin-bottom:4px;
+}
+
+
+
+/*******************************************************************************
+ copyright
+*******************************************************************************/
+.Copyright {
+	margin-top:34px;
+	/*position:fixed;*/
+	/*bottom:0px;*/
+	/*left:13px;*/
+	/*right:13px;*/
+}
+.Copyright_n {
+	margin-top:22px;
+	border-top:#0c589c solid 2px;
+}
+.Copyright_div01 {
+	margin-bottom:10px;
+}
+.Copyright_div01_n {
+	margin-bottom:19px;
+	padding:10px 0 6px 0;
+	border-bottom:#dfdfdd solid 1px;
+}
+.Copyright_div02 {
+	background:url(../images/common/mr_bottom_logo.png) left top no-repeat;
+	padding:0 0 20px 130px;
+	margin-bottom:20px;
+}

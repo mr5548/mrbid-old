@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    권한 그룹과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="MenuAuthGroup">
+
+	<!-- 권한 그룹 목록 조회 -->
+	<select id="getMenuAuthGrpList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: MenuAuthGroup.getMenuAuthGrpList] */
+        SELECT MAG.MENU_AUTH_GRP_SEQ  AS menuAuthGrpSeq
+             , MAG.MENU_AUTH_GRP_NM   AS menuAuthGrpNm
+             , MAG.MENU_AUTH_GRP_DESC AS menuAuthGrpDesc
+             , MAG.ATV_YN             AS atvYn
+             , MAG.REG_DT             AS regDt
+             , MAG.REG_ID             AS regId
+             , MAG.UPD_DT             AS updDt
+             , MAG.UPD_ID             AS updId
+             , (
+                SELECT COUNT(*)
+                  FROM TB_MENU_AUTH_GRP_MEMBER MAGM
+                 WHERE MAGM.MENU_AUTH_GRP_SEQ = MAG.MENU_AUTH_GRP_SEQ
+               ) AS memberCount
+          FROM TB_MENU_AUTH_GRP MAG
+         WHERE MAG.USE_YN = 'Y'
+	</select>
+
+	<!-- 권한 그룹 정보 조회 -->
+	<select id="getMenuAuthGrp" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: MenuAuthGroup.getMenuAuthGrp] */
+        SELECT MAG.MENU_AUTH_GRP_SEQ  AS menuAuthGrpSeq
+             , MAG.MENU_AUTH_GRP_NM   AS menuAuthGrpNm
+             , MAG.MENU_AUTH_GRP_DESC AS menuAuthGrpDesc
+             , MAG.ATV_YN             AS atvYn
+             , MAG.REG_DT             AS regDt
+             , MAG.REG_ID             AS regId
+             , MAG.UPD_DT             AS updDt
+             , MAG.UPD_ID             AS updId
+             , (
+                SELECT COUNT(*)
+                  FROM TB_MENU_AUTH_GRP_MEMBER MAGM
+                 WHERE MAGM.MENU_AUTH_GRP_SEQ = MAG.MENU_AUTH_GRP_SEQ
+               ) AS memberCount
+          FROM TB_MENU_AUTH_GRP MAG
+         WHERE MAG.MENU_AUTH_GRP_SEQ = #{menuAuthGrpSeq}
+           AND MAG.USE_YN = 'Y'
+	</select>
+
+	<!-- 권한 그룹 등록 -->
+	<insert id="insertMenuAuthGrp" parameterType="paramMap">
+        <selectKey keyProperty="menuAuthGrpSeq" resultType="integer" order="BEFORE">
+        /* [SQLID: MenuAuthGroup.insertMenuAuthGrpSelectKey] */
+        SELECT IFNULL(MAX(MENU_AUTH_GRP_SEQ), 0) + 1 FROM TB_MENU_AUTH_GRP
+        </selectKey>
+        /* [SQLID: MenuAuthGroup.insertMenuAuthGrp] */
+        INSERT INTO TB_MENU_AUTH_GRP
+        (
+        	   MENU_AUTH_GRP_SEQ
+             , MENU_AUTH_GRP_NM
+             , MENU_AUTH_GRP_DESC
+             , ATV_YN
+             , USE_YN
+             , REG_DT
+             , REG_ID
+        )
+        VALUES
+        (
+        	   #{menuAuthGrpSeq}
+             , #{menuAuthGrpNm}
+             , #{menuAuthGrpDesc}
+             , #{atvYn}
+             , 'Y'
+             , now()
+             , #{regId}
+        )
+	</insert>
+
+	<!-- 권한 그룹 수정 -->
+	<update id="updateMenuAuthGrp" parameterType="paramMap">
+        /* [SQLID: MenuAuthGroup.updateMenuAuthGrp] */
+        UPDATE TB_MENU_AUTH_GRP
+           SET MENU_AUTH_GRP_NM = #{menuAuthGrpNm}
+             , MENU_AUTH_GRP_DESC = #{menuAuthGrpDesc}
+             , ATV_YN = #{atvYn}
+             , UPD_DT = now()
+             , UPD_ID = #{updId}
+         WHERE MENU_AUTH_GRP_SEQ = #{menuAuthGrpSeq}
+	</update>
+
+	<!-- 권한 그룹 삭제 -->
+	<update id="deleteMenuAuthGrp" parameterType="paramMap">
+        /* [SQLID: MenuAuthGroup.deleteMenuAuthGrp] */
+        UPDATE TB_MENU_AUTH_GRP
+           SET USE_YN = 'N'
+             , UPD_DT = now()
+             , UPD_ID = #{updId}
+         WHERE MENU_AUTH_GRP_SEQ = #{menuAuthGrpSeq}
+	</update>
+
+	<!-- 권한 그룹 회원 목록 조회 -->
+	<select id="getMenuAuthGrpMemberList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: MenuAuthGroup.getMenuAuthGrpMemberList] */
+        SELECT MAGM.MENU_AUTH_GRP_SEQ     AS menuAuthGrpSeq
+             , MAGM.MENU_AUTH_GRP_KIND_CD AS menuAuthGrpkindCd
+             , MAGM.MENU_AUTH_GRP_REF_CD  AS menuAuthGrpRefCd
+             , MAGM.REG_DT                AS regDt
+             , MAGM.REG_ID                AS regId
+          FROM TB_MENU_AUTH_GRP_MEMBER MAGM
+	</select>
+
+	<!-- 권한 그룹 회원 등록 -->
+	<insert id="insertMenuAuthGrpMember" parameterType="paramMap">
+        /* [SQLID: MenuAuthGroup.insertMenuAuthGrpMember] */
+        INSERT INTO TB_MENU_AUTH_GRP_MEMBER
+        (
+        	   MENU_AUTH_GRP_SEQ
+             , MENU_AUTH_GRP_KIND_CD
+             , MENU_AUTH_GRP_REF_CD
+             , REG_DT
+             , REG_ID
+        )
+        VALUES
+        (
+        	   #{menuAuthGrpSeq}
+             , #{menuAuthGrpkindCd}
+             , #{menuAuthGrpRefCd}
+             , now()
+             , #{regId}
+        )
+	</insert>
+
+	<!-- 권한 그룹 회원 삭제 -->
+	<delete id="deleteMenuAuthGrpMember" parameterType="paramMap">
+        /* [SQLID: MenuAuthGroup.deleteMenuAuthGrpMember] */
+        DELETE FROM TB_MENU_AUTH_GRP_MEMBER
+         WHERE MENU_AUTH_GRP_SEQ = #{menuAuthGrpSeq}
+           AND MENU_AUTH_GRP_KIND_CD = #{menuAuthGrpkindCd}
+           AND MENU_AUTH_GRP_REF_CD = #{menuAuthGrpRefCd}
+	</delete>
+	
+</mapper>

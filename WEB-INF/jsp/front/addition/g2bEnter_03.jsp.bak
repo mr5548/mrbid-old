@@ -1,0 +1,177 @@
+<%
+ /**
+  * @File Name : g2bEnter_03.jsp
+  * @Description : 부가서비스_조달청업체정보등록방법_신규등록 절차 안내자료
+  * @Modification Information
+  * 
+  * @author snup
+  * @since 2014.07.09
+  * @version 1.0
+  * @see
+  *  
+  * Copyright (C) All right reserved.
+  */
+%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ include file="/WEB-INF/jsp/common/layout/includeCommon.jsp" %>
+
+<c:set var="menuid" value="007012" />
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontHead.jsp" />
+</head>
+
+<body>
+
+
+<div class="Layout01">
+
+	<!--[Top]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontTop.jsp" >
+		<jsp:param name="menuid" value="${menuid}"/>
+	</jsp:include>			
+	<!--[Top End]-->
+
+	<!--[Content]-->
+	<div class="Middle">
+
+		<div class="Sub_body01"></div>
+		<div class="Sub_body03">
+
+			<!--[Left]--> 
+				<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontLnb.jsp" >
+					<jsp:param name="menuid" value="${menuid}"/>
+				</jsp:include>			
+			<!--[Left end]-->
+
+			<!--[Body]-->
+			<div class="fl Sub_body_cont">
+
+			<div class="Sub_body015 fr">부가서비스 &gt; 조달청업체정보등록방법 &gt; 신규등록 절차 안내자료</div>
+				<div class="clear"></div>
+			
+			<%-- <!--[menu navi]-->
+				<jsp:include url="/WEB-INF/jsp/include/frontNavi.jsp">
+					<jsp:param name="menuid" value="${menuid}"/>
+				</jsp:include>			
+			<!--[menu navi end]--> --%>
+
+				<!--[Content]-->
+				<div class="txt_pad4">
+
+					<!--[Tab]-->
+					<div class="tabs03">
+						<ul>
+							<li><a href="/front/addition/g2bEnter_01.do"><span>공사용역업체안내</span></a></li>
+							<li><a href="/front/addition/g2bEnter_02.do"><span>물품업체등록안내</span></a></li>
+							<li class="current"><a href="/front/addition/g2bEnter_03.do"><span>신규등록 절차 안내자료</span></a></li>
+							<li><a href="/front/addition/g2bEnter_04.do"><span>신청서 작성요령</span></a></li>
+							<li><a href="/front/addition/g2bEnter_05.do"><span>전자입찰참가안내</span></a></li>
+						</ul>
+					</div>
+					<div class="clear"></div>
+					<!--[Tab end]-->
+
+					<!--[Txt]-->
+					<div class="div_margin9">
+
+						<p class="hed_tit div_margin11">
+							신규 업체등록<span class="hed_tit2">(=입찰참가자격등록)</span> 절차
+						</p>
+
+						<div class="content_ico_div5">
+							&lt;1단계&gt; 범용인증서(유료) 발급 [업체 스스로 발급]
+						</div>
+						<div class="contentbox_div06 txt_hit div_margin7">
+							⊙ 아래 공인인증기관 중 한 곳을 자율선택하여 연락 후 <strong>전자거래범용기업인증서</strong>를 발급받는다
+							<br />
+							(제출서류를 지참하여 인증기관을 직접 방문해야 하며, 인증서는 <u><strong>매년 11만원씩 납부</strong></u>해야 함)
+							<br /><br />
+							<span class="red">* <strong>&lt;매우중요&gt;</strong></span><strong>『<u><span class="blue">지문보안토큰</span>』구매 안내 : 경쟁입찰은 원칙적으로 '지문등록'을 해야 하므로, 인증서를 구매할 때</u>
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<u>지문기계(=지문보안토큰)까지 동시에 구매(대금결제)하시기 바라며, 구매하신 후에 지문보안토큰 수</u>
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<u>령증(또는 구매확인증)을 출력한 후 우선 보관(아래 2단계에서 조달청에 방문시 지참해야 함)</u>하여야
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;함</strong>
+							<br /><br />
+							<div class="contentbox_div08 txt_hit">
+								☞ <strong>코    스    콤</strong> (www.signkorea.com) : 1577-7337
+								<br />
+								☞ <strong>한국무역정보통신</strong> (www.tradesign.net)  : 1566-2119
+								<br />
+								☞ <strong>한국전자인증</strong> (www.crosscert.com)  : 1566-0566
+								<br />
+								☞ <strong>한국정보인증</strong> (www.signgate.com) : 1577-8787
+							</div>
+						</div>
+
+						<div class="content_ico_div5">
+							&lt;2단계&gt;등록신청 [업체 → 조달청]
+						</div>
+						<div class="contentbox_div06 txt_hit div_margin7">
+							⊙ 나라장터(www.g2b.go.kr) 접속 ⇒  이용자등록  ⇒  <strong>조달업체이용자</strong> ⇒ <strong>'<u>입찰참가자격등록신청</u>' 메뉴에서 자신에게 해</strong> 
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;<strong>당되는 항목만을 입력한 후 '송신'</strong>(가장 가까운 지방조달청으로 송신) ⇒  <strong>'시행문 출력' 클릭하여 출력</strong> ⇒ 출력된 시행
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;문에 나오는 안내내용에 따라, '<u>시행문'과 '관련 제출서류'(<strong>출력된 시행문을 보면 제출서류가 나와있음</strong>)를 해당 지방조달</u> 
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;<u>청 <span class="green">고객지원센터</span>에 방문하여 제출(등기우편 가능</u>)
+							<br /><br />
+							<span class="red">* <strong>&lt;중요&gt;</strong></span> <strong>지문등록</strong> 안내 : 대표자(또는 입찰대리인)는 조달청 <span class="green">고객지원센터</span>를 방문하여 지문을 등록해야 하므로 지문등록 하
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;실 분은 방문시 ①지문보안토큰 수령증(또는 구매확인증)과 ②신분증을 각각 필히 지참 요망
+							<br /><br />
+							* '제조물품'을 등록할 경우 '직접생산증명서' 대상물품 여부를 중소기업중앙회(1666-9988)에 먼저 확인 필요
+						</div>
+
+						<div class="content_ico_div5">
+							&lt;3단계&gt;등록승인 [조달청(고객지원센터)]
+						</div>
+						<div class="contentbox_div06 txt_hit div_margin7">
+							⊙ 송신한 관할지방조달청(고객지원센터)에서 제출서류 및 송신내용을 확인 후 이상이 없을 경우 즉시 승인
+							<br />
+							&nbsp;&nbsp;&nbsp;&nbsp;* 승인여부를 확인하는 메뉴 : 나라장터 ⇒ 이용자등록 ⇒ 조달업체이용자 ⇒ '등록신청확인 및 시행문출력' 메뉴
+						</div>
+
+						<div class="content_ico_div5">
+							&lt;4단계&gt;인증서 등록 [업체 스스로 등록]
+						</div>
+						<div class="contentbox_div06 txt_hit">
+							⊙ 나라장터 접속 ⇒ 이용자등록 ⇒ <strong>조달업체이용자</strong> ⇒ 인증서관리⇒ <strong>'인증서 신규등록'</strong> 메뉴 클릭후 사업자등록번호로 조회 
+							&nbsp;&nbsp;&nbsp;&nbsp;후 약관동의 등 간단한 절차를 거치면 인증서 등록이 완료
+							<br /><br />
+							♧ <u><strong>4단계까지 완료되면 모든 업체등록 절차가 끝난 것이므로 다음날부터 전자입찰에 참여 가능</strong></u> ♧
+							<br /><br />
+							<div class="contentbox_div09">
+								<strong>나라장터 입력 등 이용방법 문의는 ⇒ 정부조달콜센터 <span class="blue">1588-0800</span></strong>
+							</div>
+						</div>
+
+					</div>
+					<!--[Txt end]-->
+
+				</div>
+				<!--[Content end]-->
+
+			</div>
+			<!--[Body end]-->
+			<div class="clear"></div>
+
+		</div>
+		<div class="Sub_body02"></div>
+	</div>
+	<!--[Content End]-->
+
+
+	<!--[Copyright]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontFooter.jsp" />			
+	<!--[Copyright end]-->
+
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+@charset "utf-8";
+
+/*---------------------------- 나눔고딕 Import ------------------------------*/
+@import url(http://fonts.googleapis.com/earlyaccess/nanumgothic.css);
+/*---------------------------------------------------------------------------*/
+
+/*******************************************************************************
+  Default Popup
+*******************************************************************************/
+.mr_common_popup {
+	height:auto;
+	width:auto;
+	padding:12px;
+	background:#1f63ab url(../images/popup/mr_commonpop_bg.gif) left top repeat;
+}
+
+.mr_common_popup_n {
+	height:auto;
+	width:auto;
+}
+
+.mr_common_popupcont {
+	border:#001a35 solid 1px;
+	background:#ffffff;
+	padding:10px;
+}
+
+.mr_common_popupcont_n {
+	background:#ffffff;
+}
+
+.mr_popup_close {
+	border-top:#d9d9d9 solid 1px;
+	text-align:center;
+	background-color: #CDCDCD;
+}
+
+.mr_popuptitle {
+	color:#374c73;
+	text-align:center;
+	padding:10px;
+	margin-bottom:10px;
+	border:#679dd6 solid 1px;
+	font:bold 16px Nanum Gothic, "나눔고딕", Malgun Gothic, Apple SD Gothic Neo;
+	background:#71acea url(../images/popup/mr_commonpop_bg2.gif) left top repeat;
+}
+/*
+.mr_popuptitle_min {
+	text-align:center;
+	margin-left:10px;
+	padding-left:25px;
+	background:url(../images/popup/mr_commonpop_ico.png) left top no-repeat;
+}
+*/
+
+.mr_popcont_div {
+	height:auto;
+}
+
+
+/* Scroll 적용 */
+.mr_popcont_scro {
+	overflow-y:auto;
+	height:340px;
+}
+
+

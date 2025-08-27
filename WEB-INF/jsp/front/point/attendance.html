@@ -1,0 +1,682 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<title>미래입찰연구소에 오신것을 환영합니다.</title>
+
+<link rel="stylesheet" href="resources/front/css/Import_MR.css" type="text/css" />
+<link rel="stylesheet" href="resources/js/lib/jstree/themes/default/style.css" />
+<link rel="stylesheet" href="resources/commoncss/Button.css" type="text/css" />
+<link rel="stylesheet" href="resources/front/css/New_MR.css" type="text/css" />
+
+<!-- JQuery -->
+<script src="resources/js/lib/jquery/jquery-1.11.2.min.js"></script>
+
+<link rel="stylesheet" href="resources/js/lib/jquery-ui-1.11.2.custom/jquery-ui.css" type="text/css" media="all" />
+<script src="resources/js/lib/jquery-ui-1.11.2.custom/jquery-ui.js" type="text/javascript"></script>
+
+<!-- Anselm Lib 초기화 -->
+<script src="resources/js/lib/anselm/anselm.init.js"></script>
+<script src="resources/js/lib/anselm/anselm.core.js"></script>
+<script src="resources/js/lib/anselm/anselm.util.js"></script>
+<script src="resources/js/lib/anselm/anselm.ajax.js"></script>
+<script src="resources/js/lib/anselm/anselm.comp.js"></script>
+
+    <!--[인증서]-->
+	<script type="text/javascript" language="javascript"> 
+	<!--
+	function popup(arg){
+		if(arg=='on'){
+			view.style.visibility = 'visible';
+			//view.style.pixelTop = event.clientY+15;
+			//view.style.pixelLeft = event.clientX+10;
+		}else if( arg == 'on_add' ) {
+			view2.style.visibility = 'visible';
+		}else{
+			view.style.visibility = 'hidden';
+			view2.style.visibility = 'hidden';
+		}		
+	}
+	//-->
+	</script>
+	<!--//[인증서]-->
+
+
+<style>
+/* 툴팁 호출시 위치를 정확히 잡지 못해 강제로 position을 설정함. */
+.tooltipster-base {position:absolute;}
+/* 달력 공휴일 색상 control*/
+.ui-datepicker-calendar > tbody td:first-child a { 
+    COLOR: #f00; 
+}
+
+.ui-datepicker-calendar > tbody td:last-child a { 
+    COLOR: blue; 
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="index" class="Layout01">
+
+    <div id="wrap">
+
+	<!--[Top]-->
+	<div class="Header header_box">
+
+		<div class="top_link util_box">
+        	<p class="left_bg"></p>
+            
+            <div class="util">
+            	<div class="link_left"><a href="#">VIP 낙찰사정율 분포조회</a></div>
+                <div class="link_right">
+                	<ul>
+                    	<li><a href="#"><img src="resources/front/images/common/icon_home.gif" alt="홈" /></a></li>
+                    	<li><a href="#"><img class="icon" src="resources/front/images/common/icon_login.gif" alt="로그인" /> 로그인</a></li>
+                    	<!--<li><a href="#"><img class="icon" src="resources/front/images/common/icon_logout.gif" alt="로그아웃" /> 로그아웃</a></li>-->
+                        <li><a href="#"><img src="resources/front/images/common/icon_bookmark.gif" alt="즐겨찾기" /> 즐겨찾기</a></li>
+                    	<li class="last"><a href="#"><img src="resources/front/images/common/icon_pc.gif" alt="PC원격접속" /> PC원격접속</a></li>
+                    </ul>
+                </div>
+            </div> <!-- //util -->
+            
+		</div> <!-- //top_link util_box -->
+		
+		<div class="top_menu top_box">
+			<div class="top_menu_div top_area">
+            	
+                <h1><a href="#"><img src="resources/front/images/common/logo.jpg" alt="(주)미래입찰연구소"></a></h1>
+
+				<!--[Top Navi]-->
+				<div class="navi_div gnb_box sub_gnb_box">
+					<ul id="navi" class="gnb_area sub_gnb_area">
+                    		<!-- 2021 추가 -->
+                    		<li><a href="#" >포인트</a>
+                            	<div class="navi-column sub_menu sub_04" id="menu_control_1" style="display:none;">
+                                    <span><a href="#">포인트 정립 안내</a></span><span>l</span>
+                                    <span><a href="#">출석체크</a></span><span>l</span>
+                                    <span><a href="#">포인트 조회<a></span><span>l</span>
+                                    <span><a href="#">포인트 사용</a></span>
+                                </div>
+                            </li>
+                            <li><a href="/bidding.do" >입찰정보</a></li>
+							<li><a href="/successbid.do" >낙찰정보</a></li>
+							<li><a href="/custom/bidding.do" >맞춤정보</a></li>
+							<li><a href="/mybox/bidroom.do" >나의입찰실</a>
+                                <div class="navi-column sub_menu sub_01" id="menu_control_1" style="display:none;">
+                                    <span><a href="/mybox/bidroom.do">투찰실</a></span><span>l</span>
+                                    <span><a href="/mybox/result.do">내입찰결과</a></span>
+                                </div>
+							</li>
+							<li><a href="/analysis/organ.do" >미래분석실</a></li>
+							<li><a href="/front/board/noti.do" >고객센터</a>
+                                <div class="navi-column sub_menu sub_02" id="menu_control_1" style="display:none;">
+                                    <span><a href="/front/board/noti.do">공지사항</a></span><span>l</span>
+                                    <span><a href="/front/board/req.do">적격심사자료실</a></span><span>l</span>
+                                    <span><a href="/front/board/boardChargeCU.do">이용요금</a></span><span>l</span>
+                                    <span><a href="/front/board/qna.do">Q&amp;A</a></span><span>l</span>
+                                    <span><a href="/front/board/faq.do">FAQ</a></span><!--<span>l</span>
+                                    <span><a href="/front/board/point.do">칭찬합시다</a></span><span>l</span>
+                                    <span><a href="/front/info/infoView1.do">인재채용</a></span>-->
+                                </div>
+							</li>
+							<li><a href="/front/addition/capital_01.do" >부가서비스</a>
+                                <div class="navi-column sub_menu sub_03" id="menu_control_1" style="display:none;">
+                                    <span><a href="/front/addition/capital_01.do">자본금중요도</a></span><span>l</span>
+                                    <span><a href="/front/addition/technician_01.do">인정범위확인표</a></span><span>l</span>
+                                    <span><a href="/front/addition/qualification_01.do">적격심사표</a></span><span>l</span>
+                                    <span><a href="/front/addition/nonmember.do">정보등록</a></span><span>l</span>
+                                    <span><a href="/front/addition/result.do">실적신고개요</a></span><span>l</span>
+                                    <span><a href="/front/addition/category_06.do?tab=2015">경영상태비율표</a></span><span>l</span>
+                                    <span><a href="/front/addition/bid_01_01.do">전자입찰관리지침</a></span><span>l</span>
+                                    <span><a href="/front/addition/certificate.do">인증서등록방법</a></span><span>l</span>
+                                    <span><a href="/front/addition/operation.do">일반공사업운영기준</a></span><span>l</span>
+                                    <span><a href="/front/addition/periodic_01.do">주기적신고</a></span><span>l</span>
+                                    <span><a href="/front/addition/tax.do">인지세목록표</a></span><span>l</span>
+                                    <span><a href="/front/addition/repair.do">하자보수</a></span><span>l</span>
+                                    <span><a href="/front/addition/kiscon_01.do">키스콘신고</a></span><span>l</span>
+                                    <span><a href="/front/addition/regulations.do">건설업관리규정</a></span><span>l</span>
+                                    <span><a href="/front/addition/participate_01.do">입찰참가방법</a></span><span>l</span>
+                                    <span><a href="/front/addition/grade.do">조달청등급별유자격명부</a></span><span>l</span>
+                                    <span><a href="/front/addition/g2bEnter_01.do">조달청업체정보등록방법</a></span><span>l</span>
+                                    <span><a href="/front/addition/code.do">업체별 나라장터 코드번호</a></span>
+                                </div>
+							</li>
+					</ul>
+				</div>
+				<!--[Top Navi End]-->
+                
+                <!-- //2021추가_회원정보 -->
+                <div class="sub_member_box">
+                	<!-- <p class="tit">회원정보</p> -->
+                    
+                    <!-- <div class="Main_login_div login_area member_area"> -->
+                    <div class="sub_member_area">
+			            <div class="tit_box"><span title="강남하우징(han422)" class="member">강남하우징(ha...</span> 님 환영합니다.</div>
+                        
+                        <div class="bullet">
+                            <span class="color_3"><strong>P> 2,060</strong><br />(+1,000원/0.96%)</span>
+                            <!--<span class="color_4"><strong>P> 2,060</strong><br />(-1,000원/0.96%)</span>-->
+                        </div>
+                                                
+                    </div> <!-- //sub_member_area -->
+                </div>
+                <!-- //sub_member_box -->
+
+			</div> <!-- //top_menu_div top_area -->
+		</div> <!-- //top_menu top_box -->
+
+	</div> <!-- //Header header_box -->
+	
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	// 마우스 오버시 이벤트
+	$('#navi li').mouseenter(function() {
+		$(this).find('.navi-column').show();
+	});
+	
+	// 마우스 리브시 이벤트
+	$('#navi li').mouseleave(function () {
+		$(this).find('.navi-column').hide();
+	});
+	
+	// 서브 메뉴 위치 조정
+	$('.navi-column').each(function() {
+		
+		var $parent = $(this).prev();
+		var left = $parent.position().left;
+		
+		// 첫번째 서브 메뉴에 margin값 설정
+		$(this).find('span:first').css({
+			'margin-left' : 0
+		});
+
+		// 만약 영역이 20px 보다 커지면 margin값 초기화
+		if ($(this).height() > 20) {
+			$(this).find('span:first').css({
+				'margin-left' : 0
+			});
+		}
+	});
+	
+	// 즐겨찾기 버튼 바인딩
+	$('.btn_bookmark').bind('click', function(e) {
+		e.preventDefault();
+		
+		ASM.bookmark(ASM.getProtocolDomainPort(), '▩ 미래입찰연구소 ▩');
+	});
+	
+	// 마우스 리브시 이벤트
+	$('.vip_check').bind('click', function(e) {
+		e.preventDefault();
+		// ajax 전송
+		ASM.ajax.post('/vip/check.json', {
+			enableMessage : false,
+			data : {
+				mpNum : '2578'
+			},
+			success : function(data, processResult) {
+				location.href="/vip/vipMain.do?searchEx=N";
+			},
+			fail : function(data, processResult) {
+				alert("VIP전용 유료서비스 입니다.");
+				if("">=3000){
+					if(confirm("유료신청 하시겠습니까? 1일 포인트 1,000P 차감됩니다.")){
+						vipPoint();
+					}
+				}
+				
+			}
+		});
+	});
+
+});
+
+//vip 유료 결제 처리
+function vipPoint(){
+	ASM.ajax.post('/point/vipInsert.json', {
+		enableMessage : false,
+		data : {
+			lid : 'mss3336',
+			tpl_point_send1 : '1000'
+		},
+		success : function(data, processResult) {
+			alert(processResult.message);
+			location.href="/vip/vipMain.do?searchEx=N";
+		},
+		fail : function(data, processResult) {
+			alert(processResult.message);
+			return;
+		}
+	});
+	
+}
+</script>
+	<!--[Top End]-->
+
+	<!--[Content]-->
+	<div id="content" class="Middle print_target">
+    
+    	<div class="sub_visual">
+        	<div>
+                <p class="tit">출석체크</p>
+        	</div>
+            <p class="left_bg"></p>
+        	<p class="right_bg"></p>
+        </div> <!-- //sub_visual -->
+
+		<div class="navi">
+        	<div class="navi_box">
+            	<p>Home&nbsp;&nbsp;>&nbsp;&nbsp;포인트&nbsp;&nbsp;>&nbsp;&nbsp;출석체크</p>
+            </div>
+			<!-- <table width="100%">
+
+				<tbody>
+					<tr>
+						<td width="180"><img src="resources/front/images/01bidinfo/mr_title_bidinfo01.gif" alt="입찰정보" /></td>
+						<td class="Sub_body013" align="right">
+
+							<div class="Sub_body015 fr">입찰정보</div>
+							<div class="clear"></div>
+							
+						</td>
+						<td class="Sub_body014"></td>
+					</tr>
+				</tbody>
+
+			</table> -->
+		</div> <!-- //navi -->
+
+		<div class="content_box">
+        	<div class="point_visual">
+            	<div class="point_visual_box">
+                    <span style="cursor:pointer;" onmouseover="popup('on')" onmouseout="popup('off')" class="point_check">출석체크 안내</span>
+                        <div class="Sub_in_div01_n">
+                          <div id="view" class="Sub_mark_View">
+                                <img src="resources/front/images/point/check.gif" alt="출석체크" />
+                            </div>
+                        </div>
+                </div>
+            </div><!-- //point_visual-->
+            
+            <div class="point_check_box">
+            
+                <div class="point_tit">
+                	<p>8월 나의 출석체크 횟수 <span><strong>1</strong>일</span></p>
+                </div> <!-- //point_tit -->
+        
+                <table width="100%" class="table04 tb_04">
+                    
+                    <caption>목록</caption>
+    
+                    <colgroup>
+                        <col width="14%;"/>
+                        <col width="14%;"/>
+                        <col width="14%;"/>
+                        <col width="14%"/>
+                        <col width="14%"/>
+                        <col width="14%"/>
+                        <col width="14%"/>
+                    </colgroup>
+    
+                    <thead>
+                        <tr>
+                            <th scope="col">일</th>
+                            <th scope="col">월</th>
+                            <th scope="col">화</th>
+                            <th scope="col">수</th>
+                            <th scope="col">목</th>
+                            <th scope="col">금</th>
+                            <th class="bod_r" scope="col">토</th>
+                        </tr>
+                    </thead>
+    
+                    <tbody>
+                        <tr>
+                            <td class="on">1</td>
+                            <td>2</td>
+                            <td>3</td>
+                            <td>4</td>
+                            <td>5</td>
+                            <td>6</td>
+                            <td class="bod_r">7</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>9</td>
+                            <td>10</td>
+                            <td>11</td>
+                            <td>12</td>
+                            <td>13</td>
+                            <td class="bod_r">14</td>
+                        </tr>
+                        <tr>
+                            <td>15</td>
+                            <td>16</td>
+                            <td>17</td>
+                            <td>18</td>
+                            <td>19</td>
+                            <td>20</td>
+                            <td class="bod_r">21</td>
+                        </tr>
+                        <tr>
+                            <td>22</td>
+                            <td>23</td>
+                            <td>24</td>
+                            <td>25</td>
+                            <td>26</td>
+                            <td>27</td>
+                            <td class="bod_r">28</td>
+                        </tr>
+                        <tr>
+                            <td>29</td>
+                            <td>30</td>
+                            <td>31</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td class="bod_r"></td>
+                        </tr>
+                    </tbody>
+    
+                </table>
+                
+                <div class="btn_box">
+                	<ul>
+                    	<li class="first"><a href="#"><img src="resources/front/images/point/btn_pre.gif" alt="이전달로 가기" /></a></li>
+                    	<li class="center"><a href="#"><img src="resources/front/images/point/btn_check.gif" alt="출석체크 하기" /></a></li>
+                    	<li class="right"><a href="#"><img src="resources/front/images/point/btn_next.gif" alt="다음달로 가기" /></a></li>
+                    </ul>
+                </div> <!-- //btn_box -->
+                
+            </div> <!-- //point_check_box -->
+		</div><!-- //content_box -->
+
+
+	</div>
+	<!--[Content End]-->
+
+	<!--[Copyright]-->
+	<div id="footer">
+    	<div class="btn_box">
+        	<ul class="btn_area">
+            	<li><a href="/front/intro/stipulation.do">이용약관</a></li>
+            	<li><a class="txt" href="/front/intro/privacy.do">개인정보취급방침</a></li>
+            	<li><a href="/front/intro/infomation_01.do">회사소개</a></li>
+            	<li><a href="/front/intro/visit.do">찾아오시는 길</a></li>
+        	</ul>
+        </div> <!-- //btn_box -->
+        
+        <div class="copyright_box">
+        	<h2><img src="resources/front/images/common/logo_bottom.jpg" alt="(주)미래입찰연구소"></h2>
+            <div class="copyright_area">
+            	<p>경기도 의왕시 이미로 40(포일동, 인덕원아이티밸리디동 815호)</p>
+                <p><span class="pr_20">상호명 : 주식회사 미래입찰연구소</span><span>대표자 : 오영문학</span><span>Tel : 031-484-8878</span><span>E-mail : mr5548@nate.com</span></p>
+                <p><span class="pr_20">사업자등록번호 : 134-86-66478</span><span>통신판매업신고번호 : 제 2014-경기의왕-00217호</span></p>
+                <p>Copyright(c) 주식회사 미래입찰연구소. All Rights reserved.</p>
+            </div>
+            <div class="select">
+                <select onchange="var index = this.selectedIndex; open(this.options[index].value,'',''); this.blur();">
+                    <option selected="selected">관련사이트</option>
+                    <option value="http://www.cgbest.co.kr/">건설공제조합</option>
+                    <option value="http://www.molit.go.kr/portal.do">국토교통부</option>
+                    <option value="http://www.elec.or.kr/front/">대한전기협회</option>
+                    <option value="http://www.cak.or.kr">대한건설협회</option>
+                    <option value="http://www.kira.or.kr">대한건축사협회</option>
+                    <option value="http://www.kmcca.or.kr">대한설비건설협회</option>
+                    <option value="http://www.fma.or.kr">대한시설물유지협회</option>
+                    <option value="http://www.kosca.or.kr">대한전문건설협회</option>
+                    <option value="http://www.efc.co.kr/">엔지니어링공제조합</option>
+                    <option value="http://www.kenca.or.kr/2011/index.jsp">한국엔지니어링협회</option>
+                    <option value="http://www.ecfc.co.kr/">전기공사공제조합</option>                
+                    <option value="http://www.kepic.or.kr/">전력산업기술기준</option>
+                    <option value="http://www.kscfc.co.kr">전문건설공제조합</option>
+                    <option value="http://www.kocea.or.kr">한국건설기술인협회</option>
+                    <option value="http://www.ekffa.or.kr/">한국소방공사협회</option>
+                    <option value="http://www.kfsa.or.kr">한국소방안전협회</option>
+                    <option value="http://www.sw.or.kr">한국소프트웨어 산업협회 </option>      
+                    <option value="http://www.keca.or.kr">한국전기공사협회</option>
+                    <option value="http://www.kesco.or.kr/">한국전기안전공사</option>
+                    <option value="http://srm.kepco.net/">한국전력공사 </option>
+                    <option value="http://www.keea.or.kr/">한국전력기술인협회</option>
+                    <option value="http://www.kepri.re.kr/">한전전력연구원 </option>
+                    <option value="http://www.kica.or.kr">한국정보통신공사협회</option>
+                    <option value="http://www.kiiee.or.kr/">한국조명전기설비학회 </option>
+<!--               </select>
+                <select onchange="var index = this.selectedIndex; open(this.options[index].value,'',''); this.blur();">
+                    <option selected="selected">전자입찰사이트</option> -->
+                    <option value="http://www.g2b.go.kr">G2B(나라장터)</option>
+                    <option value="http://www.c-market.net/">C.market</option>
+                    <option value="http://www.d2b.go.kr">국방부조달본부</option>
+                    <option value="http://ebid.lh.or.kr">한국토지주택공사</option>
+                    <option value="http://ebid.lx.or.kr">한국국토정보공사</option>
+                    <option value="http://ebid.kra.co.kr/">마사회 </option>
+                    <option value="http://ebid.airport.kr/">인천국제공항공사 </option>
+                    <option value="http://www.pps.go.kr">조달청</option>
+                    <option value="http://bid.kogas.or.kr">한국가스공사</option>
+                    <option value="http://ebid.ex.co.kr/ebid/jsps/index.html">한국도로공사</option>
+                    <option value="http://ebiz.khnp.co.kr">한국수력원자력(주)</option>
+                    <option value="http://ebid.kwater.or.kr">한국수자원공사</option>
+                    <option value="http://srm.kepco.net/">한국전력공사</option>
+                    <option value="http://ebid.korail.com/">한국철도공사 </option>
+                    <option value="http://ebid.krnetwork.or.kr/eprocm01/main.jsp">한국철도시설공단 </option>
+                    <option value="http://www.power-ec.com ">한전케이디엔(주)</option>
+                    <option value="http://silkroad.kt.co.kr">한국통신공사</option>
+               </select>
+           </div>
+        </div> <!-- //copyright_box -->
+    </div> <!-- //footer -->
+
+	</div> <!-- //warp -->
+    	
+</div> <!-- //index -->
+
+<!-- Script Defined -->
+
+
+<script src="resources/js/common.js"></script>
+
+<!-- JS Library -->
+<script type="text/javascript" src="resources/js/lib/ckeditor/ckeditor.js"></script>
+<script src="resources/js/lib//ckeditor/adapters/jquery.js"></script>
+
+<!-- Jquery PlugIn -->
+<script type="text/javascript" src="resources/js/lib/validate/jquery.validate.js"></script>
+<script type="text/javascript" src="resources/js/lib/validate/additional-methods.js"></script>
+<script type="text/javascript" src="resources/js/lib/validate/additional-messages.js"></script>
+<script type="text/javascript" src="resources/js/lib/blockui-master/jquery.blockUI.js"></script>
+<script type="text/javascript" src="resources/js/lib/tooltipster-master/js/jquery.tooltipster.js"></script>
+<script type="text/javascript" src="resources/js/lib/form-master/jquery.form.js"></script>
+
+<script type="text/javascript" src="resources/js/lib/jstree/jstree.js"></script>
+<script type="text/javascript" src="resources/js/lib/jstree/jstree.checkbox.js"></script>
+<script type="text/javascript" src="resources/js/lib/jstree/jstree.wholerow.js"></script>
+
+<!-- <script type="text/javascript" src="resources/js/lib/bpopup/jquery.bpopup.min.js"></script> -->
+<script type="text/javascript" src="resources/js/lib/bpopup/jquery.bpopup.js"></script>
+
+<script type="text/javascript" src="resources/js/lib/anselm/jquery.plugin/jquery.formatter-1.0.0.js"></script>
+
+<script type="text/javascript" src="resources/js/common.js"></script>
+
+	
+		<!-- 어드민인 경우 admin.js 추가 -->
+		<script type="text/javascript" src="resources/js/admin.js"></script>
+	
+	
+
+
+<!--[Top Navi JS]-->
+<script type="text/javascript" src="resources/js/navi.js"></script>
+<!--[//Top Navi JS]-->
+
+<script type="text/javascript">
+$(document).ready(function() {
+
+	
+	$('#local_setting').hide();
+	$('#license_setting').hide();
+	
+	
+	// 지역세팅 버튼 클릭 바인딩
+	$('.btn_show_local_setting').bind('click', function(e) {
+		e.preventDefault();
+		$('#local_setting').toggle();
+	});
+	
+	// 종목세팅 버튼 클릭 바인딩
+	$('.btn_show_license_setting').bind('click', function(e) {
+		e.preventDefault();
+		$('#license_setting').toggle();
+		
+		//$('#license_setting').bPopup();
+	});
+	
+	// 검색 버튼 클릭 바인딩
+	$('.btn_go_search').bind('click', function(e) {
+		e.preventDefault();
+		goBiddingList(1);
+	});
+	
+	// 검색 키워드 입력 바인딩
+	$('input[name=searchKeyword]').bind('keydown', function(e) {
+		if (e.keyCode == 13) {
+			goBiddingList(1);
+		}
+	});
+	
+	// 개수 셀렉트박스 변경 바인딩
+	$('#recordCountPerPage').bind('change', function(e) {
+		goBiddingList(1);
+	});
+	
+	// 등급 셀렉트박스 변경 바인딩
+	$('#gradeType').bind('change', function(e) {
+		goBiddingList(1);
+	});
+	
+	// 엑셀 다운로드 버튼 바인딩
+	$('.btn_excel_download').bind('click', function(e) {
+		e.preventDefault();
+
+		$('#excelYn').val('Y');
+		$('#searchForm').submit();
+	});
+	
+	// 전체 선택 체크박스 바인딩
+	$('.btn_all_check').bind('click', function(e) {
+		$('#itemForm .number').prop('checked', $(this).is(':checked'));
+	});
+	
+	// 투찰실 버튼 바인딩
+	$('.btn_insert_mybox').bind('click', function(e) {
+		e.preventDefault();
+		
+		if ($('#itemForm .number:checked').length == 0) {
+			alert('입찰정보를 선택해 주세요.');
+			return false;
+		}
+		
+		ASM.ajax.post('/mybox/insert.json', {
+			formSelector : '#itemForm',
+			success : function(data) {
+				console.log(data);
+			},
+			fail : function(data) {
+				console.log(data);
+			}
+		});
+	});
+	
+	// 지역 선택 이벤트 바인딩
+	$('.sidoCode').bind('click', function() {
+		
+		var sidoCode = $(this).val().substring(0, 2);
+		var sidoName = $(this).next().text();
+		
+		if ($(this).is(':checked')) {
+			// 체크가 되면 시군구 정보 조회
+			ASM.ajax.post('/bidding/sigungu.do', {
+				data : {
+					sidoCode : sidoCode,
+					sidoName : sidoName
+				},
+				success : function(html) {
+					$('#localSigunguContainer').append(html);
+				}
+			});
+		} else {
+			// 체크를 해제하면 삭제
+			$('#localSigunguContainer').find('#localSigunguComponent_' + sidoCode).remove();
+		}
+		
+	});
+	
+	// 지역 선택 초기화
+	$('.sidoCode:checked').each(function() {
+		var sidoCode = $(this).val().substring(0, 2);
+		var sidoName = $(this).next().text();
+		
+		var localCode = new Array();
+			
+		
+		var sidoAddCode = new Array();
+			
+		// 체크가 되면 시군구 정보 조회
+		
+		ASM.ajax.post('/bidding/sigungu.do', {
+			data : {
+				sidoCode : sidoCode,
+				sidoName : sidoName,
+				localCode : localCode,
+				sidoAddCode : sidoAddCode
+			},
+			success : function(html) {
+				$('#localSigunguContainer').append(html);
+			}
+		});
+	});
+	
+	//종목  sorting
+	$('.btn_license_sorting').bind('click', function() {
+		//e.preventDefault();
+		var searchLicense = $(this).attr('asm-data');
+		
+		$('#searchLicenseSort').val(searchLicense);
+		
+		goBiddingList(1);
+	});
+
+	//지역 sorting
+	$('.btn_sub_sorting').bind('click', function() {
+		//e.preventDefault();
+		var searchLocal = $(this).attr('asm-data');
+		
+		$('#searchLocal').val(searchLocal);
+		goBiddingList(1);
+	});
+	
+	//종목전체 선택/해제
+	$('.btn_all_license').bind('click', function() {
+		if($(this).val() == 'Y'){
+			$('input[name="licenseCode"]').prop("checked", true);
+		}else{
+			$('input[name="licenseCode"]').prop("checked", false);
+		}
+	});
+	
+});
+
+function goBiddingList(pageIndex) {
+	$('#pageIndex').val(pageIndex);
+	$('#excelYn').val('N');
+	$('#searchForm').submit();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+@charset "utf-8";
+
+/*******************************************************************************
+  Button
+*******************************************************************************/
+
+/* 높이27px */
+.btn27 {
+	display:inline-block;
+	height:27px;
+	padding-left:8px;
+	line-height:27px;
+	color:#fff;
+	font-weight:bold;
+	color:#fff !important;
+}
+.btn27:hover {color:#fff !important;}
+.btn27 span {
+	display:inline-block;
+	padding-right:10px;
+	cursor:pointer;
+}
+
+/* 높이31px */
+.btn31 {
+	display:inline-block;
+	height:31px;
+	padding-left:16px;
+	line-height:31px;
+	color:#fff;
+	font-weight:bold;
+	color:#fff !important;
+}
+.btn31:hover {color:#fff !important;}
+.btn31 span {
+	display:inline-block;
+	padding-right:19px;
+	cursor:pointer;
+}
+
+/* 기본 파랑버튼27 */
+.btnBase27 {background:url(../images/common/mr_btn_blue27.gif) repeat-x left top;}
+.btnBase27 span {background:url(../images/common/mr_btn_blue27.gif) repeat-x right top;}
+
+/* 기본 보라색버튼27 */
+.skinG .btnBase27 {background:url(../images/common/mr_btn_g27.gif) repeat-x left top;}
+.skinG .btnBase27 span {background:url(../images/common/mr_btn_g27.gif) repeat-x right top;}
+
+/* 기본 녹색버튼27 */
+.btnGreen27 {background:url(../images/common/mr_btn_e27.gif) repeat-x left top;}
+.btnGreen27 span {background:url(../images/common/mr_btn_e27.gif) repeat-x right top;}
+
+/* 기본 버튼27 */
+.btnOrange27 {background:url(../images/common/mr_btn_c27.gif) repeat-x left top;}
+.btnOrange27 span {background:url(../images/common/mr_btn_c27.gif) repeat-x right top;}
+
+/* 기본 보라색버튼27 */
+.btnBora27 {background:url(/resources/admin/images/common/btn_g27.gif) repeat-x left top;}
+.btnBora27 span {background:url(../images/common/btn_g27.gif) repeat-x right top;}
+
+/* 빨강버튼27 */
+.btnRed27 {background:url(/resources/admin/images/common/btn_red27.gif) repeat-x left top;}
+.btnRed27 span {background:url(../images/common/mr_btn_Red27.gif) repeat-x right top;}
+
+/* 회색버튼27 */
+.btnGray27 {background:url(../images/common/mr_btn_gray27.gif) repeat-x left top;}
+.btnGray27 span {background:url(../images/common/mr_btn_gray27.gif) repeat-x right top;}
+
+
+
+/* 기본 파랑버튼31 */
+.btnBase31 {background:url(../images/common/mr_btn_blue31.gif) repeat-x left top;}
+.btnBase31 span {background:url(../images/common/mr_btn_blue31.gif) repeat-x right top;}
+
+/* 기본 보라색버튼31 */
+.btnBase31 {background:url(../images/common/mr_btn_g31.gif) repeat-x left top;}
+.btnBase31 span {background:url(../images/common/mr_btn_g31.gif) repeat-x right top;}
+
+/* 기본 녹색버튼31 */
+.btnBase31 {background:url(../images/common/mr_btn_e31.gif) repeat-x left top;}
+.btnBase31 span {background:url(../images/common/mr_btn_e31.gif) repeat-x right top;}
+
+/* 기본 버튼31 */
+.btnOrange31 {background:url(../images/common/mr_btn_c31.gif) repeat-x left top;}
+.btnOrange31 span {background:url(../images/common/mr_btn_c31.gif) repeat-x right top;}
+
+/* 회색버튼31 */
+.btnGray31 {background:url(../images/common/mr_btn_gray31.gif) repeat-x left top;}
+.btnGray31 span {background:url(../images/common/mr_btn_gray31.gif) repeat-x right top;}
+
+/* 빨강버튼31 */
+.btnRed31 {background:url(../images/common/mr_btn_Red31.gif) repeat-x left top;}
+.btnRed31 span {background:url(../images/common/mr_btn_Red31.gif) repeat-x right top;}
+
+/* 비활성화버튼 31 */
+.btnNot31 {background:url(../images/common/mr_btn_not31.gif) repeat-x left top; cursor: default !important;}
+.btnNot31 span {
+	background:url(../images/common/mr_btn_not31.gif) repeat-x right top;
+	cursor:default !important;
+}

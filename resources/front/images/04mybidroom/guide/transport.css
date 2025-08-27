@@ -1,0 +1,942 @@
+BODY {
+	MARGIN: 0px 10px; BACKGROUND-COLOR: #ffffff
+}
+TD {
+	FONT-SIZE: 12px; COLOR: #666666; FONT-FAMILY: ±¼¸²,gulim
+}
+INPUT {
+	FONT-SIZE: 12px; COLOR: #666666; FONT-FAMILY: ±¼¸²,gulim
+}
+SELECT {
+	FONT-SIZE: 12px; COLOR: #666666; FONT-FAMILY: ±¼¸²,gulim
+}
+TEXTAREA {
+	FONT-SIZE: 12px; COLOR: #666666; FONT-FAMILY: ±¼¸²,gulim
+}
+IMG {
+	BORDER-RIGHT: medium none; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: medium none
+}
+.dm {
+	COLOR: #333333; FONT-FAMILY: µ¸¿ò,Dotum
+}
+.gm {
+	FONT-FAMILY: ±¼¸²,Gulim
+}
+.arl {
+	FONT-FAMILY: arial
+}
+.thm {
+	FONT-FAMILY: tahoma
+}
+.vdn {
+	FONT-FAMILY: verdana
+}
+.tahoma {
+	FONT-FAMILY: tahoma
+}
+.box01 {
+	BORDER-RIGHT: #c3cacd 1px solid; BORDER-TOP: #c3cacd 1px solid; BORDER-LEFT: #c3cacd 1px solid; BORDER-BOTTOM: #c3cacd 1px solid
+}
+.bw {
+	BACKGROUND-COLOR: #ffffff
+}
+.bg {
+	PADDING-RIGHT: 2px; PADDING-LEFT: 2px; PADDING-BOTTOM: 0px; COLOR: #e63208; PADDING-TOP: 0px; BACKGROUND-COLOR: #fffed5
+}
+.p10 {
+	FONT-SIZE: 10px
+}
+A.p10:link {
+	FONT-SIZE: 10px
+}
+A.p10:visited {
+	FONT-SIZE: 10px
+}
+A.p10:hover {
+	FONT-SIZE: 10px
+}
+A.p10:active {
+	FONT-SIZE: 10px
+}
+.p11 {
+	FONT-SIZE: 11px
+}
+A.p11:link {
+	FONT-SIZE: 11px
+}
+A.p11:visited {
+	FONT-SIZE: 11px
+}
+A.p11:hover {
+	FONT-SIZE: 11px
+}
+A.p11:active {
+	FONT-SIZE: 11px
+}
+.p12 {
+	FONT-SIZE: 12px
+}
+A.p12:link {
+	FONT-SIZE: 12px
+}
+A.p12:visited {
+	FONT-SIZE: 12px
+}
+A.p12:hover {
+	FONT-SIZE: 12px
+}
+A.p12:active {
+	FONT-SIZE: 12px
+}
+.p13 {
+	FONT-SIZE: 13px
+}
+A.p13:link {
+	FONT-SIZE: 13px
+}
+A.p13:visited {
+	FONT-SIZE: 13px
+}
+A.p13:hover {
+	FONT-SIZE: 13px
+}
+A.p13:active {
+	FONT-SIZE: 13px
+}
+.p14 {
+	FONT-SIZE: 14px
+}
+A.p14:link {
+	FONT-SIZE: 14px
+}
+A.p14:visited {
+	FONT-SIZE: 14px
+}
+A.p14:hover {
+	FONT-SIZE: 14px
+}
+A.p14:active {
+	FONT-SIZE: 14px
+}
+.p14cb {
+	FONT-WEIGHT: bold; FONT-SIZE: 14px; COLOR: #000000; FONT-FAMILY: µ¸¿ò,Dotum; LETTER-SPACING: -1px
+}
+A.p14cb:link {
+	FONT-WEIGHT: bold; FONT-SIZE: 14px; COLOR: #000000; FONT-FAMILY: µ¸¿ò,Dotum; LETTER-SPACING: -1px
+}
+A.p14cb:visited {
+	FONT-WEIGHT: bold; FONT-SIZE: 14px; COLOR: #000000; FONT-FAMILY: µ¸¿ò,Dotum; LETTER-SPACING: -1px
+}
+A.p14cb:hover {
+	FONT-WEIGHT: bold; FONT-SIZE: 14px; COLOR: #000000; FONT-FAMILY: µ¸¿ò,Dotum; LETTER-SPACING: -1px
+}
+A.p14cb:active {
+	FONT-WEIGHT: bold; FONT-SIZE: 14px; COLOR: #000000; FONT-FAMILY: µ¸¿ò,Dotum; LETTER-SPACING: -1px
+}
+.p15 {
+	FONT-SIZE: 15px
+}
+A.p15:link {
+	FONT-SIZE: 15px
+}
+A.p15:visited {
+	FONT-SIZE: 15px
+}
+A.p15:hover {
+	FONT-SIZE: 15px
+}
+A.p15:active {
+	FONT-SIZE: 15px
+}
+.p16 {
+	FONT-SIZE: 16px
+}
+A.p16:link {
+	FONT-SIZE: 16px
+}
+A.p16:visited {
+	FONT-SIZE: 16px
+}
+A.p16:hover {
+	FONT-SIZE: 16px
+}
+A.p16:active {
+	FONT-SIZE: 16px
+}
+.p17 {
+	FONT-SIZE: 17px
+}
+A.p17:link {
+	FONT-SIZE: 17px
+}
+A.p17:visited {
+	FONT-SIZE: 17px
+}
+A.p17:hover {
+	FONT-SIZE: 17px
+}
+A.p17:active {
+	FONT-SIZE: 17px
+}
+.b {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b:link {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b:visited {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b:hover {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b:active {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+.b2 {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b2:link {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b2:visited {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b2:hover {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+A.b2:active {
+	FONT-WEIGHT: bold; LETTER-SPACING: -1px
+}
+.u {
+	TEXT-DECORATION: underline
+}
+A.u:link {
+	TEXT-DECORATION: underline
+}
+A.u:visited {
+	TEXT-DECORATION: underline
+}
+A.u:hover {
+	TEXT-DECORATION: underline
+}
+A.u:active {
+	TEXT-DECORATION: underline
+}
+.nu {
+	TEXT-DECORATION: none
+}
+A.nu:link {
+	TEXT-DECORATION: none
+}
+A.nu:visited {
+	TEXT-DECORATION: none
+}
+A.nu:hover {
+	TEXT-DECORATION: none
+}
+A.nu:active {
+	TEXT-DECORATION: none
+}
+.nls {
+	LETTER-SPACING: 0px
+}
+.ls {
+	LETTER-SPACING: -1px
+}
+.ls02 {
+	LETTER-SPACING: -2px
+}
+.ln13 {
+	LINE-HEIGHT: 1.3
+}
+.ln14 {
+	LINE-HEIGHT: 1.4
+}
+.ln15 {
+	LINE-HEIGHT: 1.5
+}
+.ln16 {
+	LINE-HEIGHT: 1.6
+}
+.ln17 {
+	LINE-HEIGHT: 1.7
+}
+.w {
+	COLOR: #ffffff
+}
+A.w:link {
+	COLOR: #ffffff
+}
+A.w:visited {
+	COLOR: #ffffff
+}
+A.w:hover {
+	COLOR: #ffffff
+}
+A.w:active {
+	COLOR: #ffffff
+}
+.c {
+	COLOR: #000000
+}
+A.c:link {
+	COLOR: #000000
+}
+A.c:visited {
+	COLOR: #000000
+}
+A.c:hover {
+	COLOR: #000000
+}
+A.c:active {
+	COLOR: #000000
+}
+.gray01 {
+	COLOR: #333333
+}
+A.gray01:link {
+	COLOR: #333333
+}
+A.gray01:visited {
+	COLOR: #333333
+}
+A.gray01:hover {
+	COLOR: #333333
+}
+A.gray01:active {
+	COLOR: #333333
+}
+.gray02 {
+	COLOR: #787878
+}
+A.gray02:link {
+	COLOR: #787878
+}
+A.gray02:visited {
+	COLOR: #787878
+}
+A.gray02:active {
+	COLOR: #787878
+}
+A.gray02:hover {
+	COLOR: #339900; TEXT-DECORATION: underline
+}
+.gray03 {
+	COLOR: #333333
+}
+A.gray03:link {
+	COLOR: #333333
+}
+A.gray03:visited {
+	COLOR: #333333
+}
+A.gray03:active {
+	COLOR: #333333
+}
+A.gray03:hover {
+	COLOR: #0a4fa3; TEXT-DECORATION: underline
+}
+.gray04 {
+	COLOR: #787878
+}
+A.gray04:link {
+	COLOR: #787878
+}
+A.gray04:visited {
+	COLOR: #787878
+}
+A.gray04:hover {
+	COLOR: #787878
+}
+A.gray04:active {
+	COLOR: #787878
+}
+.gray05 {
+	COLOR: #555555
+}
+A.gray05:link {
+	COLOR: #555555
+}
+A.gray05:visited {
+	COLOR: #555555
+}
+A.gray05:hover {
+	COLOR: #555555
+}
+A.gray05:active {
+	COLOR: #555555
+}
+.gr01 {
+	COLOR: #339900
+}
+A.gr01:link {
+	COLOR: #339900
+}
+A.gr01:visited {
+	COLOR: #339900
+}
+A.gr01:hover {
+	COLOR: #339900
+}
+A.gr01:active {
+	COLOR: #339900
+}
+.gr02 {
+	COLOR: #218d44
+}
+A.gr02:link {
+	COLOR: #218d44
+}
+A.gr02:visited {
+	COLOR: #218d44
+}
+A.gr02:hover {
+	COLOR: #218d44
+}
+A.gr02:active {
+	COLOR: #218d44
+}
+.gr03 {
+	COLOR: #1b5c66
+}
+A.gr03:link {
+	COLOR: #1b5c66
+}
+A.gr03:visited {
+	COLOR: #1b5c66
+}
+A.gr03:hover {
+	COLOR: #1b5c66
+}
+A.gr03:active {
+	COLOR: #1b5c66
+}
+.o01 {
+	COLOR: #ef6d18
+}
+A.o01:link {
+	COLOR: #ef6d18
+}
+A.o01:visited {
+	COLOR: #ef6d18
+}
+A.o01:hover {
+	COLOR: #ef6d18
+}
+A.o01:active {
+	COLOR: #ef6d18
+}
+.o02 {
+	COLOR: #cf4900
+}
+A.o02:link {
+	COLOR: #cf4900
+}
+A.o02:visited {
+	COLOR: #cf4900
+}
+A.o02:hover {
+	COLOR: #cf4900
+}
+A.o02:active {
+	COLOR: #cf4900
+}
+.o03 {
+	COLOR: #6e521a
+}
+A.o03:link {
+	COLOR: #6e521a
+}
+A.o03:visited {
+	COLOR: #6e521a
+}
+A.o03:hover {
+	COLOR: #6e521a
+}
+A.o03:active {
+	COLOR: #6e521a
+}
+.bl01 {
+	COLOR: #0b6479
+}
+A.bl01:link {
+	COLOR: #0b6479
+}
+A.bl01:visited {
+	COLOR: #0b6479
+}
+A.bl01:hover {
+	COLOR: #0b6479
+}
+A.bl01:active {
+	COLOR: #0b6479
+}
+.bl02 {
+	COLOR: #0a4fa3
+}
+A.bl02:link {
+	COLOR: #0a4fa3
+}
+A.bl02:visited {
+	COLOR: #0a4fa3
+}
+A.bl02:hover {
+	COLOR: #0a4fa3
+}
+A.bl02:active {
+	COLOR: #0a4fa3
+}
+.bl03 {
+	COLOR: #0033cc
+}
+A.bl03:link {
+	COLOR: #0033cc
+}
+A.bl03:visited {
+	COLOR: #0033cc
+}
+A.bl03:hover {
+	COLOR: #0033cc
+}
+A.bl03:active {
+	COLOR: #0033cc
+}
+.bl05 {
+	COLOR: #0000cc
+}
+A.bl05:link {
+	COLOR: #0000cc
+}
+A.bl05:visited {
+	COLOR: #0000cc
+}
+A.bl05:hover {
+	COLOR: #0000cc
+}
+A.bl05:active {
+	COLOR: #0000cc
+}
+.red01 {
+	
+}
+A.red01:link {
+	
+}
+A.red01:visited {
+	
+}
+A.red01:hover {
+	
+}
+A.red01:active {
+	
+}
+.red02 {
+	
+}
+A.red02:link {
+	
+}
+A.red02:visited {
+	
+}
+A.red02:hover {
+	
+}
+A.red02:active {
+	
+}
+.vi01 {
+	
+}
+A.vi01:link {
+	
+}
+A.vi01:visited {
+	
+}
+A.vi01:hover {
+	
+}
+A.vi01:active {
+	
+}
+.brn01 {
+	COLOR: #685541
+}
+A.brn01:link {
+	COLOR: #685541
+}
+A.brn01:visited {
+	COLOR: #685541
+}
+A.brn01:hover {
+	COLOR: #685541
+}
+A.brn01:active {
+	COLOR: #685541
+}
+.brn02 {
+	COLOR: #827548
+}
+A.brn02:link {
+	COLOR: #827548
+}
+A.brn02:visited {
+	COLOR: #827548
+}
+A.brn02:hover {
+	COLOR: #827548
+}
+A.brn02:active {
+	COLOR: #827548
+}
+.aq01 {
+	
+}
+A.aq01:link {
+	
+}
+A.aq01:visited {
+	
+}
+A.aq01:hover {
+	
+}
+A.aq01:active {
+	
+}
+.gray_l01 {
+	COLOR: #666666
+}
+A.gray_l01:link {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A.gray_l01:visited {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A.gray_l01:active {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A.gray_l01:hover {
+	COLOR: #339900; TEXT-DECORATION: underline
+}
+.gray_l02 {
+	COLOR: #333333
+}
+A.gray_l02:link {
+	COLOR: #333333; TEXT-DECORATION: none
+}
+A.gray_l02:visited {
+	COLOR: #333333; TEXT-DECORATION: none
+}
+A.gray_l02:active {
+	COLOR: #333333; TEXT-DECORATION: none
+}
+A.gray_l02:hover {
+	COLOR: #339900; TEXT-DECORATION: underline
+}
+.gray_l03 {
+	COLOR: #333333
+}
+A.gray_l03:link {
+	FONT-SIZE: 11px; COLOR: #333333; TEXT-DECORATION: none
+}
+A.gray_l03:visited {
+	FONT-SIZE: 11px; COLOR: #333333; TEXT-DECORATION: none
+}
+A.gray_l03:active {
+	FONT-SIZE: 11px; COLOR: #333333; TEXT-DECORATION: none
+}
+A.gray_l03:hover {
+	FONT-SIZE: 11px; COLOR: #0a4fa3; TEXT-DECORATION: underline
+}
+.gr_l01 {
+	COLOR: #339900
+}
+A.gr_l01:link {
+	COLOR: #339900; TEXT-DECORATION: none
+}
+A.gr_l01:visited {
+	COLOR: #339900; TEXT-DECORATION: none
+}
+A.gr_l01:active {
+	COLOR: #339900; TEXT-DECORATION: none
+}
+A.gr_l01:hover {
+	COLOR: #339900; TEXT-DECORATION: underline
+}
+.bl03 {
+	COLOR: #3169b5
+}
+A.bl03:link {
+	COLOR: #3169b5
+}
+A.bl03:visited {
+	COLOR: #3169b5
+}
+A.bl03:hover {
+	COLOR: #3169b5
+}
+A.bl03:active {
+	COLOR: #3169b5
+}
+.bl_l01 {
+	COLOR: #3169b5
+}
+A.bl_l01:link {
+	COLOR: #3169b5; TEXT-DECORATION: none
+}
+A.bl_l01:visited {
+	COLOR: #3169b5; TEXT-DECORATION: none
+}
+A.bl_l01:active {
+	COLOR: #3169b5; TEXT-DECORATION: none
+}
+A.bl_l01:hover {
+	COLOR: #3169b5; TEXT-DECORATION: underline
+}
+.o_l01 {
+	COLOR: #ff6600
+}
+A.o_l01:link {
+	COLOR: #ff6600; TEXT-DECORATION: none
+}
+A.o_l01:visited {
+	COLOR: #ff6600; TEXT-DECORATION: none
+}
+A.o_l01:active {
+	COLOR: #ff6600; TEXT-DECORATION: none
+}
+A.o_l01:hover {
+	COLOR: #ff6600; TEXT-DECORATION: underline
+}
+.bl04 {
+	COLOR: #506b69
+}
+A.bl04:link {
+	COLOR: #506b69
+}
+A.bl04:visited {
+	COLOR: #506b69
+}
+A.bl04:hover {
+	COLOR: #506b69
+}
+A.bl04:active {
+	COLOR: #506b69
+}
+.bl_l02 {
+	COLOR: #506b69
+}
+A.bl_l02:link {
+	COLOR: #506b69; TEXT-DECORATION: none
+}
+A.bl_l02:visited {
+	COLOR: #506b69; TEXT-DECORATION: none
+}
+A.bl_l02:active {
+	COLOR: #506b69; TEXT-DECORATION: none
+}
+A.bl_l02:hover {
+	COLOR: #506b69; TEXT-DECORATION: underline
+}
+.list {
+	COLOR: #666666
+}
+A.list:link {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A.list:visited {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A.list:active {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A.list:hover {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A:link {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A:visited {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A:active {
+	COLOR: #666666; TEXT-DECORATION: none
+}
+A:hover {
+	COLOR: #339900; TEXT-DECORATION: underline
+}
+A.rollover IMG {
+	BORDER-RIGHT: 0px; BORDER-TOP: 0px; DISPLAY: inline; BORDER-LEFT: 0px; BORDER-BOTTOM: 0px
+}
+A.rollover IMG.over {
+	DISPLAY: none
+}
+A.rollover:hover {
+	BORDER-RIGHT: 0px; BORDER-TOP: 0px; BORDER-LEFT: 0px; BORDER-BOTTOM: 0px
+}
+A.rollover:hover IMG {
+	DISPLAY: none
+}
+A.rollover:hover IMG.over {
+	DISPLAY: inline
+}
+.scroll {
+	SCROLLBAR-FACE-COLOR: #ffffff; SCROLLBAR-HIGHLIGHT-COLOR: #8fb2d2; SCROLLBAR-SHADOW-COLOR: #8fb2d2; SCROLLBAR-3DLIGHT-COLOR: #e9f4f6; SCROLLBAR-ARROW-COLOR: #9b9b9b; SCROLLBAR-TRACK-COLOR: #e9f4f6; SCROLLBAR-DARKSHADOW-COLOR: #e9f4f6; SCROLLBAR-BASE-COLOR: #e9f4f6
+}
+DIV {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+UL {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+LI {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+DL {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+DT {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+DD {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+H1 {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+H2 {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 0px; FONT-SIZE: 12px; PADDING-BOTTOM: 0px; MARGIN: 0px; COLOR: #666666; PADDING-TOP: 0px; FONT-FAMILY: ±¼¸², "Gulim"; LIST-STYLE-TYPE: none
+}
+#tabmenu {
+	PADDING-LEFT: 18px; BACKGROUND: url(../img/tab_bg.gif) no-repeat; MARGIN: 0px; WIDTH: 804px; HEIGHT: 45px
+}
+#tabmenu LI {
+	FLOAT: left; MARGIN: 0px; PADDING-TOP: 5px
+}
+#tabmenu LI A {
+	PADDING-RIGHT: 17px; PADDING-LEFT: 17px; FONT-WEIGHT: bold; FONT-SIZE: 12px; FLOAT: left; PADDING-BOTTOM: 0px; COLOR: #685541; PADDING-TOP: 8px; FONT-FAMILY: ±¼¸², "Gulim"; LETTER-SPACING: -1px; HEIGHT: 30px; TEXT-DECORATION: none
+}
+#tabmenu LI.selected {
+	BACKGROUND: url(../img/tab_on.gif) no-repeat right top; HEIGHT: 39px
+}
+#tabmenu LI.selected A {
+	PADDING-RIGHT: 19px; PADDING-LEFT: 26px; BACKGROUND: url(../img/tab_on_l.gif) no-repeat left top; PADDING-BOTTOM: 0px; COLOR: #000; PADDING-TOP: 9px
+}
+.rnd_cont {
+	FONT-SIZE: 0px; BACKGROUND: url(../img/rnd_con01_t.gif) no-repeat; WIDTH: 805px; HEIGHT: 5px
+}
+.rnd_conb {
+	FONT-SIZE: 0px; BACKGROUND: url(../img/rnd_con01_b.gif) no-repeat; WIDTH: 805px; HEIGHT: 5px
+}
+.rnd_con {
+	BORDER-RIGHT: #eeefeb 4px solid; OVERFLOW: hidden; BORDER-LEFT: #eeefeb 4px solid; WIDTH: 805px; TEXT-ALIGN: center
+}
+.street_status LI {
+	LINE-HEIGHT: 20px; TEXT-ALIGN: left
+}
+.street_status LI SPAN {
+	FONT-SIZE: 11px; COLOR: #999999
+}
+.expressway {
+	BORDER-BOTTOM: #f3f3f3 1px solid
+}
+.expressway DT {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 19px; FONT-WEIGHT: bold; FONT-SIZE: 16px; BACKGROUND: url(../img/road_num02.gif) no-repeat 10px 0px; PADDING-BOTTOM: 0px; MARGIN: 9px 0px; COLOR: #0e0e0e; PADDING-TOP: 7px; FONT-FAMILY: µ¸¿ò; POSITION: relative; HEIGHT: 34px
+}
+.name {
+	
+}
+.expressway DT .num {
+	FONT-SIZE: 11px; WIDTH: 20px; COLOR: #ffffff; MARGIN-RIGHT: 8px; FONT-FAMILY: Tahoma
+}
+.expressway DT .road {
+	MARGIN: 0px 3px 0px 10px; VERTICAL-ALIGN: middle
+}
+.expressway DT .btn {
+	RIGHT: 18px; POSITION: absolute; TOP: 7px
+}
+.expressway DD.info {
+	MARGIN-BOTTOM: 8px
+}
+.expressway DD LI {
+	DISPLAY: inline; MARGIN: 0px 4px 0px 10px; COLOR: #fd6500
+}
+.expressway_info {
+	CLEAR: both; BORDER-TOP: #fefefe 1px solid; PADDING-TOP: 12px
+}
+.expressway_info DT {
+	FONT-SIZE: 0px; FLOAT: left; MARGIN-LEFT: 10px; VERTICAL-ALIGN: top; MARGIN-RIGHT: 2px
+}
+.expressway_info DD {
+	FLOAT: left; MARGIN: 2px 0px 0px -5px
+}
+.expressway_info DD UL {
+	OVERFLOW: hidden
+}
+.expressway_info DD UL LI {
+	PADDING-RIGHT: 14px; PADDING-LEFT: 16px; BACKGROUND: url(../img/express_line.gif) no-repeat; FLOAT: left; PADDING-BOTTOM: 0px; MARGIN-LEFT: -1px; COLOR: #555555; PADDING-TOP: 0px
+}
+.expressway_info DD UL LI SPAN {
+	FONT-WEIGHT: normal; COLOR: #e1e1e1
+}
+.rnd02_cont {
+	FONT-SIZE: 0px; BACKGROUND: url(../img/rnd_con02_t.gif) #f9f9f9 no-repeat; MARGIN: 0px auto; WIDTH: 765px; HEIGHT: 5px
+}
+.rnd02_conb {
+	FONT-SIZE: 0px; BACKGROUND: url(../img/rnd_con02_b.gif) #f9f9f9 no-repeat; MARGIN: 0px auto; WIDTH: 765px; HEIGHT: 5px
+}
+.rnd02_con {
+	BORDER-RIGHT: #f0f0f0 1px solid; PADDING-RIGHT: 9px; PADDING-LEFT: 9px; BACKGROUND: #f9f9f9; PADDING-BOTTOM: 5px; MARGIN: 0px auto; OVERFLOW: hidden; BORDER-LEFT: #f0f0f0 1px solid; WIDTH: 765px; PADDING-TOP: 9px; TEXT-ALIGN: left
+}
+.rnd03_cont {
+	FONT-SIZE: 0px; BACKGROUND: url(../img/rnd_con02_t.gif) #fff no-repeat; MARGIN: 0px auto; WIDTH: 765px; HEIGHT: 5px
+}
+.rnd03_conb {
+	FONT-SIZE: 0px; BACKGROUND: url(../img/rnd_con02_b.gif) #fff no-repeat; MARGIN: 0px auto; WIDTH: 765px; HEIGHT: 5px
+}
+.rnd03_con {
+	BORDER-RIGHT: #f0f0f0 1px solid; PADDING-RIGHT: 0px; PADDING-LEFT: 19px; BACKGROUND: #fff; PADDING-BOTTOM: 3px; MARGIN: 0px auto; OVERFLOW: hidden; BORDER-LEFT: #f0f0f0 1px solid; WIDTH: 765px; PADDING-TOP: 10px; TEXT-ALIGN: left
+}
+.traffic_info {
+	BORDER-RIGHT: #d7d7d7 1px solid; BORDER-TOP: #d7d7d7 1px solid; FONT-SIZE: 12px; BORDER-LEFT: #d7d7d7 1px solid; WIDTH: 202px; COLOR: #333; BORDER-BOTTOM: #d7d7d7 1px solid; FONT-FAMILY: ±¼¸², "Gulim"
+}
+.traffic_info H1 {
+	PADDING-RIGHT: 0px; PADDING-LEFT: 10px; FONT-SIZE: 12px; PADDING-BOTTOM: 7px; PADDING-TOP: 15px
+}
+.traffic_info .menu {
+	HEIGHT: 34px
+}
+.traffic_info .menu LI {
+	FONT-SIZE: 0px; FLOAT: left; VERTICAL-ALIGN: top
+}
+.traffic_info .list {
+	CLEAR: both; MARGIN: 12px 0px 11px 10px
+}
+.traffic_info .list LI {
+	MARGIN: 0px 0px 9px; POSITION: relative
+}
+.traffic_info .list LI .num {
+	MARGIN: 0px 7px -2px 0px
+}
+.traffic_info .list LI SPAN {
+	FONT-SIZE: 11px; RIGHT: 8px; WIDTH: 38px; FONT-FAMILY: tahoma; POSITION: absolute; TOP: 2px; TEXT-ALIGN: right
+}
+.traffic_info .list LI IMG.ranking {
+	RIGHT: 16px; POSITION: absolute; TOP: 2px
+}
+.traffic_info .list LI EM {
+	FONT-SIZE: 11px; COLOR: #444; FONT-STYLE: normal; FONT-FAMILY: tahoma
+}
+.traffic_info .list LI .bus {
+	MARGIN: 0px 7px -3px 0px
+}
+.traffic_info .list LI .m {
+	BACKGROUND: url(../img/ico_gp_m.gif) no-repeat 0px 1px
+}
+.traffic_info .date {
+	PADDING-RIGHT: 0px; BORDER-TOP: #efefef 1px solid; PADDING-LEFT: 0px; FONT-SIZE: 11px; PADDING-BOTTOM: 6px; MARGIN: 0px 7px; COLOR: #888; PADDING-TOP: 6px; FONT-FAMILY: tahoma; TEXT-ALIGN: right
+}

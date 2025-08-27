@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	                    http://www.springframework.org/schema/beans/spring-beans-3.2.xsd">
+
+	<!-- 서비스 DataSource 설정 -->
+	<bean id="mrbidSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="mrbidDataSource" />
+		<property name="configLocation" value="classpath:/egovframework/mapper/sql-mybatis-config.xml" />
+		<property name="mapperLocations">
+			<list>
+				<value>classpath:/kr/co/anselm/**/*_mapper_mrbid.xml</value>
+				<value>classpath:/kr/co/mrbid1/**/*_mapper_mrbid.xml</value>
+			</list>
+		</property>
+	</bean>
+	
+	<!-- Robot DataSource 설정 -->
+	<bean id="robotSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="robotDataSource" />
+		<property name="configLocation" value="classpath:/egovframework/mapper/sql-mybatis-config.xml" />
+		<property name="mapperLocations">
+			<list>
+				<value>classpath:/kr/co/mrbid1/**/*_mapper_robot.xml</value>
+			</list>
+		</property>
+	</bean>
+	
+	<bean id="mrbidSql" class="anselm.dataaccess.mybatis.sqlsession.AsmResultDataSqlSessionTemplate" >
+		<constructor-arg name="sqlSessionFactory" ref="mrbidSqlSessionFactory" />
+	</bean>
+	
+<!-- 	<bean id="mrbidSql" class="anselm.egov.dataaccess.mapper.EgovResultDataMapper" > -->
+<!-- 		<property name="sqlSessionFactory" ref="mrbidSql1" /> -->
+<!-- 	</bean> -->
+	
+	<bean id="robotSql" class="anselm.egov.dataaccess.mapper.EgovResultDataMapper" >
+		<property name="sqlSessionFactory" ref="robotSqlSessionFactory" />
+	</bean>
+	
+	<!-- Anselm Core 관련 Mapper 설정 -->
+<!-- 	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer"> -->
+<!-- 		<property name="basePackage" value="kr.co.anselm.**.mapper, kr.co.mrbid1.**.mapper" /> -->
+<!-- 		<property name="sqlSessionFactoryBeanName" value="mrbidSqlSessionFactory" /> -->
+<!-- 	</bean> -->
+	
+	<!-- 서비스 관련 Mapper 설정 -->	
+<!--  	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer"> -->
+<!-- 		<property name="basePackage" value="kr.co.mrbid1.**.mapper" /> -->
+<!--  		<property name="sqlSessionFactoryBeanName" ref="mrbidSqlSessionFactory" /> -->
+<!-- 	</bean> -->
+	
+</beans>

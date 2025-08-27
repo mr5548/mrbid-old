@@ -1,0 +1,830 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    공고와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Announcement">
+
+	<!-- 공고 상세 조회 -->
+	<select id="getCorrectionnAnnouncementList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getCorrectionnAnnouncementList] */
+        SELECT nb.Number
+              ,nb.InputType
+              ,nb.NoticeType
+              ,nb.NoticeOrgan
+              ,nb.NoticeNumber
+              ,nb.NoticeChasu
+              ,nb.NoticeName
+          FROM TNoticeBase_Con  nb
+         WHERE nb.NoticeNumber = #{noticeNumber}
+         ORDER BY nb.NoticeChasu ASC
+	</select>
+
+	<!-- 공고 번호로 공고 개수 조회 조회 -->
+	<select id="getNoticeListTotalCountByNoticeNumber" parameterType="paramMap" resultType="int">
+        /* [SQLID: Announcement.getNoticeListTotalCountByNoticeNumber] */
+        SELECT COUNT(*)
+          FROM 
+          <choose>
+        <when test='testTable!=null and testTable == "Y"'>TNoticeBase_Con_Test AS nb</when>
+        <otherwise>TNoticeBase_Con AS nb</otherwise>
+        </choose>
+         WHERE NoticeNumber = #{noticeNumber}
+	    <if test='noticeChasu != null and noticeChasu != ""'>
+           AND NoticeChasu = #{noticeChasu}
+	    </if>
+	    <if test='noticeType != null and noticeType != ""'>
+           AND NoticeType = #{noticeType}
+	    </if>
+	    <if test='isResult != null and isResult != ""'>
+           AND isResult = #{isResult}
+	    </if>
+	</select>
+	
+	<select id="isDuplicationNoticeFinal" parameterType="paramMap" resultType="int">
+        /* [SQLID: Announcement.isDuplicationNoticeFinal] */
+        SELECT COUNT(*)
+          FROM TNoticeBase_Final
+         WHERE NoticeNumber = #{bidNtceNo}
+           AND NoticeChasu = #{bidNtceOrd}
+	</select>
+	
+	<!-- 공고 최종 차수 확인 -->
+	<select id="getNoticeChasu" parameterType="paramMap" resultType="int">
+        /* [SQLID: Announcement.getNoticeChasu] */
+        SELECT case when IFNULL(max(NoticeChasu),0) = '' 
+               then 0 else IFNULL(max(NoticeChasu),0) end chasu
+          FROM TNoticeBase_Con
+         WHERE NoticeNumber = #{noticeNumber}
+	</select>
+	
+	<!-- 공고 번호로 공고 등록번호 조회 -->
+	<select id="getNoticeNumber" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getNoticeNumber] */
+        SELECT nb.Number, nb.isResult
+          FROM TNoticeBase_Con AS nb
+         WHERE NoticeNumber = #{noticeNumber}
+	    <if test='noticeChasu != null and noticeChasu != ""'>
+           AND NoticeChasu = #{noticeChasu}
+	    </if>
+	</select>
+
+	<!-- 공고 상세 조회 -->
+	<select id="getNoticeBase" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getNoticeBase] */
+        SELECT nb.Number
+              ,nb.InputType
+              ,nb.NoticeType
+              ,nb.NoticeOrgan
+              ,nb.NoticeNumber
+              ,nb.NoticeChasu
+              ,nb.NoticeTime
+              ,nb.NoticeName
+              ,nb.OrganOrder
+              ,nb.OrganReal
+              ,nb.ExplainPlace
+              ,nb.ExplainPlaceAddr
+              ,nb.ExplainTime
+              ,nb.InputTime
+              ,nb.BidJoinFinishTime
+              ,nb.StartBidTime
+              ,nb.CloseBidTime
+              ,nb.OpenBidTime
+              ,nb.PrePrice
+              ,nb.AssumPrice
+              ,nb.BasePrice
+              ,nb.Charger
+              ,nb.ContractMethod
+              ,nb.ExplainLimit
+              ,nb.BidType
+              ,nb.Grade
+              ,nb.Notice_LowLimit
+              ,nb.Per_LowLimit
+              ,nb.Per_HighLimit
+              ,nb.Hasnt_LowLimit
+              ,nb.Notice_Memo
+              ,nb.Notice_Item_Memo
+              ,nb.Notice_Check_YN
+              ,nb.Admin_Name
+              ,nb.Internal_Memo
+              ,nb.Ana_Check_State
+              ,nb.Ana_Admin_Name
+              ,nb.Ana_Check_Date
+              ,nb.indexField
+              ,nb.RefNumber
+              ,nb.BidMethod
+              ,nb.InOut
+              ,nb.Qualification
+              ,nb.Executor
+              ,nb.PQTest
+              ,nb.PQTime
+              ,nb.ResultTest
+              ,nb.ResultTestTime
+              ,nb.CoWorkAccept
+              ,nb.CoWorkAcceptClose
+              ,nb.OpenBidPlace
+              ,nb.NoticeDocument
+              ,nb.RefNotice
+              ,nb.ReBid
+              ,nb.ExplainDocument
+              ,nb.EmptyDetailDocument
+              ,nb.BidJoinPayment
+              ,nb.BidJoinMoney
+              ,nb.BidJoinPaymentMethod
+              ,nb.Creditor
+              ,nb.Local
+              ,nb.License
+              ,nb.LimitLicense
+              ,nb.PermitLicense
+              ,nb.CoContractLocal
+              ,nb.CoContractLocalPer
+              ,nb.DetailBid
+              ,nb.CoLocal
+              ,nb.CoCompanyNumLimit
+              ,nb.CoCompanyNumLocal
+              ,nb.PrePriceMethod
+              ,nb.OpenNumber
+              ,nb.ContractMoney
+              ,nb.GovMoney
+              ,nb.EvaluationStandard
+              ,nb.MainJob
+              ,nb.MainJobPrePrice
+              ,nb.AddtionLocal
+              ,nb.Etc
+              ,nb.NoticeNote
+              ,nb.Company_Name
+              ,nb.Result_Price
+              ,nb.Company_Number
+              ,nb.Boss_Name
+              ,nb.Result_Base_Price
+              ,nb.Result_Pre_Price
+              ,nb.Result_Executor
+              ,nb.Result_OrderName
+              ,nb.Result_LowLimit
+              ,nb.Total_Joiner
+              ,CONCAT(nb.AreaCode, '') AS AreaCode
+              ,nb.Update_Time
+              ,nb.isResult
+              , (
+                SELECT GROUP_CONCAT(l.Code SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseCode
+             , (
+                SELECT GROUP_CONCAT(CONCAT(l.LicenseName, '(', l.Code, ')') SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+               , (
+                SELECT GROUP_CONCAT(CONCAT(l.ShortName, '(', l.Code, ')') SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort
+               , (
+                SELECT GROUP_CONCAT(CONCAT(l.ShortName, '(', l.Code, ')') SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort
+             , FN_NOTICE_LOCAL_NM(nb.number) AS localName
+             ,nb.auto_check_YN,nb.auto_check_YN1,nb.auto_check_YN2,nb.auto_check_YN3,nb.auto_check_YN4
+             ,nb.auto_check_YN5,nb.auto_check_YN6,nb.auto_check_YN219,nb.auto_check_YN227,nb.auto_check_YN239, nb.auto_check_YN240
+             , nb.auto_check_YN242, nb.auto_check_YN243, nb.auto_check_YN244, nb.auto_check_YN246
+             ,nf.Company_Name as nfCompany_name, nf.Company_Number as nfCompanyNumber
+             ,FN_NOTICE_LOCAL1(nb.Number) AS local1,FN_NOTICE_LOCAL2(nb.Number) AS local2
+             ,na.auto_check, ifnull(na.case_code,'N') as caseCode, ifnull(na.run_case_code,'N') as runCaseCode
+             ,(SELECT count(*)
+	            FROM TNoticeLocal_Con nloc
+	           WHERE nloc.KeyBaseTable = nb.Number 
+             AND nloc.Code2 > 0) as code2Cnt
+             ,ifnull(nb.A_price,0) as aPrice
+             ,ifnull(nb.costPrice,0) as costPrice
+             ,ifnull(nb.costPrice_yn,'N') as noticeCostYn
+             ,ifnull(ns.LicenseCode,'') as saberLicense
+             ,ifnull(ns.LocalCode,'') as saberLocal
+             ,ifnull(ns.OrgCode,'') as saberOrg
+             ,ifnull(ns.autoPriceYn, 'N') as autoPriceYn
+          FROM TNoticeBase_Con  nb
+          left join TNoticeBase_Final nf on nf.NoticeNumber = nb.NoticeNumber
+          left join TNoticeBase_Auto na on na.Number = nb.Number and na.admin_idx = #{adminIdx}
+          left join TNoticeSaber_Con ns on ns.KeyBaseTable = nb.Number
+         WHERE nb.Number = #{number}
+	</select>
+
+	<!-- 공고 계약 타입 조회 -->
+	<select id="getContractMethod" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getContractMethod] */
+        SELECT cm.Number
+             , cm.Method
+             , cm.IconNumber
+          FROM TContractMethod cm
+         WHERE cm.Number = #{contractMethod}
+    </select>
+
+	<!-- 공고 지역 제한 목록 조회 -->
+	<select id="getNoticeLimitLocalList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Announcement.getNoticeLimitLocalList] */
+        SELECT nloc.KeyBaseTable as keyBaseTable
+             , nloc.Code1 as code1
+             , nloc.Code2 as code2
+             , loi.Code as code
+             , loi.Local1 as local1
+             , loi.Local2 as local2
+          FROM TNoticeLocal_Con nloc
+             , TLocalInfo loi
+         WHERE loi.Code = CONCAT(nloc.Code1, IFNULL(nloc.Code2, '00'))
+           AND nloc.KeyBaseTable = #{keyBaseTable}
+         GROUP BY nloc.KeyBaseTable
+                , nloc.Code1
+                , nloc.Code2
+                , loi.Code
+                , loi.Local1
+                , loi.Local2
+         ORDER BY nloc.Code1 ASC
+                , nloc.Code2 ASC
+    </select>
+
+	<!-- 공고 업종 제한 목록 조회 -->
+	<select id="getNoticeLimitLicenseList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getNoticeLimitLicenseList] */
+        SELECT nlic.KeyBaseTable
+             , nlic.Code
+             , lii.Category
+             , lii.LicenseName
+          FROM TNoticeLicense_Con nlic
+             , TLicenseInfo lii
+         WHERE lii.Code = nlic.Code
+           AND lii.Part = '0'
+           AND nlic.KeyBaseTable = #{keyBaseTable}
+    </select>
+
+	<!-- 공고 파일 목록 조회 -->
+	<select id="getNoticeFileList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getNoticeFileList] */
+        SELECT nf.KeyBaseTable
+             , nf.NoticePart
+             , nf.FilePath
+             , nf.FileName
+          FROM TNoticeFile nf
+         WHERE nf.KeyBaseTable = #{keyBaseTable}
+           AND nf.NoticePart = '0'
+		<if test="filePathList != null">
+           AND nf.FilePath IN -- 파일절대경로
+	       <foreach collection="filePathList" item="item" index="index" separator="," open="(" close=")">
+	           #{item}
+	       </foreach>
+		</if>
+    </select>
+
+	<!-- 공고 번호로 예가 목록 개수 조회 -->
+	<select id="getPrePriceTotalCountByNoticeNumber" parameterType="paramMap" resultType="int">
+        /* [SQLID: Announcement.getPrePriceTotalCountByNoticeNumber] */
+        SELECT COUNT(*)
+          FROM TPrePrice_Con
+         WHERE Notice_Number = #{noticeNumber}
+	</select>
+
+	<!-- 예가 목록 조회 -->
+	<select id="getPrePrice" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Announcement.getPrePrice] */
+        SELECT Number as number
+             , Notice_Number as noticeNumber
+             , Price1 as price1
+             , Price2 as price2
+             , Price3 as price3
+             , Price4 as price4
+             , Price5 as price5
+             , Price6 as price6
+             , Price7 as price7
+             , Price8 as price8
+             , Price9 as price9
+             , Price10 as price10
+             , Price11 as price11
+             , Price12 as price12
+             , Price13 as price13
+             , Price14 as price14
+             , Price15 as price15
+             , Percentage1 as percentage1
+             , Percentage2 as percentage2
+             , Percentage3 as percentage3
+             , Percentage4 as percentage4
+             , Percentage5 as percentage5
+             , Percentage6 as percentage6
+             , Percentage7 as percentage7
+             , Percentage8 as percentage8
+             , Percentage9 as percentage9
+             , Percentage10 as percentage10
+             , Percentage11 as percentage11
+             , Percentage12 as percentage12
+             , Percentage13 as percentage13
+             , Percentage14 as percentage14
+             , Percentage15 as percentage15
+             , Count1 as count1
+             , Count2 as count2
+             , Count3 as count3
+             , Count4 as count4
+             , Count5 as count5
+             , Count6 as count6
+             , Count7 as count7
+             , Count8 as count8
+             , Count9 as count9
+             , Count10 as count10
+             , Count11 as count11
+             , Count12 as count12
+             , Count13 as count13
+             , Count14 as count14
+             , Count15 as count15
+             , PrePrice as prePrice
+             , BasePrice as basePrice
+             , Name as name
+             , OrderName as orderName
+          FROM TPrePrice_Con
+         WHERE Notice_Number = #{noticeNumber}
+	</select>
+	
+	<!-- 알파원>공고번호 기준 예가 15개 결과 이력 조회 -->
+	<select id="getPrePriceA1" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Announcement.getPrePriceA1] */
+        SELECT Notice_Number as noticeNumber
+             , Price1 as price1
+             , Price2 as price2
+             , Price3 as price3
+             , Price4 as price4
+             , Price5 as price5
+             , Price6 as price6
+             , Price7 as price7
+             , Price8 as price8
+             , Price9 as price9
+             , Price10 as price10
+             , Price11 as price11
+             , Price12 as price12
+             , Price13 as price13
+             , Price14 as price14
+             , Price15 as price15
+             , Percentage1 as percentage1
+             , Percentage2 as percentage2
+             , Percentage3 as percentage3
+             , Percentage4 as percentage4
+             , Percentage5 as percentage5
+             , Percentage6 as percentage6
+             , Percentage7 as percentage7
+             , Percentage8 as percentage8
+             , Percentage9 as percentage9
+             , Percentage10 as percentage10
+             , Percentage11 as percentage11
+             , Percentage12 as percentage12
+             , Percentage13 as percentage13
+             , Percentage14 as percentage14
+             , Percentage15 as percentage15             
+             , PrePrice as prePrice
+             , BasePrice as basePrice
+             , inputDate
+          FROM TPrePrice_A1
+         WHERE Notice_Number = #{noticeNumber}
+	</select>
+	
+	<!-- 2023.03.02, 알파원>공고번호 기준 예가 15개 결과 이력 조회 -->
+	<select id="getPrePriceA1V2" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Announcement.getPrePriceA1V2] */
+        SELECT Notice_Number as noticeNumber
+             , Price1 as price1
+             , Price2 as price2
+             , Price3 as price3
+             , Price4 as price4
+             , Price5 as price5
+             , Price6 as price6
+             , Price7 as price7
+             , Price8 as price8
+             , Price9 as price9
+             , Price10 as price10
+             , Price11 as price11
+             , Price12 as price12
+             , Price13 as price13
+             , Price14 as price14
+             , Price15 as price15
+             , Percentage1 as percentage1
+             , Percentage2 as percentage2
+             , Percentage3 as percentage3
+             , Percentage4 as percentage4
+             , Percentage5 as percentage5
+             , Percentage6 as percentage6
+             , Percentage7 as percentage7
+             , Percentage8 as percentage8
+             , Percentage9 as percentage9
+             , Percentage10 as percentage10
+             , Percentage11 as percentage11
+             , Percentage12 as percentage12
+             , Percentage13 as percentage13
+             , Percentage14 as percentage14
+             , Percentage15 as percentage15             
+             , PrePrice as prePrice
+             , BasePrice as basePrice
+             , inputDate
+          FROM TPrePrice_A1V2
+         WHERE Notice_Number = #{noticeNumber}
+	</select>
+	
+	<!-- 알파원 복수 예가 생성 -->
+	<select id="getPrePriceList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Announcement.getPrePriceList] */
+	select aver_number as percentage, sum(sumcnt) as cnt, ceil(#{basePrice}*aver_number*0.01) as previewPrice 
+	 from (
+		select OrganOrder,'' as NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_S1(TRUNCATE(Percentage,1),OrganOrder,licenseName,localName,#{paramMonth}) as aver_number,'S1' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and licenseName = #{licenseName} and localName = #{localName} and code = 'S1'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,licenseName,localName,TRUNCATE(Percentage,1)
+		union
+		select OrganOrder,'' as NoticeOrgan,'' as licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_S2(TRUNCATE(Percentage,1),OrganOrder,localName,#{paramMonth}) as aver_number,'S2' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and localName = #{localName} and code = 'S2'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,localName,TRUNCATE(Percentage,1)
+		union
+		select OrganOrder,'' as NoticeOrgan,licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_S3(TRUNCATE(Percentage,1),OrganOrder,licenseName,#{paramMonth}) as aver_number,'S3' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and licenseName = #{licenseName} and code = 'S3'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,licenseName,TRUNCATE(Percentage,1)
+		union
+		select OrganOrder,'' as NoticeOrgan,'' as licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_S4(TRUNCATE(Percentage,1),OrganOrder,#{paramMonth}) as aver_number,'S4' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and code = 'S4'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_NS1(TRUNCATE(Percentage,1),NoticeOrgan,licenseName,localName,#{paramMonth}) as aver_number,'NS1' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and licenseName = #{licenseName} and localName = #{localName} and code = 'NS1'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,'' as licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_NS2(TRUNCATE(Percentage,1),NoticeOrgan,localName,#{paramMonth}) as aver_number,'NS2' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and localName = #{localName} and code = 'NS2'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,localName,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_NS3(TRUNCATE(Percentage,1),NoticeOrgan,licenseName,#{paramMonth}) as aver_number,'NS3' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and licenseName = #{licenseName} and code = 'NS3'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,licenseName,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,'' as licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_alpha1_NS4(TRUNCATE(Percentage,1),NoticeOrgan,#{paramMonth}) as aver_number,'NS4' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and code = 'NS4'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,TRUNCATE(Percentage,1)
+	) T 
+	where aver_number between #{userLowLimit} and #{userHighLimit}
+	<if test='priceSort == "p"'>
+	and aver_number >= 100
+	</if>
+	<if test='priceSort == "m"'>
+	<![CDATA[and aver_number < 100]]>
+	</if>
+	group by aver_number
+	order by cnt desc
+	</select>
+	
+	<!-- 알파원 복수 예가 평균 -->
+	<select id="getPrePriceListV2" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Announcement.getPrePriceListV2] */
+	select aver_number as percentage, sum(sumcnt) as cnt, ceil(#{basePrice}*aver_number*0.01) as previewPrice 
+	 from (
+		select '' as OrganOrder,NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,get_average_priceA1(#{paramMonth},NoticeOrgan,localName,licenseName,TRUNCATE(Percentage,1)) as aver_number
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and licenseName = #{licenseName} and localName = #{localName} and code = 'NS1'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1)
+	) T 
+	where aver_number between #{userLowLimit} and #{userHighLimit}
+	<if test='priceSort == "p"'>
+	and aver_number >= 100
+	</if>
+	<if test='priceSort == "m"'>
+	<![CDATA[and aver_number < 100]]>
+	</if>
+	group by aver_number
+	order by cnt desc
+	</select>
+	
+	<!-- 알파원 복수 예가 생성 > 평균값 생성 안함...속도가 너무 느려서.. -->
+	<select id="getPrePriceListNew" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Announcement.getPrePriceListNew] */
+	select aver_number as percentage, sum(sumcnt) as cnt, ceil(#{basePrice}*aver_number*0.01) as previewPrice 
+	 from (
+		select OrganOrder,'' as NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'S1' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and licenseName = #{licenseName} and localName = #{localName} and code = 'S1'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,licenseName,localName,TRUNCATE(Percentage,1)
+		union
+		select OrganOrder,'' as NoticeOrgan,'' as licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'S2' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and localName = #{localName} and code = 'S2'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,localName,TRUNCATE(Percentage,1)
+		union
+		select OrganOrder,'' as NoticeOrgan,licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'S3' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and licenseName = #{licenseName} and code = 'S3'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,licenseName,TRUNCATE(Percentage,1)
+		union
+		select OrganOrder,'' as NoticeOrgan,'' as licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'S4' as code
+		from TPrePrice_alpha1
+		where OrganOrder = #{organOrder} and code = 'S4'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by OrganOrder,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'NS1' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and licenseName = #{licenseName} and localName = #{localName} and code = 'NS1'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,licenseName,localName,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,'' as licenseName,localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'NS2' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and localName = #{localName} and code = 'NS2'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,localName,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'NS3' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and licenseName = #{licenseName} and code = 'NS3'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,licenseName,TRUNCATE(Percentage,1)
+		union
+		select '' as OrganOrder,NoticeOrgan,'' as licenseName,'' as localName,TRUNCATE(Percentage,1),sum(cnt) as sumcnt 
+		      ,Percentage as aver_number,'NS4' as code
+		from TPrePrice_alpha1
+		where NoticeOrgan = #{NoticeOrgan} and code = 'NS4'
+		and yearMonth BETWEEN DATE_FORMAT(DATE_SUB(sysdate(), INTERVAL #{paramMonth} Month),'%Y%m') AND DATE_FORMAT(sysdate(),'%Y%m')
+		group by NoticeOrgan,TRUNCATE(Percentage,1) 
+	) T 
+	where aver_number between #{userLowLimit} and #{userHighLimit}
+	<if test='priceSort == "p"'>
+	and aver_number >= 100
+	</if>
+	<if test='priceSort == "m"'>
+	<![CDATA[and aver_number < 100]]>
+	</if>
+	group by aver_number
+	order by cnt desc
+	</select>
+	
+	<!-- 알파원 복수 예가 선택번호 -->
+	<select id="getPrePriceCaseList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Announcement.getPrePriceCaseList] */
+	select base, sum(sumcnt) as cnt, code
+	from (
+		select OrganOrder,licenseName,localName,base,sum(cnt) as sumcnt,'S1' as code
+		from TPrePrice_case_alpha1
+		where OrganOrder = #{organOrder} and licenseName = #{licenseName} and localName = #{localName} and code = 'S1'
+		group by OrganOrder,licenseName,localName,base
+		union
+		select OrganOrder,'' as licenseName,localName,base,sum(cnt) as sumcnt,'S2' as code
+		from TPrePrice_case_alpha1
+		where OrganOrder = #{organOrder} and localName = #{localName} and code = 'S2'
+		group by OrganOrder,localName,base
+		union
+		select OrganOrder,licenseName,'' as localName,base,sum(cnt) as sumcnt,'S3' as code
+		from TPrePrice_case_alpha1
+		where OrganOrder = #{organOrder} and licenseName = #{licenseName} and code = 'S3'
+		group by OrganOrder,licenseName,base
+		union
+		select OrganOrder,'' as licenseName,'' as localName,base,sum(cnt) as sumcnt,'S4' as code
+		from TPrePrice_case_alpha1
+		where OrganOrder = #{organOrder} and code = 'S4'
+		group by OrganOrder,base
+	) T
+	group by base
+	order by cnt desc
+	</select>
+	
+	<!-- 알파원 복수예가 선택 이력정보 -->
+	<select id="getPrePriceA1HstList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Announcement.getPrePriceA1HstList] */
+	SELECT mbv.step_idx,mbv.vip_detail
+          FROM TNoticeBase_Con nb use index (OpenBidTime)
+             , BP_mybox mb
+             , BP_mybox_auto_hst mbv            
+             , BP_member_public_new mp
+         WHERE mb.KeyBaseTable = nb.Number         
+           AND mb.mb_user_num = mp.mp_num            
+            and mb.mb_price > 0                  
+           and mbv.mybox_num = mb.mb_num                   	      
+			AND nb.Number = #{number}
+        and mbv.case_code = 'A1'
+	</select>
+
+	<!-- 공고 번호로 참여 업체 목록 개수 조회 -->
+	<select id="getJoinCompanyTotalCountByNoticeNumber" parameterType="paramMap" resultType="int">
+        /* [SQLID: Announcement.getJoinCompanyTotalCountByNoticeNumber] */
+        SELECT COUNT(*)
+          FROM TJoin_Bid_Con
+         WHERE Notice_Number = #{noticeNumber}
+	</select>
+	
+	<!-- 참여 업체 목록 조회 -->
+	<select id="getJoinCompany" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getJoinCompany] */
+        SELECT Notice_Number
+             , LowLimit
+             , Rank_List
+          FROM TJoin_Bid_Con
+         WHERE Notice_Number = #{noticeNumber}
+	</select>
+
+	<!-- 공고 원문 조회 -->
+	<select id="getNoticeDetailManual" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getNoticeDetailManual] */
+        SELECT KeyBaseTable
+             , NoticeNote
+             , Contents
+          FROM TNoticeDetail_Manual_Con
+         WHERE KeyBaseTable = #{keyBaseTable}
+	</select>
+
+	<!-- 공고 원문 추가 조회 -->
+	<select id="getNoticeOriginal" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getNoticeOriginal] */
+        SELECT KeyBaseTable
+             , Original_Text
+          FROM TNoticeOriginal_Con
+         WHERE KeyBaseTable = #{keyBaseTable}
+	</select>
+
+	<!-- 연관 공고 관리 목록을 조회한다. -->
+	<select id="getRelationAnnouncementMngList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Announcement.getRelationAnnouncementMngList] */
+        SELECT nb.number
+              ,nb.noticeNumber
+              ,nb.noticeName
+              ,nb.noticeChasu
+              ,nb.contractMethod
+              ,nb.noticeType
+              ,nb.bidType
+              ,nb.explainLimit
+              ,nb.coWorkAccept
+              ,nb.coWorkAcceptClose
+              ,nb.organOrder
+              ,nb.organReal
+              ,nb.prePrice
+              ,nb.basePrice
+              ,nb.assumPrice
+              ,nb.resultPrice
+              ,nb.explainTime
+              ,nb.inputTime
+              ,nb.openBidTime
+              ,nb.closeBidTime
+              ,nb.bidJoinFinishTime
+              ,nb.anaAdminName
+              ,nb.isCurrent
+              ,(
+                SELECT GROUP_CONCAT(l.LicenseName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+               ,(
+                SELECT GROUP_CONCAT(l.ShortName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort
+              ,(
+                SELECT GROUP_CONCAT(l.local1, ' ', l.local2 SEPARATOR '|')
+                  FROM TNoticeLocal_Con nl
+                     , TLocalInfo l
+                 WHERE l.Code = CONCAT(nl.Code1, nl.Code2)
+                   AND nl.KeyBaseTable = nb.number
+               ) AS localName
+          FROM (
+                SELECT nb.Number            AS number
+                      ,nb.NoticeNumber      AS noticeNumber
+                      ,nb.NoticeName        AS noticeName
+                      ,nb.NoticeChasu       AS noticeChasu
+                      ,nb.ContractMethod    AS contractMethod
+                      ,nb.NoticeType        AS noticeType
+                      ,nb.BidType           AS bidType
+                      ,nb.ExplainLimit      AS explainLimit
+                      ,nb.CoWorkAccept      AS coWorkAccept
+                      ,nb.CoWorkAcceptClose AS coWorkAcceptClose
+                      ,nb.OrganOrder        AS organOrder
+                      ,nb.OrganReal         AS organReal
+                      ,nb.PrePrice          AS prePrice
+                      ,nb.BasePrice         AS basePrice
+                      ,nb.AssumPrice        AS assumPrice
+                      ,nb.Result_Price      AS resultPrice
+                      ,nb.ExplainTime       AS explainTime
+                      ,nb.InputTime         AS inputTime
+                      ,nb.OpenBidTime       AS openBidTime
+                      ,nb.CloseBidTime      AS closeBidTime
+                      ,nb.BidJoinFinishTime AS bidJoinFinishTime
+                      ,nb.isResult          AS isResult
+                      ,nb.isCurrent         AS isCurrent
+                      ,nb.Ana_Admin_Name    AS anaAdminName
+                  FROM TNoticeBase_Con nb
+                 WHERE nb.NoticeNumber = #{noticeNumber}
+                 ORDER BY nb.InputTime DESC
+               ) nb
+	</select>
+
+	<!-- 기초금액확인 목록 조회 -->
+	<select id="getBasePriceCheckList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: BiddingAnnouncement.getBasePriceCheckList] */
+        SELECT nb.Number            AS number
+              ,nb.NoticeNumber      AS noticeNumber
+              ,nb.NoticeName        AS noticeName
+              ,nb.NoticeChasu       AS noticeChasu
+              ,nb.ContractMethod    AS contractMethod
+              ,nb.NoticeType        AS noticeType
+              ,nb.BidType           AS bidType
+              ,nb.ExplainLimit      AS explainLimit
+              ,nb.CoWorkAccept      AS coWorkAccept
+              ,nb.CoWorkAcceptClose AS coWorkAcceptClose
+              ,nb.OrganOrder        AS organOrder
+              ,nb.OrganReal         AS organReal
+              ,nb.PrePrice          AS prePrice
+              ,nb.BasePrice         AS basePrice
+              ,nb.AssumPrice        AS assumPrice
+              ,nb.Notice_LowLimit   AS noticeLowLimit
+              ,nb.Per_LowLimit      AS perLowLimit
+              ,nb.Per_HighLimit     AS perHighLimit
+              ,nb.Result_Price      AS resultPrice
+              ,nb.InputTime         AS inputTime
+              ,nb.OpenBidTime       AS openBidTime
+              ,nb.CloseBidTime      AS closeBidTime
+              ,nb.BidJoinFinishTime AS bidJoinFinishTime
+              ,nb.isResult          AS isResult
+          FROM TNoticeBase_Con nb
+         <choose>
+         	<when test='basePriceCheckType == "basePrice"'>
+<!--               AND nb.BidJoinFinishTime > #{startTime} -->
+<!--               AND nb.BidJoinFinishTime < #{endTime} -->
+		    <![CDATA[
+            WHERE nb.BasePrice = 0
+              AND nb.BidJoinFinishTime > UNIX_TIMESTAMP()
+              AND nb.BidJoinFinishTime < UNIX_TIMESTAMP() + (7 * 24 * 60 * 60)
+            ORDER BY nb.BidJoinFinishTime
+			]]>
+         	</when>
+         	<when test='basePriceCheckType == "lowPrice"'>
+<!--               AND nb.BidJoinFinishTime > #{startTime} -->
+<!--               AND nb.BidJoinFinishTime < #{endTime} -->
+		    <![CDATA[
+            WHERE nb.Notice_LowLimit = 0
+              AND nb.BidJoinFinishTime > UNIX_TIMESTAMP()
+              AND nb.BidJoinFinishTime < UNIX_TIMESTAMP() + (7 * 24 * 60 * 60)
+            ORDER BY nb.BidJoinFinishTime
+			]]>
+         	</when>
+         	<when test='basePriceCheckType == "lowLimit"'>
+<!--               AND nb.BidJoinFinishTime > #{startTime} -->
+<!--               AND nb.BidJoinFinishTime < #{endTime} -->
+		    <![CDATA[
+            WHERE (nb.Per_LowLimit = 0 OR nb.Per_HighLimit = 0)
+              AND nb.BidJoinFinishTime > UNIX_TIMESTAMP()
+              AND nb.BidJoinFinishTime < UNIX_TIMESTAMP() + (7 * 24 * 60 * 60)
+            ORDER BY nb.BidJoinFinishTime
+			]]>
+         	</when>
+         </choose>
+	</select>
+	
+</mapper>

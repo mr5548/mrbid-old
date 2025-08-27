@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    공통 서브쿼리와 관련된 SQL을 정의 한다.
+  - MP : BP_member_public_new
+  - MB : BP_mybox
+  - NB : TNoticeBase_Xxx
+ -->
+<mapper namespace="Common">
+	<sql id="queryLicenseNamesByNumber">
+		SELECT
+			GROUP_CONCAT(S2.LicenseName SEPARATOR '<![CDATA[<BR>]]>')
+		FROM
+			TNoticeLicense_${noticeType}  as S1
+		LEFT JOIN TLicenseInfo as S2
+			ON ( S1.Code = S2.Code )
+		WHERE
+			S2.Part = '${part}'
+			AND S1.KeyBaseTable = NB.Number
+	</sql>
+
+	<sql id="queryLocalNamesByNumber">
+		SELECT
+			GROUP_CONCAT(IF (S2.Local2 = '', S2.Local1, CONCAT_WS(' ', S2.Local1, S2.Local2)) SEPARATOR '<![CDATA[<BR>]]>')
+		FROM
+			TNoticeLocal_${noticeType} as S1
+		JOIN
+			TLocalInfo as S2
+		ON
+			( CONCAT(S1.Code1, S1.Code2) = S2.Code )
+		WHERE
+			S1.KeyBaseTable = NB.number
+	</sql>
+
+	<sql id="queryConfirmRate">
+		SELECT
+			ROUND((IF (ifNull(S1.PrePrice, 0) <![CDATA[<>]]> 0, (100 * S1.PrePrice / S1.BasePrice), 0)), 4)
+		FROM
+			TPrePrice_${noticeType} as S1
+		WHERE
+			S1.Notice_Number = NB.noticeNumber
+	</sql>
+
+	<sql id="queryBidPrice">
+		SELECT
+			IFNULL(S2.mb_price, 0)
+		FROM
+			BP_member_public_new as S1
+		LEFT OUTER JOIN
+			BP_mybox as S2
+		ON
+			( S2.mb_user_num = S1.mp_num AND S2.mb_result = '1' AND S2.mb_part = '${part}' )
+		WHERE
+			S1.bizNumber = NB.Company_Number
+			AND S2.KeyBaseTable = NB.number
+	</sql>
+
+	<sql id="queryChangeNoticeNumber">
+		SELECT
+			ifNull(S1.Number, 0)
+		FROM
+			TNoticeBase_${noticeType} as S1
+		WHERE
+			S1.NoticeNumber = NB.NoticeNumber 
+			AND S1.NoticeChasu <![CDATA[>]]> NB.NoticeChasu
+		ORDER BY
+			S1.NoticeChasu DESC
+		LIMIT 1
+	</sql>
+
+	<sql id="queryMb">
+		SELECT
+			COUNT(*) as mbCount
+		FROM
+			BP_mybox
+		LEFT JOIN
+			BP_member_public_new as S1
+		ON
+			( mb_user_num = S1.mp_num )
+		LEFT JOIN
+			My_Analyze_Company as S2
+		ON
+			( mb_user_num = S2.Member_Number )
+		<if test='analysisManager != null and analysisManager == ""'>
+			JOIN
+				admin_staff as S3
+			ON
+				(Admin_Idx = S3.Idx AND S3.Part_num = 2)
+		</if>
+		WHERE
+			mb_part = '${part}'
+			AND KeyBaseTable = NB.number
+			AND S1.mp_ask_ser = 'ser_bidin'
+			AND (S1.mp_stat = 'Prog' OR S1.mp_stat = 'Humo')
+			AND S1.SortType NOT IN ('단기관리', '장기관리')
+			<if test='analysisManager != null and analysisManager != ""'>
+				AND Admin_Idx = '${analysisManager}'
+			</if>
+	</sql>
+
+	<sql id="queryMbCount">
+		<include refid="Common.queryMb"/>
+	</sql>
+
+	<sql id="queryMbp">
+		<include refid="Common.queryMb"/>
+			AND (mb_price > 0)
+	</sql>
+
+	<sql id="queryMbm">
+		<include refid="Common.queryMb"/>
+			AND (mb_price = '' or mb_price = 0 ) AND rtrim(mb_memo) != ''
+	</sql>
+</mapper>

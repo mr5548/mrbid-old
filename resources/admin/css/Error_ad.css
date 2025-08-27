@@ -1,0 +1,71 @@
+@charset "utf-8";
+
+/*******************************************************************************
+  Error
+*******************************************************************************/
+.errorWrap {
+	width:100%;
+	height:100%;
+	overflow:hidden;
+}
+.errorArea {
+	position:absolute;
+	width:615px;
+	height:285px;
+	top:50%;
+	left:50%;
+	margin-top:-200px;
+	margin-left:-306px;
+}
+.error_div01 {
+	width:626px;
+	height:auto;
+	padding:10px;
+	margin:auto;
+}
+.error_div02 {
+	border:#dbdbde solid 1px;
+	background:#f7f7f7;
+	padding:10px 20px;
+}
+.error_div03 {
+	vertical-align:top;
+	margin-bottom:10px;
+}
+.error_div04 {
+	font:bold 30px Verdana, Malgun Gothic, Apple SD Gothic Neo;
+	color:#ad0808;
+	padding-left:30px;
+	background:url(../images/common/an_ico_error.png) left 7px no-repeat;
+}
+.error_div05 {
+	border:#4086a7 solid 2px;
+}
+.error_div06 {
+	height:auto;
+	padding:23px 33px;
+	background:#ffffff;
+}
+.error_div07 {
+	text-align:center;
+	margin-bottom:10px;
+}
+.error_div08 {
+	margin-right:6px;
+	padding-left:30px;
+	font:bold 14px Verdana, Malgun Gothic, Apple SD Gothic Neo;
+	color:#0cbadf;
+	text-align:left !important;
+	background:url(../images/common/an_ico_noti.gif) no-repeat;
+}
+.error_div09 {
+	margin-top:5px;
+	height:58px;
+	font:14px Verdana, Malgun Gothic, Apple SD Gothic Neo;
+	color:#343434;
+}
+
+.error_div010 {
+	height:58px;
+	background:url(../images/common/an_noti_bg.png) no-repeat;
+}

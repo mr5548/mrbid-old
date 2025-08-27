@@ -1,0 +1,821 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    결제와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Payment">
+
+	<!-- 상품 간단 목록 조회 -->
+	<select id="getProductSimpleList" resultType="resultDataMap">
+        /* [SQLID: Organization.getProductSimpleList] */
+        SELECT DISTINCT( item ) AS item
+          FROM Tpay_info
+         WHERE state = 'Y'
+         ORDER BY pgroup ASC
+                , pgroup1 ASC
+                , period ASC
+	</select>
+	
+	<!-- 결재목록 조회조건  -->
+	<sql id="paySearchCondition">
+		<if test='searchStartDay != null  and searchStartDay !=""'>
+			<if test='searchEndDay != null  and searchEndDay !=""'>
+				AND nakchalDate BETWEEN #{searchStartDay} AND #{searchEndDay}
+			</if>
+		</if>
+		<if test='searchMpStat != null  and searchMpStat !=""'>
+		AND mp.mp_stat = #{searchMpStat}
+		</if>
+		<if test='serverSeq != null  and serverSeq !=""'>
+		AND mp.server_seq = #{serverSeq}
+		</if>
+		<!-- 영업담당자  -->
+		<if test='searchSalesManagerIdx != null and searchSalesManagerIdx !=""'>
+			<if test='searchMpStat != "Stop"'>
+			AND mp.mp_bidin_manager_idx = #{searchSalesManagerIdx}
+			</if>
+		</if>
+		<!-- 분석담당자  -->
+		<if test='searchBidinManagerIdx != null and searchBidinManagerIdx !=""'>
+		    AND  exists (SELECT c.Admin_Idx 
+		                 FROM My_Analyze_Company c 
+		                    , admin_staff d 
+		                WHERE c.Admin_Idx = d.Idx 
+		                  AND c.Member_Number = mp.mp_num 
+		                  AND c.Admin_Idx = #{searchBidinManagerIdx} )
+		</if>
+		<!-- 업태-->
+		<if test='searchMpKindType != null and searchMpKindType!=""'>
+			AND mp.mp_c_kind_type = #{searchMpKindType}
+		</if>
+		<!-- 종목검색 -->
+		<if test='license != null and license !=""'>
+			<!--  AND mp_c_kind like CONCAT('%',#{license},'%') -->
+			AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM BP_analyze_company_info aci
+	               , TLicenseInfo lii
+	           WHERE lii.Part = aci.ltype
+			   AND lii.Code = aci.lname
+			   AND aci.mp_idx = mp.mp_num
+			   AND lii.grpno =  #{license}
+	          )
+		</if>
+		<!-- 지역  -->
+		<if test='searchLocal1 != null and searchLocal1!=""'>
+		    AND  exists (SELECT t3.member_idx
+		                 FROM BP_analyze_service  t3
+		                 WHERE t3.member_idx = mp.mp_id
+		                 <if test='serverSeq != null and serverSeq != ""'>
+		                 AND ifnull(t3.server_seq,'1') = #{serverSeq}
+		                 </if> 
+             			   AND sido =  #{searchLocal1}
+						<!-- 관내-->
+						<if test='searchLocal2 != null and searchLocal2!=""'>
+							AND gugun = #{searchLocal2}
+						</if>
+                         )
+		</if>
+		<!-- 재가입업체-->
+		<if test='reCheck == "Y"'>
+			AND mp.re_join = #{reCheck}
+		</if>
+		<!-- 완료여부-->
+		<if test='searchNaStatusList != null and searchNaStatusList!=""'>
+			AND a.status IN (
+		                   <foreach collection="searchNaStatusList" item="item" index="index" separator=",">
+		                       #{item}
+		                   </foreach>
+                          )
+		</if>
+		<!--검색어조회  -->
+		<if test='searchType != null  and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "mp_c_name"'>
+				AND mp.mp_c_name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "mp_president"'>
+				AND mp.mp_president = #{searchKeyword}
+				</when>				
+				<when test='searchType == "mp_busy_num"'>
+				AND mp.mp_busy_num = replace(#{searchKeyword},'-','')
+				</when>
+				<when test='searchType == "notice_number"'>
+				AND a.noticeNumber = replace(#{searchKeyword},'-','')
+				</when>
+				
+			</choose>
+		</if>
+		<if test='seq != null  and seq !=""'>
+			AND a.seq = #{seq}
+		</if>
+	</sql>
+	<!-- 결제목록 -->
+	<select id="getPayList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Payment.getPayList] */
+		<!-- SELECT distinct a.seq, a.mp_num, a.companyName, a.license, a.local, a.nakchalDate, a.noticeNumber, a.nakchal_price
+		     , a.KeyBaseTable, a.bid_manager, a.mp_bidin_manager, a.register_date, a.update_date 
+		     , b.seq AS billSeq
+		     , ROUND(IF(ISNULL(b.successBid_amt), (a.nakchal_price * c.bidper / 100 ), b.successBid_amt),0) AS successBid_amt 
+		     , ROUND(IF(ISNULL(b.discountSuccessBid_amt),(a.nakchal_price * c.bidper / 100 ),b.discountSuccessBid_amt),0) as discountSuccessBid_amt
+		     , ROUND(IF(ISNULL(b.discountSuccessBid_rate),c.bidper,b.discountSuccessBid_rate),1) as discountSuccessBid_rate
+		     ,c.pstatus
+             ,CASE WHEN c.pstatus='VAT별도' THEN ROUND(ROUND(IF(ISNULL(b.successBid_amt), (a.nakchal_price * c.bidper / 100 ), b.successBid_amt),0)*0.1) 
+              ELSE 0 END AS successBid_amt_vat
+		     , b.account_date, b.account_amt, b.supply_amt, b.receive_amt, b.notice_date, b.pay_date, b.bill_date
+		     ,  b.receive_admin_idx
+		     , (SELECT name FROM admin_staff WHERE idx = b.receive_admin_idx ) as receive_admin_name
+		     , c.bidper
+		     , mp.mp_level_detail, mp.mp_president, mp.mp_id
+		     , d.tpl_category,d.tpl_cash,date_format(d.input_dt,'%y/%m/%d') input_dt
+		     ,mh.mybox_num as myboxNum, mh.case_code,mh.vip_detail
+		     ,a.status
+		  FROM BP_bid_nakchal a
+		  left join BP_mybox mb on mb.KeyBaseTable=a.KeyBaseTable and mb.mb_user_num = a.mp_num
+          left join BP_mybox_auto_hst mh on mb.mb_num=mh.mybox_num
+			LEFT OUTER JOIN SuccessBid_Bill_Detail b ON a.seq = b.ref_seq
+			left outer join tb_bidpoint_list d on d.fk_tpl_mpNum=a.mp_num and d.tpl_ea=a.KeyBaseTable and d.tpl_category='수수료납부'
+			left join BP_member_public_new mp on mp.mp_num = a.mp_num
+			,New_pay_info c
+		  WHERE a.mp_num = c.mp_num -->
+		  SELECT distinct a.seq, a.mp_num, a.companyName, a.license, a.local, a.nakchalDate, a.noticeNumber, a.nakchal_price
+		     , a.KeyBaseTable, a.bid_manager, a.mp_bidin_manager, a.register_date, a.update_date 		   
+		     , ROUND(IF(ISNULL(a.successBid_amt), (a.nakchal_price * c.bidper / 100 ), a.successBid_amt),0) AS successBid_amt 
+		     , IFNULL(a.pstatus, c.pstatus) as pstatus
+             ,CASE WHEN c.pstatus='VAT별도' THEN ROUND(ROUND(IF(ISNULL(a.successBid_amt), (a.nakchal_price * c.bidper / 100 ), a.successBid_amt),0)*0.1) 
+              ELSE 0 END AS successBid_amt_vat
+		     ,a.receive_amt,a.notice_date, a.pay_date, a.bill_date, a.percent_yn
+		     ,  (
+                SELECT GROUP_CONCAT(date_format(account_date,'%y/%m/%d') SEPARATOR '|')
+                  FROM SuccessBid_Bill_Detail
+                 WHERE ref_seq = a.seq
+                 order by account_date
+               ) AS account_date_str
+             ,(
+                SELECT GROUP_CONCAT(account_amt SEPARATOR '|')
+                  FROM SuccessBid_Bill_Detail
+                 WHERE ref_seq = a.seq
+                 order by account_date
+               ) AS account_amt_str
+             ,(
+                SELECT GROUP_CONCAT(b.name SEPARATOR '|')
+                  FROM SuccessBid_Bill_Detail s, admin_staff b
+                 WHERE ref_seq = a.seq
+                 and s.receive_admin_idx=b.idx
+                 order by account_date
+               ) AS receive_admin_str
+		     , ROUND(IFNULL(a.bidper, c.bidper),1) as bidper
+		     , mp.mp_level_detail, mp.mp_president, mp.mp_id
+		     ,mh.mybox_num as myboxNum, mh.case_code,mh.vip_detail, mp.server_seq
+		     ,a.status		     
+		  FROM BP_bid_nakchal a
+		  left join BP_mybox mb on mb.KeyBaseTable=a.KeyBaseTable and mb.mb_user_num = a.mp_num
+          left join BP_mybox_auto_hst mh on mb.mb_num=mh.mybox_num
+			left join BP_member_public_new mp on mp.mp_num = a.mp_num
+			,New_pay_info c
+		  WHERE a.mp_num = c.mp_num
+	   	<include refid="paySearchCondition"/>
+
+	   	order by a.nakchalDate desc ,a.companyName
+	   	
+	   	<if test='excelYn != "Y"'>
+	   	LIMIT #{limitFirst}, #{recordCountPerPage}
+	   	</if>
+	</select>
+	
+	<!-- 수수료할인, 미수금표시 -->
+	<select id="getPointPayList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Payment.getPointPayList] */
+        SELECT distinct a.seq, a.mp_num, a.companyName, 
+		     a.KeyBaseTable, a.noticeNumber,		   
+		   ROUND(IF(ISNULL(a.successBid_amt), (a.nakchal_price * c.bidper / 100 ), a.successBid_amt),0) AS successBid_amt 		   
+             ,CASE WHEN c.pstatus='VAT별도' THEN ROUND(ROUND(IF(ISNULL(a.successBid_amt), (a.nakchal_price * c.bidper / 100 ), a.successBid_amt),0)*0.1) 
+              ELSE 0 END AS successBid_amt_vat
+		     ,a.receive_amt		    	     
+		  FROM BP_bid_nakchal a		         
+			,New_pay_info c
+		  WHERE a.mp_num = c.mp_num
+				AND a.mp_num = #{mpNum}
+        and (a.receive_amt is null or a.receive_amt>0)
+    </select>
+	
+	<!-- 결제목록 count-->
+	<select id="getPayListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: Payment.getPayListTotalCount] */
+		SELECT count(*)
+		  FROM BP_bid_nakchal a
+		  left join BP_mybox mb on mb.KeyBaseTable=a.KeyBaseTable and mb.mb_user_num = a.mp_num
+          left join BP_mybox_auto_hst mh on mb.mb_num=mh.mybox_num
+			left join BP_member_public_new mp on mp.mp_num = a.mp_num
+			,New_pay_info c
+		  WHERE a.mp_num = c.mp_num
+	  	<include refid="paySearchCondition"/>
+	</select>
+	
+	<select id="getPayDetail" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Payment.getPayDetail] */
+		SELECT distinct a.seq, a.mp_num, a.companyName, a.license, a.local, a.nakchalDate, a.noticeNumber, a.nakchal_price
+		     , a.KeyBaseTable, a.bid_manager, a.mp_bidin_manager, a.register_date, a.update_date 
+		     #, b.seq AS billSeq
+		     , ROUND(IF(ISNULL(a.successBid_amt), (a.nakchal_price * c.bidper / 100 ), a.successBid_amt),0) AS successBid_amt 
+		     #, ROUND(IF(ISNULL(b.discountSuccessBid_amt),(a.nakchal_price * c.bidper / 100 ),b.discountSuccessBid_amt),0) as discountSuccessBid_amt
+		     #, ROUND(IF(ISNULL(b.discountSuccessBid_rate),c.bidper,b.discountSuccessBid_rate),1) as discountSuccessBid_rate
+		     ,c.pstatus
+             ,CASE WHEN c.pstatus='VAT별도' THEN ROUND(ROUND(IF(ISNULL(a.successBid_amt), (a.nakchal_price * c.bidper / 100 ), a.successBid_amt),0)*0.1) 
+              ELSE 0 END AS successBid_amt_vat
+		     #, b.account_date, b.account_amt, b.supply_amt
+		     , a.receive_amt, a.notice_date, a.pay_date,a.bill_date,a.due_date,a.memo, a.percent_yn
+		     #,  b.receive_admin_idx
+		     #, (SELECT name FROM admin_staff WHERE idx = b.receive_admin_idx ) as receive_admin_name
+		     , ROUND(IFNULL(a.bidper, c.bidper),1) as bidper
+		     , mp.mp_level_detail, mp.mp_president, mp.mp_id
+		     ,mh.mybox_num as myboxNum, mh.case_code,mh.vip_detail
+		     , mp.mp_p_tel,mp.mp_manager_fax, mp.mp_manager_hp
+		     ,a.status
+		     ,from_unixtime(nb.StartBidTime,'%Y-%m-%d') as StartBidTime, nb.NoticeName, nb.OrganOrder,from_unixtime(nb.inputTime,'%Y-%m-%d') as inputTime
+		  FROM BP_bid_nakchal a
+		  left join TNoticeBase_Con nb on nb.number = a.KeyBaseTable
+		  left join BP_mybox mb on mb.KeyBaseTable=a.KeyBaseTable and mb.mb_user_num = a.mp_num
+          left join BP_mybox_auto_hst mh on mb.mb_num=mh.mybox_num
+			#LEFT OUTER JOIN SuccessBid_Bill_Detail b ON a.seq = b.ref_seq
+			left join BP_member_public_new mp on mp.mp_num = a.mp_num
+			,New_pay_info c
+		  WHERE a.mp_num = c.mp_num
+	   	<include refid="paySearchCondition"/>
+
+	   	order by a.nakchalDate desc ,a.companyName desc
+	</select>
+	
+	<select id="getBillDetail" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Payment.getBillDetail] */
+		SELECT b.*
+		  FROM BP_bid_nakchal a
+			,SuccessBid_Bill_Detail b
+		  WHERE a.seq = b.ref_seq
+		  and a.seq = #{seq}
+		  order by b.seq
+	</select>
+	
+	<select id="getBidPayList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Payment.getBidPayList] */
+		SELECT a.*
+		  FROM Bid_pay_info a
+			,BP_member_public_new b
+		  WHERE a.mp_num = b.mp_num
+
+	   	<if test='excelYn != "Y"'>
+	   	LIMIT #{limitFirst}, #{recordCountPerPage}
+	   	</if>
+	</select>
+	
+	<select id="getBidPayListCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: Payment.getBidPayListCount] */
+		SELECT count(*)
+		  FROM Bid_pay_info a
+			,BP_member_public_new b
+		  WHERE a.mp_num = b.mp_num
+	</select>
+	
+	<!-- 신규결제정보 등록 -->
+	<insert id="insertSuccessbidBillDetail" parameterType="paramMap">
+	/* [SQLID: Payment.savePayList] */
+		INSERT 
+		  INTO SuccessBid_Bill_Detail 
+		       (
+		           ref_seq
+		         , successBid_amt
+		         , discountSuccessBid_amt
+		         , discountSuccessBid_rate
+		         , account_date
+		         , account_amt
+		         , supply_amt
+		         , receive_amt
+		         , notice_date
+		         , pay_date
+		         , bill_date
+		         , receive_admin_idx
+		         , discount_date
+		         , memo
+		       ) 
+		       VALUES 
+		       (
+		           #{ref_seq}
+		         , #{successBid_amt}
+		         , #{discountSuccessBid_amt}
+		         , #{discountSuccessBid_rate}
+		         , #{account_date}
+		         , #{account_amt}
+		         , #{supply_amt}
+		         , #{receive_amt}
+		         , #{notice_date}
+		         , #{pay_date}
+		         , #{bill_date}
+		         , #{receive_admin_idx}
+		         , #{discount_date}
+		         , #{memo}
+		       )
+        </insert>
+		<!-- 결제정보 수정 -->
+		<update id="updateSuccessbidBillDetail" parameterType="paramMap">
+		/* [SQLID: Payment.savePayList] */
+			UPDATE SuccessBid_Bill_Detail 
+			   SET successBid_amt =  #{successBid_amt}
+			     , discountSuccessBid_amt =  #{discountSuccessBid_amt}
+			     , discountSuccessBid_rate =  #{discountSuccessBid_rate}
+			     , account_date =  #{account_date}
+			     , account_amt =  #{account_amt}
+			     , supply_amt =  #{supply_amt}
+			     , receive_amt =  #{receive_amt}
+			     , notice_date =  #{notice_date}
+			     , pay_date =  #{pay_date}
+			     , bill_date =  #{bill_date}
+			     , receive_admin_idx =  #{receive_admin_idx}
+			     , discount_date = #{discount_date}
+		         , memo = #{memo}
+			 WHERE seq = #{billSeq}
+		</update>
+		
+		<!-- 미수금 수정 -->
+		<update id="updateReceive" parameterType="paramMap">
+		/* [SQLID: Payment.updateReceive] */
+			UPDATE BP_bid_nakchal 
+			   SET receive_amt =  #{receive_amt}
+			 WHERE seq = #{ref_seq}
+		</update>
+		
+		<!-- 수금삭제시 미수금 수정 -->
+		<update id="updateReceive2" parameterType="paramMap">
+		/* [SQLID: Payment.updateReceive2] */
+			UPDATE BP_bid_nakchal 
+			   SET receive_amt =  receive_amt+${account_amt}
+			 WHERE seq = #{ref_seq}
+		</update>
+		
+		<!-- 목록>결제정보 수정, 상세화면에서 결제정보 수정 -->
+		<update id="updateStatus" parameterType="paramMap">
+		/* [SQLID: Payment.updateStatus] */
+			UPDATE BP_bid_nakchal 
+			<choose>
+			<when test='statusVal!=null and statusVal!=""'>
+			SET status =  #{statusVal}
+			</when>
+			<otherwise>
+			SET status =  #{status}, notice_date =  #{notice_date}, pay_date = #{pay_date}, bill_date = #{bill_date}, due_date = #{due_date}, memo = #{memo}, percent_yn = #{percent_yn}
+			</otherwise>
+			</choose>
+			 WHERE seq = #{seq}
+		</update>
+
+		<!-- 결제정보  삭제 -->
+		<delete id="deleteSuccessbidBillDetail" parameterType="paramMap">
+		/* [SQLID: Payment.savePayList] */
+			DELETE
+			FROM SuccessBid_Bill_Detail
+			WHERE seq = #{billSeq}
+		</delete>
+		
+ 	<!-- 메모등록 -->
+ 	<insert id="insertMemo" parameterType="paramMap">
+	/* [SQLID: Payment.insertMemo] */
+		INSERT INTO SuccessBid_Bill_Memo (idx,ref_seq,memo,regist_date,staff_nm)
+		VALUES ( #{adminIdx}, #{seq}, #{bill_memo},sysdate(),#{adminName});
+ 	</insert>
+ 	
+ 	<!-- 메모조회 -->
+ 	<select id="getMemoList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Payment.getMemoList] */
+		select *
+		from SuccessBid_Bill_Memo
+		where ref_seq = #{seq}
+	   <!-- <if test='searchAdminIdx != null and searchAdminIdx != ""'>
+	     AND T1.idx = #{searchAdminIdx}
+	   </if> -->
+	   order by regist_date desc, seq desc
+ 	</select>
+ 	
+ 	<!-- 메모삭제  -->
+ 	<delete id="deleteMemo" parameterType="paramMap">
+	/* [SQLID: Payment.deleteMemo] */
+ 		DELETE FROM SuccessBid_Bill_Memo WHERE seq = #{seq}
+ 	</delete>
+ 	
+ 	<sql id="companySearchCondition">
+		<if test='searchMpStat != null  and searchMpStat !=""'>
+		AND  mp_stat = #{searchMpStat}
+		</if>
+ 	</sql>
+	
+	<!-- 회원관리  -->
+	<select id="getPayCompanyList" parameterType="paramMap" resultType="camelDataMap">
+		SELECT T.*
+			,(SELECT GROUP_CONCAT( category ) 
+		         FROM BP_analyze_company_info a 
+		            , TLicenseInfo b 
+		        WHERE a.ltype = b.Part 
+		              AND a.lname=b.Code 
+		              AND a.mp_idx= T.mp_num 
+		       ) license 
+		     ,(SELECT NAME 
+		         FROM admin_staff 
+		        WHERE idx = T.mp_bidin_manager_idx 
+		       ) AS salesManager 
+		  FROM 
+		       (SELECT T1.mp_num 
+		            ,mp_bidin_manager_idx 
+		            , mp_c_name 
+		            , mp_manager_tel 
+		            , mp_manager_fax 
+		            , mp_busy_num 
+		            , mp_bus_addr1 
+		            , mp_bus_addr2 
+		            , mp_c_kind_type 
+		            , mp_c_kind 
+		            , mp_manager_email 
+		            , mp_manager_name 
+		            , mp_manager_hp 
+		            , T2.bidper 
+		            , T3.contract_memo
+		            , T3.contract_number
+		            , T3.contract_start_dd as reg_date  
+		         FROM BP_member_public_new T1 
+		            ,New_pay_info T2
+		            ,BP_analyze_contract T3
+		        WHERE T1.mp_num = T2.mp_num
+		        AND T1.mp_num = T3.mp_num 
+		        <include refid="companySearchCondition"/>
+				
+				order by contract_start_dd desc
+				
+			   	<if test='excelYn != "Y"'>
+			   	LIMIT #{limitFirst}, #{recordCountPerPage}
+			   	</if>
+		       
+		       ) AS T
+	</select>
+	
+	<select id="getPayCompanyListTotalCount" parameterType="paramMap" resultType="int">
+			SELECT count(*)
+	         FROM BP_member_public_new T1 
+	            ,New_pay_info T2 
+		        ,BP_analyze_contract T3
+		     WHERE T1.mp_num = T2.mp_num
+		        AND T1.mp_num = T3.mp_num 
+	  		<include refid="companySearchCondition"/>
+	</select>
+	
+	<!-- 관리용 영업인센티브조회 -->
+	<select id="getSalesPayList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Payment.getSalesPayList] */
+	  select 
+			seq,
+			a.mp_c_name,
+			a.mp_num,
+			a.mp_state, -- 생성당시 상태값
+			sales_admin_name,
+			sales_admin_idx,
+			bid_start_date,
+			total_notice_cnt,
+			bid_cnt,
+			not_bid_cnt,
+			not_bid_price_cnt,
+			bid_rate,
+			success_bid_check,
+			pay_check,
+			pay_amt,
+			pay_month,
+			construction_company_type as company_type,
+			(SELECT GROUP_CONCAT( distinct(category) ) 
+		         FROM BP_analyze_company_info t1 
+		            , TLicenseInfo t2
+		        WHERE t1.ltype = t2.Part 
+		              AND t1.lname=t2.Code 
+		              AND t1.mp_idx= a.mp_num 
+		       ) license 
+		     , c.item
+		     , c.bidper
+		     , c.pstatus
+			
+		from SALES_INCENTIVE_DETAIL a
+			 LEFT OUTER JOIN BP_member_public_new b on a.MP_NUM = b.mp_num
+			 LEFT OUTER JOIN New_pay_info c on b.mp_num =c.mp_num
+		WHERE PAY_MONTH = #{searchYearMonth}
+		<choose>
+			<when test='preMonthCheck == "Y"'>
+			AND BID_START_DATE <![CDATA[ < #{searchStartDay}]]>
+			</when>
+			<otherwise>
+		  	AND BID_START_DATE BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay} )
+			</otherwise>
+		</choose>
+		<if test='searchAdminIdx != null and searchAdminIdx != ""'>
+			AND sales_admin_idx = #{searchAdminIdx}
+		</if>
+		ORDER BY pay_check, mp_c_name
+	</select>
+	
+	<!--  해당월 계약회원목록-->
+	<select id="getContractCompanyList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Payment.getContractCompanyList] */
+			<!-- 당월계약회원 -->
+			SELECT a.mp_num 
+			     , mp_c_name 
+			     , mp_busy_num 
+			     , DATE_FORMAT( mp_f_date, '%Y%m%d' ) mp_f_date 
+			     , construction_company_type 
+			     , mp_bidin_manager 
+			     , mp_bidin_manager_idx 
+			     , b.Name mp_bidin_manager_nm 
+			     , mp_ask_ser 
+			     , mp_stat 
+			     , (SELECT count(*) 
+			          from BP_bid_nakchal 
+			          WHERE BP_bid_nakchal.mp_num = a.mp_num 
+			            AND DATE_FORMAT(nakchalDate, '%Y%m%d')  BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay}) 
+			        ) as nakchalCnt
+			     , c.item
+			     , c.bidper
+			     , c.pstatus
+			  FROM BP_member_public_new a
+			  		LEFT OUTER JOIN New_pay_info c on a.mp_num =c.mp_num
+			      ,admin_staff b
+			 WHERE a.mp_bidin_manager_idx = b.idx
+			  -- AND mp_ask_ser = 'ser_bidin'
+			   -- AND mp_stat = 'Prog'
+			   AND DATE_FORMAT(mp_f_date, '%Y%m%d') BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay}) 
+			  
+			  union
+			<!-- 전월 미지급회원  -->   
+			SELECT a.mp_num 
+			     , mp_c_name 
+			     , mp_busy_num 
+			     , DATE_FORMAT( mp_f_date, '%Y%m%d' ) mp_f_date 
+			     , construction_company_type 
+			     , mp_bidin_manager 
+			     , mp_bidin_manager_idx 
+			     , b.Name mp_bidin_manager_nm 
+			     , mp_ask_ser 
+			     , mp_stat 
+			     , (SELECT count(*) 
+			          from BP_bid_nakchal 
+			          WHERE BP_bid_nakchal.mp_num = a.mp_num 
+			            AND DATE_FORMAT(nakchalDate, '%Y%m%d')  BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay}) 
+			        ) as nakchalCnt
+			     , c.item
+			     , c.bidper
+			     , c.pstatus
+			  FROM BP_member_public_new a
+			  		LEFT OUTER JOIN New_pay_info c on a.mp_num =c.mp_num
+			      ,admin_staff b
+			 WHERE a.mp_bidin_manager_idx = b.idx
+			  -- AND mp_ask_ser = 'ser_bidin'
+			 --  AND mp_stat = 'Prog'
+			  AND DATE_FORMAT(mp_f_date, '%Y%m%d') BETWEEN DATE_FORMAT(DATE_ADD(#{searchStartDay},  INTERVAL -3 MONTH), '%Y%m%d')   AND LAST_DAY( #{searchStartDay}) 
+			  AND exists ( 
+	                                select seq 
+	                                from SALES_INCENTIVE_DETAIL t 
+	                                where PAY_MONTH = DATE_FORMAT(DATE_ADD(#{searchStartDay},  INTERVAL -1 MONTH), '%Y%m')  
+	                                and PAY_CHECK = 'N' 
+	                                and t.mp_num = a.mp_num 
+	                                )
+		ORDER BY mp_f_date
+	</select>
+	
+	<!--  해당월 계약회원목록 temp -->
+	<select id="getContractCompanyList_2" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Payment.getContractCompanyList_2] */
+			SELECT a.mp_num 
+			     , mp_c_name 
+			     , mp_busy_num 
+			 
+			     , DATE_FORMAT(BID_START_DATE,'%Y%m%d') AS mp_f_date
+			     , construction_company_type 
+			     , mp_bidin_manager 
+			     , SALES_ADMIN_IDX mp_bidin_manager_idx 
+			     , SALES_ADMIN_NAME mp_bidin_manager_nm 
+			     , mp_ask_ser 
+			     , mp_stat 
+			     , (SELECT count(*) 
+			          from BP_bid_nakchal 
+			          WHERE BP_bid_nakchal.mp_num = a.mp_num 
+			            AND DATE_FORMAT(nakchalDate, '%Y%m%d')  BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay}) 
+			        ) as nakchalCnt
+			     , c.item
+			     , c.bidper
+			     , c.pstatus
+			  FROM BP_member_public_new a 
+			  
+				LEFT OUTER JOIN New_pay_info c ON a.mp_num =c.mp_num
+			       	,
+			 	(
+					SELECT mp_num , SALES_ADMIN_NAME, SALES_ADMIN_IDX, BID_START_DATE
+					FROM Sheet1$ b
+					WHERE PAY_CHECK = 'N' 
+					AND BID_START_DATE  <![CDATA[< ]]>'20150701'
+					AND NOT EXISTS (
+					   SELECT *
+						FROM SALES_INCENTIVE_DETAIL a
+						WHERE  PAY_MONTH = '201507'
+						AND a.mp_num = b.mp_num
+					)
+				) t
+				
+			 WHERE a.mp_num = t.mp_num
+	
+		ORDER BY BID_START_DATE
+	</select>
+	<!-- 업체의 해당월의 유효 공고리스트  -->
+	<select id="getNoticeListByMpNum" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Payment.getNoticeListByMpNum] */
+		SELECT Rank_List, mb_price , NoticeNumber
+		FROM ( SELECT NoticeNumber, mb_price
+			   FROM BP_mybox t2,
+					( SELECT NoticeNumber, MAX( Number ) Number
+					  FROM TNoticeBase_Con
+					  WHERE NoticeOrgan IN ( '1', '2', '10', '16', '18', '19', '23', '24' )
+						AND isResult = 'Y'
+						AND Grade = 0
+						AND NoticeType != '2'
+						<!-- 해당월의 1일부터 말일 23시59분59초까지 -->
+						AND OpenBidTime BETWEEN UNIX_TIMESTAMP( #{searchStartDay} ) AND UNIX_TIMESTAMP( LAST_DAY( #{searchStartDay}  )) + 86399
+					  GROUP BY NoticeNumber ) t3
+			   WHERE t2.mb_user_num = #{mpNum}
+				 AND t2.KeyBaseTable = t3.Number
+				 AND t2.mb_price > 0
+				 AND t2.mb_part = '0' ) a
+		       , TJoin_Bid_Con b
+		WHERE a.NoticeNumber = b.Notice_Number	
+	</select>
+	<!-- 영업인센자료 생성전 삭제 -->
+	<delete id="delete_sales_incentive_base" parameterType="paramMap">
+	/* [SQLID: Payment.delete_sales_incentive_base] */
+		DELETE FROM SALES_INCENTIVE_DETAIL WHERE PAY_MONTH = #{payMonth}
+	</delete>
+	
+	<!--  영업인센자료 생성-->
+	<insert id="insert_sales_incentive_base" parameterType="paramMap">
+	/* [SQLID: Payment.insert_sales_incentive_base] */
+		INSERT 
+		  INTO SALES_INCENTIVE_DETAIL 
+		       (
+		         MP_C_NAME
+		         ,MP_NUM
+		         ,SALES_ADMIN_NAME
+		         ,SALES_ADMIN_IDX
+		         ,BID_START_DATE
+		         ,TOTAL_NOTICE_CNT
+		         ,BID_CNT
+		         ,NOT_BID_CNT
+		         ,NOT_BID_PRICE_CNT
+		         ,BID_RATE
+		         ,SUCCESS_BID_CHECK
+		         ,PAY_CHECK
+		         ,PAY_AMT
+		         ,PAY_MONTH
+		         ,MP_STATE
+		       ) 
+		       VALUES 
+		       ( 
+		         #{mpCName}
+		         ,#{mpNum}
+		         ,#{mpBidinManagerNm}
+		         ,#{mpBidinManagerIdx}
+		         ,#{mpFDate}
+				 ,#{totalNoticeCnt}
+				 ,#{bidCnt}
+				 ,#{notBidCnt}
+				 ,#{notBidPriceCnt}
+		         ,#{bidRate}
+		         ,#{successBidCheck}
+		         ,#{payCheck}
+		         ,#{payAmt}
+		         ,#{payMonth}
+		         ,#{mpState}
+		       )	
+       </insert>
+       <!--  관리자용 낙찰인센티브 목록 
+       <select id="getSuccessPayList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Payment.getSuccessPayList] */
+			SELECT a.seq
+			     , ref_seq
+			     , account_date
+			     , account_amt
+			     , supply_amt
+			     , receive_amt
+			     , receive_admin_idx
+			     , memo 
+			     , b.nakchal_price
+			     , b.nakchalDate
+			     , c.mp_c_name
+			     , c.mp_president
+			     , c.mp_bidin_manager_idx 
+			     , d.item
+			     , e.name as sales_admin_name
+			     , e.payRate as sales_admin_payrate
+			     , g.Name as bid_admin_name
+			     , g.payRate as bid_admin_payrate
+			  FROM SuccessBid_Bill_Detail a
+			        , BP_bid_nakchal b
+			        ,BP_member_public_new c
+			        ,New_pay_info d
+			        ,admin_staff e
+			        ,My_Analyze_Company f
+			        ,admin_staff g
+			  WHERE a.ref_seq = b.seq
+			    AND b.mp_num = c.mp_num
+			    AND b.mp_num = d.mp_num
+			    AND c.mp_bidin_manager_idx = e.Idx
+			    ANd c.mp_num = f.Member_Number
+			    AND f.Admin_Idx = g.Idx
+			    AND a.account_date BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay}) 
+			    <if test='searchSalesAdmin != null and searchSalesAdmin != "" '>
+			    AND c.mp_bidin_manager_idx = #{searchSalesAdmin}
+			    </if>
+			    <if test='searchBidAdmin != null and searchBidAdmin != "" '>
+			    AND f.Admin_Idx = #{searchBidAdmin}
+			    </if>
+			    ORDER BY a.account_date 
+      </select>
+      -->
+      <select id="getSuccessPayList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Payment.getSuccessPayList] */
+			SELECT a.seq
+			     , ref_seq
+			     , account_date
+			     , account_amt
+			     , supply_amt
+			     , b.receive_amt
+			     , receive_admin_idx
+			     , b.memo 
+			     , b.nakchal_price
+			     , b.nakchalDate
+			     , c.mp_c_name
+			     , c.mp_president
+			     , c.mp_bidin_manager_idx 
+			     , d.item
+			     , e.name as sales_admin_name
+			     , e.payRate as sales_admin_payrate
+			     , g.Name as bid_admin_name
+			     , g.payRate as bid_admin_payrate
+			  FROM BP_bid_nakchal b
+			        inner join BP_member_public_new c on b.mp_num = c.mp_num
+			        <if test='searchSalesAdmin != null and searchSalesAdmin != "" '>
+			    AND c.mp_bidin_manager_idx = #{searchSalesAdmin}
+			    </if>
+			        inner join New_pay_info d on b.mp_num = d.mp_num
+			        inner join admin_staff e on c.mp_bidin_manager_idx = e.Idx
+			        inner join My_Analyze_Company f on c.mp_num = f.Member_Number
+			        <if test='searchBidAdmin != null and searchBidAdmin != "" '>
+			    AND f.Admin_Idx = #{searchBidAdmin}
+			    </if>
+			        inner join admin_staff g on f.Admin_Idx = g.Idx  
+			        left join SuccessBid_Bill_Detail a on a.ref_seq = b.seq and a.account_date AND a.account_date BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay}) 
+			    where b.nakchalDate BETWEEN #{searchStartDay} AND LAST_DAY( #{searchStartDay}) 
+			    ORDER BY b.nakchalDate 
+      </select>
+      
+      <!-- 월별 투찰분석용 쿼리 -->
+      <select id="getAnalyzeMonth" parameterType="paramMap" resultType="resultDataMap">
+ 		/* [SQLID: Payment.getAnalyzeMonth] */
+			SELECT mp.mp_num mpNum
+			     , mb_price - splitTuchalPrice( Rank_List ,mp_busy_num2 ) as gapAmt
+			  FROM TNoticeBase_Con tn 
+			     , BP_mybox mb 
+			     , TJoin_Bid_Con jb 
+			     , BP_member_public_new mp 
+			     , 
+			       (SELECT NoticeNumber 
+			            , MAX(NoticeChasu) NoticeChasu 
+			         FROM TNoticeBase_Con 
+			        WHERE OpenBidTime BETWEEN UNIX_TIMESTAMP( #{searchDay} ) AND UNIX_TIMESTAMP( LAST_DAY( #{searchDay})) + 86399 
+			        GROUP BY NoticeNumber 
+			       ) AS t 
+			 WHERE NoticeOrgan IN ( '1', '2', '10', '16', '18', '19', '23', '24' ) 
+			       AND isResult = 'Y' 
+			       AND Grade = 0 
+			       AND NoticeType != '2' 
+			       AND OpenBidTime BETWEEN UNIX_TIMESTAMP( #{searchDay} ) AND UNIX_TIMESTAMP( LAST_DAY( #{searchDay} )) + 86399 
+			       AND mb_price > 0 
+			       AND KeyBaseTable = Number 
+			       AND tn.NoticeNumber = Notice_Number 
+			       AND tn.NoticeNumber = t.NoticeNumber 
+			       AND tn.NoticeChasu = t.NoticeChasu 
+			       AND mb_user_num = mp_num
+      </select>
+      <!-- 월별 투찰집계 insert -->
+      <insert id="insertBPAnalyzeMonth"  parameterType="paramMap" >
+      	INSERT INTO BP_analyze_month (mp_num,total_notice_cnt,bid_cnt,not_bid_cnt,not_bid_price_cnt,bid_rate,bid_month)
+      					VALUES(
+	      					#{mpNum}
+	      					,#{totalNoticeCnt}
+	      					,#{bidCnt}
+	      					,#{notBidCnt}
+	      					,#{notBidPriceCnt}
+	      					,IF(#{totalNoticeCnt}>0, #{bidCnt}/#{totalNoticeCnt} *100,0)
+	      					,#{bidMonth})
+      </insert>
+      <delete id="deleteBPAnalyzeMonth" parameterType="String">
+      	DELETE FROM BP_analyze_month WHERE bid_month = #{searchMonth}
+      </delete>
+</mapper>

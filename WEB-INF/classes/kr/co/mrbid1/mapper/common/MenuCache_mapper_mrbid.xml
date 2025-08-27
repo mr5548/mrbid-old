@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    메뉴 캐쉬와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="MenuCache">
+	
+	<!-- 메뉴 URL 목록 조회 -->
+	<select id="getMenuList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MenuCache.getMenuList] */
+        SELECT M.MENU_SEQ       AS menuSeq
+             , M.UPP_MENU_SEQ   AS uppMenuSeq
+             , M.GNB_YN         AS gnbYn
+             , M.LNB_YN         AS lnbYn
+             , M.MENU_NM        AS menuNm
+             , M.MENU_DESC      AS menuDesc
+             , M.MENU_URL       AS menuUrl
+             , M.MENU_IMG_PATH1 AS menuImgPath1
+             , M.MENU_IMG_PATH2 AS menuImgPath2
+             , M.MENU_IMG_PATH3 AS menuImgPath3
+             , M.MENU_IMG_PATH4 AS menuImgPath4
+             , ifnull(M.server_seq,'0') AS serverSeq
+             , (
+                SELECT COUNT(*)
+                  FROM TB_MENU MC
+                 WHERE MC.UPP_MENU_SEQ = M.MENU_SEQ
+               ) AS childMenuCount        
+          FROM TB_MENU M
+         WHERE M.USE_YN = 'Y'
+           AND M.ATV_YN = 'Y'
+		<if test='gnbYn != null and gnbYn == "Y"'>
+           AND M.GNB_YN = 'Y'
+		</if>
+		<if test='lnbYn != null and lnbYn == "Y"'>
+           AND M.LNB_YN = 'Y'
+		</if>
+		<if test='menuDepth != null'>
+           AND M.MENU_DEPTH = #{menuDepth}
+		</if>
+		<if test='uppMenuSeq != null'>
+           AND M.UPP_MENU_SEQ = #{uppMenuSeq}
+		</if>
+		ORDER BY M.ALIGN_ORDR
+	</select>
+	
+	<!-- 메뉴 URL 목록 조회 -->
+	<select id="getMenuUrlList" resultType="camelDataMap">
+        /* [SQLID: MenuCache.getMenuUrlList] */
+        SELECT U.MENU_URL AS menuUrl
+             , M.MENU_SEQ AS menuSeq
+          FROM TB_MENU M
+             , TB_MENU_URL U
+         WHERE U.MENU_SEQ = M.MENU_SEQ
+           AND M.USE_YN = 'Y'
+           AND M.ATV_YN = 'Y'
+           AND U.USE_YN = 'Y'
+	</select>
+	
+	<!-- 메뉴 URL 목록 조회 -->
+	<select id="getMenuGroupList" resultType="camelDataMap">
+        /* [SQLID: MenuCache.getMenuGroupList] */
+        SELECT mag.MENU_AUTH_GRP_SEQ
+             , ad.idx
+          FROM TB_MENU_AUTH_GRP mag
+             , admin_staff ad
+         WHERE ad.Level = mag.MENU_AUTH_GRP_SEQ
+	</select>
+	
+	<!-- 메뉴 URL 목록 조회 -->
+	<select id="getMenuGroupAuthList" resultType="camelDataMap">
+        /* [SQLID: MenuCache.getMenuGroupAuthList] */
+        SELECT magm.MENU_SEQ
+             , magm.MENU_AUTH_GRP_SEQ
+             , magm.MENU_AUTH_CD
+          FROM TB_MENU_AUTH_GRP_MAPPING magm
+	</select>
+
+</mapper>

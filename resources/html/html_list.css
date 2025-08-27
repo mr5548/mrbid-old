@@ -1,0 +1,13 @@
+@charset "utf-8";
+
+#tb_html_list {
+	border-top: 1px solid #000;
+	border-left: 1px solid #000;
+	border-collapse: collapse;
+	width: 100%;
+}
+
+#tb_html_list th, #tb_html_list td {
+	border-bottom: 1px solid #000;
+	border-right: 1px solid #000;
+}

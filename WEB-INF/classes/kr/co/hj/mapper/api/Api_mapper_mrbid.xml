@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    openapi와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Api">
+	<select id="selectTemp" parameterType="paramMap" resultType="resultDataMap">
+    	select * from admin_staff
+  	</select>
+  
+  	<select id="selectBidPblancInfoService" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.selectBidPblancInfoService] */
+		<if test='code == "cm"'>
+		select pblancYear,pblancSeCode,pblancNo,pblancOdr,cntrwkNo,orntCode
+		</if>
+		<if test='code == "ot"'>
+		select orntCode,cntrwkNo,ntatPlanDate,pblancNo,pblancOdr
+		</if> 
+		from d2b_BidPblancInfoService  
+		WHERE updateYN = 'N' 
+		AND code=#{code}
+		<if test='g2bPblancNo != null and g2bPblancNo !=""'>
+		AND g2bPblancNo=#{g2bPblancNo}
+		</if>
+		<if test='opengDateBegin != null and opengDateBegin !=""'>
+		AND opengDt BETWEEN #{opengDateBegin} AND #{opengDateEnd}
+		</if>
+	</select>
+	
+	<select id="getBidPblancInfoService" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.getFcltyCmpetBidPblancList] */
+		select * from d2b_BidPblancInfoService    
+		WHERE 1  
+		<if test='g2bPblancNo != null and g2bPblancNo !=""'>
+		AND g2bPblancNo=#{g2bPblancNo}
+		</if>
+		<if test='opengDateBegin != null and opengDateBegin !=""'>
+		AND opengDt BETWEEN #{opengDateBegin} AND #{opengDateEnd}
+		</if>
+		<if test='webYN != null and webYN !=""'>
+		AND webYN = #{webYN}
+		</if>
+	</select>
+
+	<select id="testlist" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Api.testlist] */
+		 SELECT *
+		   FROM admin_staff where id_num='0854';         
+	</select>
+	
+	<!-- 국방부 시설입찰공고 -->
+ 	<insert id="insertBidPblancInfoService" parameterType="paramMap">
+	/* [SQLID: Api.insertBidPblancInfoService] */
+		INSERT IGNORE INTO d2b_BidPblancInfoService
+		(baseAmnt,bidPartcptRegistClosDt,bidStle,biddocPresentnClosDt,bsisPrdprcApplcAt,cntrctMth,cntrwkNm,cntrwkNo,g2bPblancNo,
+         g2bPblancOdr,opengDt,ornt,orntCode,pblancDate,pblancNo,pblancOdr,pblancSe,pblancSeCode,pblancYear,
+         othbcNtatDt,othbcNtatNm,ntatResult,ntatPlanDate,code,url,regDt)
+		VALUES
+		(#{baseAmnt},#{bidPartcptRegistClosDt},#{bidStle},#{biddocPresentnClosDt},#{bsisPrdprcApplcAt},#{cntrctMth},#{cntrwkNm},#{cntrwkNo},#{g2bPblancNo},
+         #{g2bPblancOdr},#{opengDt},#{ornt},#{orntCode},#{pblancDate},#{pblancNo},#{pblancOdr},#{pblancSe},#{pblancSeCode},#{pblancYear},
+         #{othbcNtatDt},#{othbcNtatNm},#{ntatResult},#{ntatPlanDate},#{code},#{url},NOW())
+ 	</insert>
+ 	
+ 	<!-- 국방부 시설입찰공고 update -->
+ 	<insert id="updateBidPblancInfoService" parameterType="paramMap">
+	/* [SQLID: Api.updateBidPblancInfoService] */
+		UPDATE d2b_BidPblancInfoService
+		SET pblictInstt=#{pblictInstt}, cntrwkSe=#{cntrwkSe}, cntrwkSumry=#{cntrwkSumry},budgetAmount=#{budgetAmount},scale=#{scale},lc=#{lc},cntrwkPd=#{cntrwkPd}
+		   ,bidMth=#{bidMth},preaudtTrgetAt=#{preaudtTrgetAt},sucbidrDecsnMth=#{sucbidrDecsnMth},copertnOutsrcFlflMthd=#{copertnOutsrcFlflMthd},preaudtClosDt=#{preaudtClosDt}
+		   ,bidPartcptReqstClosDt=#{bidPartcptReqstClosDt},bidPlace=#{bidPlace},registJdgmnPnttm=#{registJdgmnPnttm},sptDcMeetngDt=#{sptDcMeetngDt},sptDcMeetngPlace=#{sptDcMeetngPlace}
+		   ,chargerNm=#{chargerNm},chargerCttpc=#{chargerCttpc},areaLmttList=#{areaLmttList},lcnsLmttList=#{lcnsLmttList},detailUrl=#{detailUrl}
+		   ,demandYear=#{demandYear},prqudoPresentnClosDt=#{prqudoPresentnClosDt},ntatPlace=#{ntatPlace},ntatStle=#{ntatStle},bsisPreparPc=#{bsisPreparPc}
+		   ,asessRtLwlt=#{asessRtLwlt},asessRtUplmt=#{asessRtUplmt},scsbidLwltRt=#{scsbidLwltRt},updateYN='Y',updateDt=NOW()
+		WHERE pblancNo=#{pblancNo} and pblancOdr=#{pblancOdr}
+ 	</insert>
+ 	
+ 	<!-- 공고 계약 타입 조회 -->
+	<select id="getContractMethod" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Api.getContractMethod] */
+        SELECT cm.Number
+             , cm.Method
+             , cm.IconNumber
+          FROM TContractMethod cm
+         WHERE cm.Method = #{cntrctMth}
+    </select>
+    
+    <!-- 지역코드 조회
+	<select id="getLocalInfo" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Api.getLocalInfo] */
+        SELECT *
+          FROM TLocalInfo
+         WHERE Local1 = #{local1} AND Local2 = #{local2}
+    </select> -->
+    
+    <select id="getLocalInfo" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Api.getLocalInfo] */
+		 SELECT *
+		   FROM TLocalInfo
+		   WHERE Local1 = #{local1} AND Local2 = #{local2}        
+	</select>
+ 	
+ 	<!-- 공고 기초 데이터 등록 -->
+	<insert id="insertNoticeBase" parameterType="paramMap" >
+        <selectKey keyProperty="number" resultType="integer" order="AFTER">
+        /* [SQLID: Api.insertNoticeBaseKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: Api.insertNoticeBase] */
+        INSERT INTO TNoticeBase_Con
+        (
+        <![CDATA[
+            BidType              -- 입찰분류(0=>전자, 1=>방문)
+            ,NoticeType           -- 입찰분류2(0:일반, 1:정정, 2:취소)
+            ,ContractMethod       -- TContractMethod 의 Number 값 (1등급… 7등급…취소…일괄…지명…제한경쟁)
+            ,NoticeOrgan          -- 공고 기관
+            ,NoticeName           -- 공고 이름
+            ,NoticeNumber         -- 입찰 공고 번호
+            ,NoticeChasu          -- 입찰 공고 차수
+            ,BidJoinFinishTime    -- 입찰참가자격등록마감일시
+            ,CloseBidTime         -- 입찰마감일시
+            ,OpenBidTime          -- 개찰입찰일시
+            ,StartBidTime         -- 입찰개시일시
+            ,OrganOrder           -- 발주공고기관
+            ,OrganReal            -- 실수요기관
+            ,BasePrice            -- 기초금액
+            ,AssumPrice           -- 추정가격
+            ,Notice_LowLimit      -- 하한율
+            ,Per_LowLimit         -- 사정률(낮은값)
+            ,Per_HighLimit        -- 사정률(높은값)
+           -- ,Notice_Item_Memo     -- 메모
+           -- ,Notice_Memo          -- 특이사항
+            ,Notice_Check_YN      -- 자체 검수 여부
+           -- ,EvaluationStandard   -- 평가기준
+           -- ,CoWorkAccept         -- 공동수급협정서접수여부
+            ,AreaCode             -- 지역코드(접근성)
+            ,ExplainLimit         -- 현필여부(0->아님,1->현필)
+            ,ExplainPlace         -- 현장설명장소
+            ,ExplainTime          -- 현장설명일시
+            ,ExplainPlaceAddr     -- 현장주소
+            ,InputType            -- 나라장터 : 0, 나라장터 외부 : 0, 기타발주처 : 1
+            ,InputTime            -- 등록일시
+            ,Update_Time          -- 갱신일
+            ,indexField           -- Order By를 하지 않기위한 인덱스(9999999999 - OpenBidTime)
+            ,Ana_Check_State      -- 검수여부
+            ,Ana_Admin_Name       -- 자체 검수한 사람 이름
+            ,Ana_Check_Date       -- 자체 검수 시간
+        ]]>
+        )
+        VALUES
+        (
+        <![CDATA[
+            #{bidType}              -- 입찰분류(0=>전자, 1=>방문)
+            ,#{noticeType}           -- 입찰분류2(0:일반, 1:정정, 2:취소)
+            ,#{contractMethod}       -- TContractMethod 의 Number 값 (1등급… 7등급…취소…일괄…지명…제한경쟁)
+            ,#{noticeOrgan}          -- 공고 기관
+            ,#{cntrwkNm}             -- 공고 이름
+            ,#{g2bPblancNo}         -- 입찰 공고 번호
+            ,#{g2bPblancOdr}          -- 입찰 공고 차수
+            
+            ]]>
+        	<choose>
+        		<when test='bidPartcptRegistClosDt != null and bidPartcptRegistClosDt != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{bidPartcptRegistClosDt},'00')) -- 입찰참가자격등록마감일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        	<choose>
+        		<when test='biddocPresentnClosDt != null and biddocPresentnClosDt != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{biddocPresentnClosDt},'00'))                -- 입찰마감일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        	<choose>
+        		<when test='opengDt != null and opengDt != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{opengDt},'00'))                   -- 개찰입찰일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+             <choose>
+        		<when test='pblancDate != null and pblancDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{pblancDate},'090000'))                -- 입찰개시일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+            <![CDATA[
+            
+            ,#{ornt}           -- 발주공고기관
+            ,#{ornt}            -- 실수요기관
+            ,#{baseAmnt}            -- 기초금액
+            ,#{assumPrice}           -- 추정가격(?)
+            ,#{noticeLowLimit}       -- 하한율
+            ,#{perLowLimit}          -- 사정률(낮은값)
+            ,#{perHighLimit}         -- 사정률(높은값)
+        --    ,#{noticeItemMemo}       -- 메모
+        --    ,#{noticeMemo}           -- 특이사항
+            ,'N'        -- 자체 검수 여부
+        --    ,#{evaluationStandard}   -- 평가기준
+            ,#{coWorkAccept}         -- 공동수급협정서접수여부
+            ,CONCAT(SUBSTR(#{area1}, 1, 2), IFNULL(SUBSTR(#{area2}, 3, 2), '00')) -- 지역코드(접근성)
+            ,IFNULL(#{explainLimit}, '0') -- 현필여부(0->아님,1->현필) 
+            ,#{explainPlace}         -- 현장설명장소
+        ]]>
+        	<choose>
+        		<when test='explainTimeDate != null and explainTimeDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{explainTimeDate}, ' ',#{explainTimeHour},':',#{explainTimeMin})) -- 현장설명일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        <![CDATA[
+            ,#{explainPlaceAddr}     -- 현장주소
+            ,#{inputType}            -- 나라장터 : 0, 나라장터 외부 : 0, 기타발주처 : 1
+            ,UNIX_TIMESTAMP()        -- 등록일시
+            ,UNIX_TIMESTAMP()        -- 갱신일
+            
+            ]]>
+        	<choose>
+        		<when test='openBidTimeDate != null and openBidTimeDate != ""'>
+		    		,9999999999 - IFNULL(UNIX_TIMESTAMP(CONCAT(#{openBidTimeDate}, ' ',#{openBidTimeHour},':',#{openBidTimeMin})), 0) -- Order By를 하지 않기위한 인덱스(9999999999 - OpenBidTime)
+            	</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        <![CDATA[
+            ,#{anaCheckState}        -- 검수여부
+            ,#{anaAdminName}         -- 자체 검수한 사람 이름
+            ,UNIX_TIMESTAMP()        -- 자체 검수 시간
+        ]]>
+        )
+	</insert>
+
+</mapper>

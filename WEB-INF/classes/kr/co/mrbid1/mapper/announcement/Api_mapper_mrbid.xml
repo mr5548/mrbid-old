@@ -1,0 +1,615 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    openapi와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Api">
+	<select id="selectTemp" parameterType="paramMap" resultType="resultDataMap">
+    	select * from admin_staff
+  	</select>
+  
+  	<select id="selectBidPblancInfoService" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.selectBidPblancInfoService] */
+		<if test='code == "cm"'>
+		select pblancYear,pblancSeCode,pblancNo,pblancOdr,cntrwkNo,orntCode
+		</if>
+		<if test='code == "ot"'>
+		select orntCode,cntrwkNo,ntatPlanDate,pblancNo,pblancOdr
+		</if> 
+		from d2b_BidPblancInfoService  
+		WHERE updateYN = 'N' 
+		AND code=#{code}
+		<if test='g2bPblancNo != null and g2bPblancNo !=""'>
+		AND g2bPblancNo=#{g2bPblancNo}
+		</if>
+		<if test='opengDateBegin != null and opengDateBegin !=""'>
+		AND opengDt BETWEEN #{opengDateBegin} AND #{opengDateEnd}
+		</if>
+	</select>
+	
+	<select id="getBidPblancInfoService" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.getFcltyCmpetBidPblancList] */
+		select * from d2b_BidPblancInfoService    
+		WHERE 1  
+		<if test='g2bPblancNo != null and g2bPblancNo !=""'>
+		AND g2bPblancNo=#{g2bPblancNo}
+		</if>
+		<if test='g2bPblancOdr != null and g2bPblancOdr !=""'>
+		AND g2bPblancOdr=#{g2bPblancOdr}
+		</if>
+		<if test='cntrwkNo != null and cntrwkNo !=""'>
+		AND cntrwkNo=#{cntrwkNo}
+		</if>
+		<if test='opengDateBegin != null and opengDateBegin !=""'>
+		AND substring(opengDt,1,8) BETWEEN #{opengDateBegin} AND #{opengDateEnd}
+		</if>
+		<if test='webYN != null and webYN !=""'>
+		AND webYN = #{webYN}
+		</if>
+		<if test='updateYN != null and updateYN !=""'>
+		AND updateYN = #{updateYN}
+		</if>
+		<if test='resultYN != null and resultYN !=""'>
+		AND resultYN = #{resultYN}
+		</if>
+		<if test='code != null and code !=""'>
+		AND code = #{code}
+		</if>
+	</select>
+
+	<select id="testlist" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Api.testlist] */
+		 SELECT *
+		   FROM admin_staff where id_num='0854';         
+	</select>
+	
+	<select id="selectBidPublicInfoService" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.selectBidPublicInfoService] */
+		select *
+		from api_BidPublicInfoService  
+		WHERE code=#{code}
+		<choose>
+		<when test='bidNtceNo != null and bidNtceNo != ""'> 
+			AND bidNtceNo = #{bidNtceNo} AND bidNtceOrd = #{bidNtceOrd}
+		</when>
+		<otherwise>
+			AND date_format(apiRegDt,'%Y%m%d') between #{startDt} and #{endDt}
+		</otherwise>
+		</choose>
+		<if test='webYN != null and webYN != ""'>
+		AND webYN=#{webYN} 
+		</if>
+	</select>
+	
+	<select id="selectBidPublicInfoService2" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.selectBidPublicInfoService2] */
+		select *
+		from api_BidPublicInfoService  
+		WHERE code=#{code}
+		<choose>
+		<when test='bidNtceNo != null and bidNtceNo != ""'> 
+			AND bidNtceNo = #{bidNtceNo} AND bidNtceOrd = #{bidNtceOrd}
+		</when>
+		<otherwise>
+			AND date_format(apiRegDt,'%Y%m%d') between #{startDt} and #{endDt}
+		</otherwise>
+		</choose>
+		<choose>
+			<when test='searchKey != null and searchKey == "licenseLimit"'>
+			AND licenseLimit is null
+			</when>
+			<when test='searchKey != null and searchKey == "prtcptPsblRgnNm"'>
+			AND prtcptPsblRgnNm is null
+			</when>
+			<when test='searchKey != null and searchKey == "bssamt"'>
+			AND bssamt is null
+			</when>
+		</choose>
+	</select>
+	
+	<select id="selectBidPublicInfoServiceNoticeNumber" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.selectBidPublicInfoServiceNoticeNumber] */
+		select ab.*, nc.Number, nc.NoticeOrgan
+		from api_BidPublicInfoService ab, 
+		<choose>
+        <when test='testTable!=null and testTable == "Y"'>TNoticeBase_Con_Test nc </when>
+        <otherwise>TNoticeBase_Con nc </otherwise>
+        </choose>
+		WHERE ab.code=#{code} AND ab.webYN != 'N'
+		AND ab.bidNtceNo = nc.noticeNumber AND ab.bidNtceOrd = nc.noticeChasu
+		<choose>
+		<when test='bidNtceNo != null and bidNtceNo != ""'> 
+			AND ab.bidNtceNo = #{bidNtceNo} AND ab.bidNtceOrd = #{bidNtceOrd}
+		</when>
+		<otherwise>
+			AND date_format(ab.apiRegDt,'%Y%m%d') between #{startDt} and #{endDt}
+		</otherwise>
+		</choose>
+		
+		<if test='AmountYN != null and AmountYN != ""'>
+		<!-- AND ((ifnull(ab.BasePrice_YN,'N')='N' and ifnull(ab.bssamt,0)>0 and ifnull(ab.bssamt,0) != ifnull(nc.BasePrice,0))
+        or (ifnull(ab.BasePrice_YN,'N')='Y' and ifnull(ab.bssamt,0) != ifnull(nc.BasePrice,0))) -->
+         AND (ifnull(ab.bssamt,0)>0 and ifnull(nc.BasePrice,0)=0)
+		</if>
+		<if test='licenseLimitYN != null and licenseLimitYN != ""'>
+		and ab.licenseLimit is not null and ab.licenseLimit != ''
+		AND ab.licenseLimitYN=#{licenseLimitYN}
+		</if>
+		<if test='prtcptPsblRgnNmYN != null and prtcptPsblRgnNmYN != ""'>
+		and ab.prtcptPsblRgnNm is not null
+		AND ab.prtcptPsblRgnNmYN=#{prtcptPsblRgnNmYN}
+		</if>
+	</select>
+	
+	<select id="selectTest" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.selectTest] */
+		select * from TCompany_Info_new2
+        where mp_busy_num is not null and mp_c_kind = '' and ifnull(apiCk,'') = ''
+        limit 1000
+	</select>
+	
+	<select id="selectTestCode" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.selectTestCode] */
+		select * from TCompany_Info_new2
+        where (indstrytyCd is null or indstrytyCd = '')
+        and mp_c_kind != ''
+        order by mp_num desc
+        <!-- and mp_busy_num like CONCAT(#{busyNum}, '%') -->
+	</select>
+	
+	<select id="isDuplicationResultPK" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.isDuplicationResultPK] */
+		select *
+		from TNoticeBase_Con
+		WHERE noticeNumber = #{bidNtceNo} AND noticeChasu = #{bidNtceOrd}
+		<if test='isResult != null and isResult != ""'>
+		AND (isResult = #{isResult} OR (isResult = 'Y' AND Company_Name in ('유찰','재입찰')))
+		</if>
+	</select>
+	
+	<select id="isDuplicationResultPK2" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.isDuplicationResultPK2] */
+		SELECT *
+          FROM TNoticeBase_Con AS nb use index (NoticeNumber,isResult)
+         WHERE nb.NoticeNumber = #{bidNtceNo} AND noticeChasu = #{bidNtceOrd}
+                AND IF(Company_Name IS NOT NULL
+                       , (
+                          Company_Name != '취소'                          
+                          AND Company_Name != '결과없음'
+                         )
+                       , 1
+                      )
+		    	         AND NOT EXISTS (
+		    	                         SELECT 1
+		    	                           FROM TPrePrice_Con pp
+		    	                          WHERE pp.Notice_Number = nb.NoticeNumber
+		    	                        )
+		    	        AND NOT EXISTS (
+		    	                     SELECT 1
+		    	                       FROM TJoin_Bid_Con jb
+		    	                      WHERE jb.Notice_Number = nb.NoticeNumber
+		    	                    ) 
+	</select>
+	
+	<select id="isDuplicationResultPK3" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.isDuplicationResultPK3] */
+		SELECT *
+          FROM TNoticeBase_Con AS nb use index (NoticeNumber,isResult)
+         WHERE nb.NoticeNumber = #{bidNtceNo} AND noticeChasu = #{bidNtceOrd}
+         and isResult = 'Y'
+         AND EXISTS (
+              SELECT 1
+                FROM TJoin_Bid_Con jb
+               WHERE jb.Notice_Number = nb.NoticeNumber
+                  and ifnull(Rank_List,'') = ''
+        )
+	</select>
+	
+	<!-- 지역정보 확인 -->
+	<select id="isDuplicationLocal" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Api.isDuplicationLocal] */
+		select *
+		from TNoticeLocal_Con
+		WHERE KeyBaseTable = #{number}
+	</select>
+	
+	<!-- API 공고 번호, 차수 중복 검사 -->
+	<select id="isDuplicationBidNtceNo" parameterType="paramMap" resultType="int">
+        /* [SQLID: Api.isDuplicationBidNtceNo] */
+        SELECT COUNT(*)
+          FROM api_BidPublicInfoService
+         WHERE bidNtceNo = #{bidNtceNo}
+           AND bidNtceOrd = #{bidNtceOrd}
+           <if test='licenseLimit != null and licenseLimit != ""'>
+           AND licenseLimit is not null
+           </if>
+           <if test='prtcptPsblRgnNm != null and prtcptPsblRgnNm != ""'>
+           AND prtcptPsblRgnNm is not null
+           </if>
+           <if test='isResult != null and isResult != ""'>
+           AND isResult = #{isResult}
+           </if>
+	</select>
+	
+	<!-- 모니터링 -->
+	<select id="isServiceLog" parameterType="String" resultType="int">
+        /* [SQLID: Api.isServiceLog] */
+        SELECT COUNT(*)
+          FROM Service_Log
+         WHERE code = #{code}
+           and input_dt between date_sub(sysdate(), interval 1 HOUR) and sysdate()
+	</select>
+	
+	<!-- 결재건 확인 -->
+	<select id="isAppLog" parameterType="String" resultType="camelDataMap">
+        /* [SQLID: Api.isAppLog] */
+        SELECT *
+          FROM Admin_Approval
+         WHERE ifnull(delFlag,'N')='N'
+           and ifnull(confirmYN,'N') not in ('Y','R','C')
+           and AppDate >= sysdate()
+	</select>
+	
+	<select id="isDuplicationBssamt" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Api.isDuplicationBssamt] */
+        SELECT *
+          FROM api_BidPublicInfoService
+         WHERE bidNtceNo = #{bidNtceNo}
+           AND bidNtceOrd = #{bidNtceOrd}
+           AND ifnull(bssamt,0) != ${bssamt}
+	</select>
+	
+	<!-- API 기초금액 변경된 경우 공고 기초금액 수정 확인,(분석공고 목록 조회랑 조건 동일하게,날짜만 다르게 처리) -->
+	<select id="isBasePriceUpdate" parameterType="paramMap" resultType="int">
+	select count(*) 
+	  from TNoticeBase_Con nb
+	 where date_format(nb.BasePrice_Update,'%Y-%m-%d')=date_format(sysdate(),'%Y-%m-%d')
+	   and BasePrice_YN='Y'
+	   AND EXISTS 
+	       (SELECT mb_num 
+	         FROM BP_mybox,BP_member_public_new 
+	        WHERE BP_mybox.mb_user_num=BP_member_public_new.mp_num 
+	          AND mp_ask_ser = 'ser_bidin' 
+	          AND BP_mybox.KeyBaseTable = nb.Number 
+	          AND BP_mybox.mb_part=0   
+              AND ifnull(mb_price,0)>0
+	              AND exists
+	              (SELECT idx 
+	                FROM My_Analyze_Company 
+	               WHERE BP_mybox.mb_user_num=My_Analyze_Company.Member_Number 
+	                     AND exists 
+	                     (SELECT idx 
+	                       FROM admin_staff 
+	                      WHERE My_Analyze_Company.Admin_Idx=admin_staff.idx 
+                           <![CDATA[ AND IsStaff<>'N']]>
+	                     ) 
+	              )
+	       )
+	</select>
+	
+	<!-- 국방부 시설입찰공고 -->
+ 	<insert id="insertBidPblancInfoService" parameterType="paramMap">
+	/* [SQLID: Api.insertBidPblancInfoService] */
+		INSERT IGNORE INTO d2b_BidPblancInfoService
+		(baseAmnt,bidPartcptRegistClosDt,bidStle,biddocPresentnClosDt,bsisPrdprcApplcAt,cntrctMth,cntrwkNm,cntrwkNo,g2bPblancNo,
+         g2bPblancOdr,opengDt,ornt,orntCode,pblancDate,pblancNo,pblancOdr,pblancSe,pblancSeCode,pblancYear,
+         othbcNtatDt,othbcNtatNm,ntatResult,ntatPlanDate,code,url,regDt)
+		VALUES
+		(#{baseAmnt},#{bidPartcptRegistClosDt},#{bidStle},#{biddocPresentnClosDt},#{bsisPrdprcApplcAt},#{cntrctMth},#{cntrwkNm},#{cntrwkNo},#{g2bPblancNo},
+         #{g2bPblancOdr},#{opengDt},#{ornt},#{orntCode},#{pblancDate},#{pblancNo},#{pblancOdr},#{pblancSe},#{pblancSeCode},#{pblancYear},
+         #{othbcNtatDt},#{othbcNtatNm},#{ntatResult},#{ntatPlanDate},#{code},#{url},sysdate())
+ 	</insert>
+ 	
+ 	<insert id="insertServiceLog" parameterType="String">
+	/* [SQLID: Api.insertServiceLog] */
+		INSERT INTO Service_Log (code,input_dt)
+		VALUES (#{code}, sysdate())
+ 	</insert>
+ 	
+ 	<delete id="deleteServiceLog" parameterType="String" >
+        /* [SQLID: Api.deleteServiceLog] */
+        DELETE FROM Service_Log
+         WHERE code = #{code}
+	</delete>
+ 	
+ 	<!-- 입찰공고목록 정보에 대한 공사 -->
+ 	<insert id="insertBidPblancListInfoCnstwk" parameterType="paramMap">
+	/* [SQLID: Api.insertBidPblancListInfoCnstwk] */
+		INSERT INTO api_BidPublicInfoService
+		( bidNtceNo,bidNtceOrd,reNtceYn,rgstTyNm,ntceKindNm,bidNtceDt,bidNtceNm,ntceInsttCd,ntceInsttNm,dminsttCd,dminsttNm,bidMethdNm,cntrctCnclsMthdNm
+		  ,ntceInsttOfclNm,ntceInsttOfclTelNo,exctvNm,bidQlfctRgstDt,cmmnSpldmdAgrmntRcptdocMethd,cmmnSpldmdAgrmntClseDt,cmmnSpldmdCorpRgnLmtYn,bidBeginDt
+		  ,bidClseDt,opengDt,ntceSpecDocUrl1,ntceSpecDocUrl2,ntceSpecDocUrl3,ntceSpecDocUrl4,ntceSpecDocUrl5,ntceSpecDocUrl6,ntceSpecFileNm1,ntceSpecFileNm2
+		  ,ntceSpecFileNm3,ntceSpecFileNm4,ntceSpecFileNm5,ntceSpecFileNm6,rbidPermsnYn,bdgtAmt,presmptPrce,aplBssCntnts,dcmtgOprtnDt,dcmtgOprtnPlce
+		  ,bidNtceDtlUrl,bidNtceUrl,cnstrtnAbltyEvlAmtList,sucsfbidLwltRate,rgstDt,sucsfbidMthdCd,sucsfbidMthdNm,indstrytyLmtYn,apiRegDt,code,url,prearngPrceDcsnMthdNm
+		  ,jntcontrctDutyRgnNm1,jntcontrctDutyRgnNm2,jntcontrctDutyRgnNm3)
+		VALUES
+		(#{bidNtceNo},#{bidNtceOrd},#{reNtceYn},#{rgstTyNm},#{ntceKindNm},#{bidNtceDt},#{bidNtceNm},#{ntceInsttCd},#{ntceInsttNm},#{dminsttCd},#{dminsttNm},#{bidMethdNm},#{cntrctCnclsMthdNm}
+		,#{ntceInsttOfclNm},#{ntceInsttOfclTelNo},#{exctvNm},#{bidQlfctRgstDt},#{cmmnSpldmdAgrmntRcptdocMethd},#{cmmnSpldmdAgrmntClseDt},#{cmmnSpldmdCorpRgnLmtYn},#{bidBeginDt}
+		,#{bidClseDt},#{opengDt},#{ntceSpecDocUrl1},#{ntceSpecDocUrl2},#{ntceSpecDocUrl3},#{ntceSpecDocUrl4},#{ntceSpecDocUrl5},#{ntceSpecDocUrl6},#{ntceSpecFileNm1},#{ntceSpecFileNm2}
+		,#{ntceSpecFileNm3},#{ntceSpecFileNm4},#{ntceSpecFileNm5},#{ntceSpecFileNm6},#{rbidPermsnYn},#{bdgtAmt},#{presmptPrce},#{aplBssCntnts},#{dcmtgOprtnDt},#{dcmtgOprtnPlce}
+		,#{bidNtceDtlUrl},#{bidNtceUrl},#{cnstrtnAbltyEvlAmtList},#{sucsfbidLwltRate},#{rgstDt},#{sucsfbidMthdCd},#{sucsfbidMthdNm},#{indstrytyLmtYn},sysdate(),#{code},#{url},#{prearngPrceDcsnMthdNm}
+		,#{jntcontrctDutyRgnNm1},#{jntcontrctDutyRgnNm2},#{jntcontrctDutyRgnNm3})
+		ON DUPLICATE KEY UPDATE bidNtceNo=#{bidNtceNo}, bidNtceOrd=#{bidNtceOrd} 
+ 	</insert>
+ 	
+ 	<!-- 나라장터 입찰공고>공사>부가정보 update -->
+ 	<update id="updateBidPblancListInfo" parameterType="paramMap">
+	/* [SQLID: Api.updateBidPblancListInfo] */
+		UPDATE api_BidPublicInfoService
+		<if test='licenseLimit != null and licenseLimit != ""'>
+		SET licenseLimit=#{licenseLimit}
+		</if>
+		<if test='bssamt != null and bssamt != ""'>
+		SET rsrvtnPrceRngBgnRate=#{rsrvtnPrceRngBgnRate},rsrvtnPrceRngEndRate=#{rsrvtnPrceRngEndRate},bssamt=#{bssamt},BasePrice_YN=#{BasePrice_YN},aPrice=#{aPrice},bssAmtPurcnstcst=#{bssAmtPurcnstcst}
+		</if>
+		<if test='prtcptPsblRgnNm != null and prtcptPsblRgnNm != ""'>
+		SET prtcptPsblRgnNm=#{prtcptPsblRgnNm}
+		</if>
+		,apiUpDt=sysdate()
+		WHERE bidNtceNo=#{bidNtceNo} and bidNtceOrd=#{bidNtceOrd}
+ 	</update>
+ 	
+ 	<!-- 국방부 시설입찰공고 update -->
+ 	<update id="updateBidPblancInfoService" parameterType="paramMap">
+	/* [SQLID: Api.updateBidPblancInfoService] */
+		UPDATE d2b_BidPblancInfoService
+		SET pblictInstt=#{pblictInstt}, cntrwkSe=#{cntrwkSe}, cntrwkSumry=#{cntrwkSumry},budgetAmount=#{budgetAmount},scale=#{scale},lc=#{lc},cntrwkPd=#{cntrwkPd}
+		   ,bidMth=#{bidMth},preaudtTrgetAt=#{preaudtTrgetAt},sucbidrDecsnMth=#{sucbidrDecsnMth},copertnOutsrcFlflMthd=#{copertnOutsrcFlflMthd},preaudtClosDt=#{preaudtClosDt}
+		   ,bidPartcptReqstClosDt=#{bidPartcptReqstClosDt},bidPlace=#{bidPlace},registJdgmnPnttm=#{registJdgmnPnttm},sptDcMeetngDt=#{sptDcMeetngDt},sptDcMeetngPlace=#{sptDcMeetngPlace}
+		   ,chargerNm=#{chargerNm},chargerCttpc=#{chargerCttpc},areaLmttList=#{areaLmttList},lcnsLmttList=#{lcnsLmttList},detailUrl=#{detailUrl}
+		   ,demandYear=#{demandYear},prqudoPresentnClosDt=#{prqudoPresentnClosDt},ntatPlace=#{ntatPlace},ntatStle=#{ntatStle},bsisPreparPc=#{bsisPreparPc}
+		   ,asessRtLwlt=#{asessRtLwlt},asessRtUplmt=#{asessRtUplmt},scsbidLwltRt=#{scsbidLwltRt},updateYN='Y',updateDt=NOW()
+		WHERE pblancNo=#{pblancNo} and pblancOdr=#{pblancOdr}
+ 	</update>
+ 	
+ 	<!-- 국방부 시설입찰공고 update > 웹 DB 이관완료 -->
+ 	<update id="updateBidPblancInfoServiceWeb" parameterType="paramMap">
+	/* [SQLID: Api.updateBidPblancInfoServiceWeb] */
+		<if test='code != null and code !=""'>
+		UPDATE d2b_BidPblancInfoService
+		SET webYN=#{webYN}, webRegDt=NOW()
+		WHERE code = #{code} 
+		<if test='code == "cm"'>
+		and g2bPblancNo=#{g2bPblancNo} and g2bPblancOdr=#{g2bPblancOdr}
+		</if>
+		<if test='code == "ot"'>
+		and pblancNo=#{pblancNo} and pblancOdr=#{pblancOdr}
+		</if>
+		</if>
+ 	</update>
+ 	
+ 	<!-- 나라장터 입찰공고 update > 웹 DB 이관완료 -->
+ 	<update id="updateBidPblancInfoWeb" parameterType="paramMap">
+	/* [SQLID: Api.updateBidPblancInfoWeb] */
+		UPDATE api_BidPublicInfoService
+		SET webRegDt=NOW()
+		<if test='webYN != null and webYN != ""'>,webYN=#{webYN}</if>
+		<if test='AmountYN != null and AmountYN != ""'>,AmountYN=#{AmountYN}</if>
+		<if test='licenseLimitYN != null and licenseLimitYN != ""'>,licenseLimitYN=#{licenseLimitYN}</if>
+		<if test='prtcptPsblRgnNmYN != null and prtcptPsblRgnNmYN != ""'>,prtcptPsblRgnNmYN=#{prtcptPsblRgnNmYN}</if>
+		<if test='isResult != null and isResult != ""'>,isResult=#{isResult}</if>
+		WHERE bidNtceNo=#{bidNtceNo} and bidNtceOrd=#{bidNtceOrd}
+ 	</update>
+ 	
+ 	<!-- 국방부 시설개찰정보 update > 웹 DB 이관완료 -->
+ 	<update id="updateBidPblancInfoServiceResult" parameterType="paramMap">
+	/* [SQLID: Api.updateBidPblancInfoServiceResult] */
+		<if test='code != null and code !=""'>
+		UPDATE d2b_BidPblancInfoService
+		SET resultYN=#{resultYN}
+		WHERE code = #{code} 
+		<if test='code == "cm"'>
+		and g2bPblancNo=#{g2bPblancNo} and g2bPblancOdr=#{g2bPblancOdr}
+		</if>
+		<if test='code == "ot"'>
+		and pblancNo=#{pblancNo} and pblancOdr=#{pblancOdr}
+		</if>
+		</if>
+ 	</update>
+ 	
+ 	<!-- 공고 계약 타입 조회 -->
+	<select id="getContractMethod" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: Api.getContractMethod] */
+        SELECT cm.Number
+             , cm.Method
+             , cm.IconNumber
+          FROM TContractMethod cm
+         WHERE cm.Method = #{cntrctMth}
+    </select>
+    
+    <!-- 지역코드 조회
+	<select id="getLocalInfo" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Api.getLocalInfo] */
+        SELECT *
+          FROM TLocalInfo
+         WHERE Local1 = #{local1} AND Local2 = #{local2}
+    </select> -->
+    
+    <select id="getLocalInfo" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Api.getLocalInfo] */
+		 SELECT Local1, cast(Code as char) as Code
+		   FROM TLocalInfo
+		   WHERE Local1 = #{local1} AND Local2 = #{local2}        
+	</select>
+	
+ 	<!--경쟁사 API 신규등록  -->
+	<insert id="insertTCompanyInfoAPI" parameterType="paramMap">
+	/* [SQLID: Api.insertTCompanyInfoAPI] */
+		INSERT INTO TCompany_Info_new2 (mp_c_name, mp_busy_num, mp_president, mp_c_kind, mp_manager_tel, mp_manager_fax, mp_bus_zipcode, mp_bus_addr1
+		             ,mp_bus_addr2, mp_local1,mp_local2, modify_date, modify_id)
+		VALUES (#{mp_c_name}, replace(#{mp_busy_num},'-',''), #{mp_president}, #{mp_c_kind}, #{telNo}, #{faxNo}, #{zip}, #{adrs}
+		      , #{dtlAdrs}, #{mp_local1},#{mp_local2}, sysdate(), 'API')
+	</insert>
+	
+	<!--경쟁사 API update  -->
+	<update id="updateTCompanyInfoAPI" parameterType="paramMap">
+	/* [SQLID: Api.updateTCompanyInfoAPI] */
+		UPDATE TCompany_Info_new2 
+		SET mp_busy_num = replace(#{mp_busy_num},'-',''), mp_c_kind = #{mp_c_kind}, mp_manager_tel = #{telNo}, mp_manager_fax = #{faxNo}, mp_bus_zipcode = #{zip}
+		   , mp_bus_addr1 = #{adrs}, mp_bus_addr2 = #{dtlAdrs}, mp_local1 = #{mp_local1},mp_local2 = #{mp_local2}, modify_date = sysdate(), modify_id = 'API'
+		WHERE mp_c_name = #{mp_c_name} AND mp_president = #{mp_president} AND mp_busy_num is null
+	</update>
+	
+	<!--경쟁사 API update > 면허 -->
+	<update id="updateTCompanyInfoAPI2" parameterType="paramMap">
+	UPDATE TCompany_Info_new2 
+		SET mp_c_kind = #{mp_c_kind}, modify_date = sysdate(), modify_id = 'API', apiCk = 'Y'
+		WHERE mp_busy_num = replace(#{mp_busy_num},'-','')
+	</update>
+	
+	<!--경쟁사 API update > 면허 -->
+	<update id="updateTCompanyInfoAPICode" parameterType="paramMap">
+	UPDATE TCompany_Info_new2 
+		SET indstrytyCd=#{indstrytyCdStr}, modify_date = sysdate(), modify_id = 'API'
+		WHERE mp_busy_num = replace(#{mp_busy_num},'-','')
+	</update>
+	
+	<!--경쟁사 API update > 공고건수 -->
+	<update id="updateTCompanyInfoAPI3" parameterType="paramMap">
+	UPDATE TCompany_Info_new2 
+		SET bidCount = #{bidCount}, successBidCount = #{successBidCount}
+		WHERE mp_busy_num = replace(#{mpBusyNum},'-','')
+	</update>
+	
+ 	<!-- 공고 기초 데이터 등록 -->
+	<insert id="insertNoticeBase" parameterType="paramMap" >
+        <selectKey keyProperty="number" resultType="integer" order="AFTER">
+        /* [SQLID: Api.insertNoticeBaseKey] */
+        SELECT LAST_INSERT_ID()
+        </selectKey>
+        /* [SQLID: Api.insertNoticeBase] */
+        INSERT INTO TNoticeBase_Con
+        (
+        <![CDATA[
+            BidType              -- 입찰분류(0=>전자, 1=>방문)
+            ,NoticeType           -- 입찰분류2(0:일반, 1:정정, 2:취소)
+            ,ContractMethod       -- TContractMethod 의 Number 값 (1등급… 7등급…취소…일괄…지명…제한경쟁)
+            ,NoticeOrgan          -- 공고 기관
+            ,NoticeName           -- 공고 이름
+            ,NoticeNumber         -- 입찰 공고 번호
+            ,NoticeChasu          -- 입찰 공고 차수
+            ,BidJoinFinishTime    -- 입찰참가자격등록마감일시
+            ,CloseBidTime         -- 입찰마감일시
+            ,OpenBidTime          -- 개찰입찰일시
+            ,StartBidTime         -- 입찰개시일시
+            ,OrganOrder           -- 발주공고기관
+            ,OrganReal            -- 실수요기관
+            ,BasePrice            -- 기초금액
+            ,AssumPrice           -- 추정가격
+            ,Notice_LowLimit      -- 하한율
+            ,Per_LowLimit         -- 사정률(낮은값)
+            ,Per_HighLimit        -- 사정률(높은값)
+           -- ,Notice_Item_Memo     -- 메모
+           -- ,Notice_Memo          -- 특이사항
+            ,Notice_Check_YN      -- 자체 검수 여부
+           -- ,EvaluationStandard   -- 평가기준
+           -- ,CoWorkAccept         -- 공동수급협정서접수여부
+            ,AreaCode             -- 지역코드(접근성)
+            ,ExplainLimit         -- 현필여부(0->아님,1->현필)
+            ,ExplainPlace         -- 현장설명장소
+            ,ExplainTime          -- 현장설명일시
+            ,ExplainPlaceAddr     -- 현장주소
+            ,InputType            -- 나라장터 : 0, 나라장터 외부 : 0, 기타발주처 : 1
+            ,InputTime            -- 등록일시
+            ,Update_Time          -- 갱신일
+            ,indexField           -- Order By를 하지 않기위한 인덱스(9999999999 - OpenBidTime)
+            ,Ana_Check_State      -- 검수여부
+            ,Ana_Admin_Name       -- 자체 검수한 사람 이름
+            ,Ana_Check_Date       -- 자체 검수 시간
+        ]]>
+        )
+        VALUES
+        (
+        <![CDATA[
+            #{bidType}              -- 입찰분류(0=>전자, 1=>방문)
+            ,#{noticeType}           -- 입찰분류2(0:일반, 1:정정, 2:취소)
+            ,#{contractMethod}       -- TContractMethod 의 Number 값 (1등급… 7등급…취소…일괄…지명…제한경쟁)
+            ,#{noticeOrgan}          -- 공고 기관
+            ,#{cntrwkNm}             -- 공고 이름
+            ,#{g2bPblancNo}         -- 입찰 공고 번호
+            ,#{g2bPblancOdr}          -- 입찰 공고 차수
+            
+            ]]>
+        	<choose>
+        		<when test='bidPartcptRegistClosDt != null and bidPartcptRegistClosDt != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{bidPartcptRegistClosDt},'00')) -- 입찰참가자격등록마감일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        	<choose>
+        		<when test='biddocPresentnClosDt != null and biddocPresentnClosDt != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{biddocPresentnClosDt},'00'))                -- 입찰마감일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        	<choose>
+        		<when test='opengDt != null and opengDt != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{opengDt},'00'))                   -- 개찰입찰일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+             <choose>
+        		<when test='pblancDate != null and pblancDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{pblancDate},'090000'))                -- 입찰개시일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+            <![CDATA[
+            
+            ,#{ornt}           -- 발주공고기관
+            ,#{ornt}            -- 실수요기관
+            ,#{baseAmnt}            -- 기초금액
+            ,#{assumPrice}           -- 추정가격(?)
+            ,#{noticeLowLimit}       -- 하한율
+            ,#{perLowLimit}          -- 사정률(낮은값)
+            ,#{perHighLimit}         -- 사정률(높은값)
+        --    ,#{noticeItemMemo}       -- 메모
+        --    ,#{noticeMemo}           -- 특이사항
+            ,'N'        -- 자체 검수 여부
+        --    ,#{evaluationStandard}   -- 평가기준
+            ,#{coWorkAccept}         -- 공동수급협정서접수여부
+            ,CONCAT(SUBSTR(#{area1}, 1, 2), IFNULL(SUBSTR(#{area2}, 3, 2), '00')) -- 지역코드(접근성)
+            ,IFNULL(#{explainLimit}, '0') -- 현필여부(0->아님,1->현필) 
+            ,#{explainPlace}         -- 현장설명장소
+        ]]>
+        	<choose>
+        		<when test='explainTimeDate != null and explainTimeDate != ""'>
+		            ,UNIX_TIMESTAMP(CONCAT(#{explainTimeDate}, ' ',#{explainTimeHour},':',#{explainTimeMin})) -- 현장설명일시
+        		</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        <![CDATA[
+            ,#{explainPlaceAddr}     -- 현장주소
+            ,#{inputType}            -- 나라장터 : 0, 나라장터 외부 : 0, 기타발주처 : 1
+            ,UNIX_TIMESTAMP()        -- 등록일시
+            ,UNIX_TIMESTAMP()        -- 갱신일
+            
+            ]]>
+        	<choose>
+        		<when test='openBidTimeDate != null and openBidTimeDate != ""'>
+		    		,9999999999 - IFNULL(UNIX_TIMESTAMP(CONCAT(#{openBidTimeDate}, ' ',#{openBidTimeHour},':',#{openBidTimeMin})), 0) -- Order By를 하지 않기위한 인덱스(9999999999 - OpenBidTime)
+            	</when>
+        		<otherwise>
+        			,0
+        		</otherwise>
+        	</choose>
+        <![CDATA[
+            ,#{anaCheckState}        -- 검수여부
+            ,#{anaAdminName}         -- 자체 검수한 사람 이름
+            ,UNIX_TIMESTAMP()        -- 자체 검수 시간
+        ]]>
+        )
+	</insert>
+
+</mapper>

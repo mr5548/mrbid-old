@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<taglib xmlns="http://java.sun.com/xml/ns/j2ee"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-jsptaglibrary_2_0.xsd"
+	version="2.0">
+	
+	<description>Anselm Core Function Library (JSTL 1.1 core library 기반)</description>
+	<display-name>Anselm Core Function</display-name>
+	<tlib-version>1.1</tlib-version>
+	<short-name>afn</short-name>
+  	<uri>http://www.anselm.co.kr/tags/core/fn</uri>
+	
+	<function>
+	  <description>왼쪽 PADDING을 넣는다.</description>
+	  <name>leftPad</name>
+	  <function-class>org.apache.commons.lang.StringUtils</function-class>
+	  <function-signature>java.lang.String leftPad(java.lang.String, int, char)</function-signature>
+	  <example>
+	   ${ afn:leftPad(str, size, padChar) }
+	  </example>  
+	</function>
+	
+	<function>
+	  <description>오른쪽 PADDING을 넣는다</description>
+	  <name>rightPad</name>
+	  <function-class>org.apache.commons.lang.StringUtils</function-class>
+	  <function-signature>java.lang.String rightPad(java.lang.String, int, char)</function-signature>
+	  <example>
+	   ${ afn:rightPad(str, size, padChar) }
+	  </example>  
+	</function>
+	
+	<function>
+	  <description>
+	  	OBJECT 계산을 한다.
+	  	
+	  	  [계산 방식]
+		- 더하기 : SUB
+		- 나누기 : DIV
+		- 곱하기 : MUL
+		- 나머지 : MOD
+		  [결과 타입]
+		- 정수형 : INTEGER
+		- 정수형 : LONG :
+		- 실수형 : FLOAT :
+		- 실수형 : DOUBLE :
+		- 문자열 : STRING :
+	  </description>
+	  <name>cal</name>
+	  <function-class>anselm.core.util.ObjectMathUtil</function-class>
+	  <function-signature>java.lang.Double calculator(java.lang.String, java.lang.Object, java.lang.Object, java.lang.String)</function-signature>
+	  <example>
+	   ${ afn:cal(type, obj1, obj2, resultType) }
+	  </example>  
+	</function>
+	
+	<function>
+	  <description>
+	  	올림 처리를 한다
+		- point : 기준 자리수
+	  </description>
+	  <name>ceil</name>
+	  <function-class>anselm.core.util.ObjectMathUtil</function-class>
+	  <function-signature>java.lang.Double ceil(java.lang.Object, int)</function-signature>
+	  <example>
+	   ${ afn:ceil(obj1, point) }
+	  </example>  
+	</function>
+	
+	<function>
+	  <description>
+	  	내림 처리를 한다
+		- point : 기준 자리수
+	  </description>
+	  <name>floor</name>
+	  <function-class>anselm.core.util.ObjectMathUtil</function-class>
+	  <function-signature>java.lang.Double floor(java.lang.Object, int)</function-signature>
+	  <example>
+	   ${ afn:floor(obj1, point) }
+	  </example>  
+	</function>
+	
+	<function>
+	  <description>
+	  	반올림 처리를 한다
+		- point : 기준 자리수
+	  </description>
+	  <name>round</name>
+	  <function-class>anselm.core.util.ObjectMathUtil</function-class>
+	  <function-signature>java.lang.Double round(java.lang.Object, int)</function-signature>
+	  <example>
+	   ${ afn:round(obj1, point) }
+	  </example>  
+	</function>
+	
+</taglib>

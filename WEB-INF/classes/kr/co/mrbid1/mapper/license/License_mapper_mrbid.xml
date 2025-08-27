@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    면허와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="License">
+
+	<!-- 파트별 면허 상세 목록 조회 -->
+	<select id="getLicenseDetailListByPart" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: License.getLicenseDetailListByPart] */
+        SELECT number
+             , category
+             , code
+             , licenseName
+             , grpNo
+             , webView
+          FROM TLicenseInfo
+         WHERE part = #{part}
+         <if test="licenseCodeArr != null">
+           AND code IN
+	        <foreach collection="licenseCodeArr" item="item" index="index" separator="," open="(" close=")">
+	            #{item}
+	        </foreach>
+         </if>
+         ORDER BY case licenseName when '토목공사업' then 1
+                          when '건축공사업' then 2
+                          when '토목건축공사업' then 3
+                          when '조경공사업' then 4
+                          when '산업·환경설비공사업' then 5
+                          when '전기공사업' then 6
+                          when '정보통신공사업' then 7
+                          when '전문소방시설공사업' then 8
+                          when '일반소방시설공사업(전기)' then 9
+                          when '일반소방시설공사업(기계)' then 10
+                          else 11
+                          end     
+         ,licenseName
+	</select>
+
+	<!-- 파트별 면허 목록 조회 -->
+	<select id="getLicenseListByPart" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: License.getLicenseListByPart] */
+        SELECT number,category
+             , code
+             , grpNo
+          FROM TLicenseInfo
+         WHERE part = #{part}
+         <if test="licenseCodeArr != null">
+           AND code IN
+	        <foreach collection="licenseCodeArr" item="item" index="index" separator="," open="(" close=")">
+	            #{item}
+	        </foreach>
+         </if>
+         <choose>
+         	<when test="part == 0">
+	         GROUP BY category
+         	</when>
+         	<otherwise>
+	         GROUP BY grpNo
+         	</otherwise>
+         </choose>
+         ORDER BY case licenseName when '토목공사업' then 1
+                          when '건축공사업' then 2
+                          when '토목건축공사업' then 3
+                          when '조경공사업' then 4
+                          when '산업·환경설비공사업' then 5
+                          when '전기공사업' then 6
+                          when '정보통신공사업' then 7
+                          when '전문소방시설공사업' then 8
+                          when '일반소방시설공사업(전기)' then 9
+                          when '일반소방시설공사업(기계)' then 10
+                          else 11
+                          end     
+         ,licenseName
+	</select>
+	
+	<!-- 파트별 면허 목록(면허이름) 조회 -->
+	<select id="getLicenseNameListByPart" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: License.getLicenseNameListByPart] */
+        SELECT number
+             , category
+             , code
+             , grpNo
+             , licenseName
+          FROM TLicenseInfo
+         WHERE part = #{part}
+         ORDER BY licenseName ASC
+	</select>
+	
+	<!-- 라이센스 카테고리 조회 -->
+	<select id="getLicenseCategoryList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: License.getLicenseCategoryList] */
+        SELECT grpno
+             , Category
+          FROM TLicenseInfo
+		<if test='part != null and part != ""'>
+         WHERE part = #{part}
+		</if>
+         GROUP BY grpno
+         ORDER BY Category ASC
+	</select>
+	
+	<!-- 카테고리별 라이센스 목록 조회 -->
+	<select id="getLicenseListByCategory" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: License.getLicenseListByCategory] */
+        SELECT Number
+             , Part
+             , Category
+             , LicenseName
+             , Code
+          FROM TLicenseInfo
+         WHERE Part = #{part}
+           AND grpno = #{grpno}
+         ORDER BY LicenseName ASC
+	</select>
+	
+	<!-- 카테고리별 라이센스 검색 -->
+	<select id="getSearchLicenseList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: License.getSearchLicenseList] */
+        SELECT Number
+             , Part
+             , Category
+             , LicenseName
+             , Code
+          FROM TLicenseInfo
+          WHERE 1=1
+           AND licenseName LIKE CONCAT('%',#{lname},'%')
+           AND part = #{part}
+         ORDER BY licenseName ASC
+          
+	</select>
+
+</mapper>

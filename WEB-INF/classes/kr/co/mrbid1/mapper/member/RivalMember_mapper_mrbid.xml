@@ -1,0 +1,920 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    회원과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="RivalMember">
+
+	
+	<!-- 경쟁사 목록조회의 조회조건 -->
+	<sql id="searchCondition">
+		<!-- 자기업체만 보여야 한다. 영업자가 지정되지 않았거나 자기업체 -->
+		<if test='loginIdx !=null and loginIdx !="" '>
+		AND (a.mp_bidin_manager is null or a.mp_bidin_manager=''  or a.mp_bidin_manager = #{loginIdx})
+		</if>
+		
+		<if test='searchSalesManagerIdx !=null and searchSalesManagerIdx !="" '>
+		<!-- AND (a.mp_bidin_manager !='' or a.mp_bidin_manager = #{searchSalesManagerIdx}) -->
+		AND a.mp_bidin_manager = #{searchSalesManagerIdx}
+		</if>
+		
+		<if test='searchSalesManagerIdx2 !=null and searchSalesManagerIdx2 !="" '>
+		AND (a.mp_bidin_manager = #{searchSalesManagerIdx2} or b.mp_bidin_manager_idx = #{searchSalesManagerIdx2})
+		</if>
+		
+		<if test='searchLocal1 !=null and searchLocal1 !="" '>
+		AND a.mp_local1= #{searchLocal1}
+		</if>
+		
+		<if test='searchLocal2 !=null and searchLocal2 !="" '>
+		AND a.mp_local2= #{searchLocal2}
+		</if>
+		
+		
+		<if test='searchLicense !=null and searchLicense !="" '>
+		<choose>
+			<when test='searchLicense == "비계.구조" '>AND a.mp_c_kind LIKE concat('%','비계','%')</when>
+			<when test='searchLicense == "미장.방수.조적공사업" '>AND ( a.mp_c_kind LIKE concat('%','미장','%') or  a.mp_c_kind LIKE concat('%','방수','%') or  a.mp_c_kind LIKE concat('%','조적','%'))</when>
+			<when test='searchLicense == "금속구조.창호" '>AND (a.mp_c_kind LIKE concat('%','금속구조','%') or a.mp_c_kind LIKE concat('%','창호','%') )</when>
+			<when test='searchLicense == "지붕판금.건축물" '>AND (a.mp_c_kind LIKE concat('%','지붕','%') or a.mp_c_kind LIKE concat('%','건축물','%'))</when>
+			<otherwise>AND a.mp_c_kind LIKE  concat('%',#{searchLicense},'%')</otherwise>
+		</choose>
+		</if>
+		
+		<if test='searchCompanyType !=null and searchCompanyType !="" '>
+		AND a.construction_company_type= #{searchCompanyType}
+		</if>
+
+		<!-- 상태검사 -->
+		<if test='searchStatus != null and searchStatus != ""'>
+			<choose>
+				<!--  비회원 -->
+				<when test='searchStatus == "r"'>AND b.mp_busy_num is null</when>
+				<!--  회원-->
+				<when test='searchStatus == "m"'>AND b.mp_busy_num is not null</when>
+			</choose>
+		</if>
+		
+		
+		<!--검색어조회  -->
+		<if test='searchType != null  and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "mp_c_name"'>
+				AND a.mp_c_name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "mp_president"'>
+				AND a.mp_president = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_busy_num"'>
+				AND a.mp_busy_num = replace(#{searchKeyword},'-','')
+				</when>
+				<when test='searchType == "mp_manager_tel"'>
+				AND a.mp_manager_tel = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_manager_fax"'>
+				AND a.mp_manager_fax = #{searchKeyword}
+				</when>
+				<when test='searchType == "searchLicense"'>
+				AND a.mp_c_kind LIKE  concat('%',#{searchKeyword},'%')
+				</when>
+			</choose>
+		</if>
+
+	</sql>
+	
+	<sql id="searchCondition2">
+		<!-- 자기업체만 보여야 한다. 영업자가 지정되지 않았거나 자기업체 -->
+		<if test='loginIdx !=null and loginIdx !="" '>
+		AND (a.mp_bidin_manager is null or a.mp_bidin_manager=''  or a.mp_bidin_manager = #{loginIdx})
+		</if>
+		
+		<if test='searchSalesManagerIdx !=null and searchSalesManagerIdx !="" '>
+		<!-- AND (a.mp_bidin_manager !='' or a.mp_bidin_manager = #{searchSalesManagerIdx}) -->
+		AND a.mp_bidin_manager = #{searchSalesManagerIdx}
+		</if>
+		
+		<if test='searchSalesManagerIdx2 !=null and searchSalesManagerIdx2 !="" '>
+		AND (a.mp_bidin_manager = #{searchSalesManagerIdx2} or b.mp_bidin_manager_idx = #{searchSalesManagerIdx2})
+		</if>
+		
+		<if test='searchLocal1 !=null and searchLocal1 !="" and searchLocal1 !="0000" '>
+		AND a.mp_local1= #{searchLocal1}
+		</if>
+		
+		<if test='searchLocal2 !=null and searchLocal2 !="" and searchLocal1 !="0000" '>
+		AND a.mp_local2= #{searchLocal2}
+		</if>
+		
+		<if test='searchLicense !=null and searchLicense !="" '>
+		<choose>
+			<when test='searchLicense == "비계.구조" '>AND (a.mp_c_kind LIKE concat('%','비계','%') OR a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','비계','%')))</when>
+			<when test='searchLicense == "미장.방수.조적공사업" '>AND ( a.mp_c_kind LIKE concat('%','미장','%') or  a.mp_c_kind LIKE concat('%','방수','%') or  a.mp_c_kind LIKE concat('%','조적','%')) OR (a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','미장','%')) or a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','방수','%')) or a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','조적','%')))</when>
+			<when test='searchLicense == "금속구조.창호" '>AND (a.mp_c_kind LIKE concat('%','금속구조','%') or a.mp_c_kind LIKE concat('%','창호','%') ) OR (a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','금속구조','%')) or a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','창호','%')))</when>
+			<when test='searchLicense == "지붕판금.건축물" '>AND (a.mp_c_kind LIKE concat('%','지붕','%') or a.mp_c_kind LIKE concat('%','건축물','%')) OR (a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','지붕','%')) or a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%','건축물','%')))</when>
+			<otherwise>AND (a.mp_c_kind LIKE  concat('%',#{searchLicense},'%') OR a.mp_c_kind regexp (select group_concat(lpad(ti.Code,'4','0') separator '|') from TLicenseInfo ti where ti.Part ='0' and ti.Category LIKE  concat('%',#{searchLicense},'%')))</otherwise>
+		</choose>
+		</if>
+		
+		
+		<if test='searchCompanyType !=null and searchCompanyType !="" '>
+		AND a.construction_company_type= #{searchCompanyType}
+		</if>
+
+		<!-- 상태검사 -->
+		<if test='searchStatus != null and searchStatus != ""'>
+			<choose>
+				<!--  비회원 -->
+				<when test='searchStatus == "r"'>AND b.mp_busy_num is null</when>
+				<!--  회원-->
+				<when test='searchStatus == "m"'>AND b.mp_busy_num is not null</when>
+			</choose>
+		</if>
+		
+		
+		<!--검색어조회  -->
+		<if test='searchType != null  and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "mp_c_name"'>
+				AND a.mp_c_name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "mp_president"'>
+				AND a.mp_president = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_busy_num"'>
+				AND a.mp_busy_num = replace(#{searchKeyword},'-','')
+				</when>
+				<when test='searchType == "mp_manager_tel"'>
+				AND a.mp_manager_tel = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_manager_fax"'>
+				AND a.mp_manager_fax = #{searchKeyword}
+				</when>
+				<when test='searchType == "searchLicense"'>
+				AND a.mp_c_kind LIKE  concat('%',#{searchKeyword},'%')
+				</when>
+			</choose>
+		</if>
+
+	</sql>
+	
+	<!-- 조회조건에 맞는 경쟁사 목록조회 -->
+	<select id="getRivalMemberList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: RivalMember.getRivalMemberList] */
+			SELECT a.mp_num 
+			     , a.mp_c_name 
+			     , a.mp_president 
+			     , a.mp_busy_num 
+			     , b.mp_busy_num2
+			     , b.mp_stat
+			     , a.mp_c_kind_type 
+			     , a.mp_c_kind 
+			     , a.mp_manager_tel 
+			     , a.mp_manager_fax 
+			     , a.mp_local1 
+			     , a.mp_local2 
+			     , a.construction_company_type 
+			     , a.modify_date 
+			     , a.status 
+			     , a.mp_bus_zipcode 
+			     , a.mp_bus_addr1 
+			     , a.mp_bus_addr2 
+			     , a.mp_bidin_manager 
+<!-- 			     , c.Local1 
+			     , d.Local2 
+ -->				 
+ 				 ,(SELECT Local1 FROM TLocalInfo c WHERE a.mp_local1 = c.Code ) AS local1
+				 ,(SELECT Local2 FROM TLocalInfo d WHERE a.mp_local2 = d.Code ) AS local2
+				 ,ifnull(a.mp_stat,'N') mp_stat_new
+				 ,b.server_seq		     
+			  FROM TCompany_Info_new a 
+			   LEFT OUTER JOIN BP_member_public_new b 
+			       ON a.mp_c_name = b.mp_c_name and a.mp_president=b.mp_president <!-- a.mp_busy_num = b.mp_busy_num2--> 
+<!-- 			     , TLocalInfo c 
+			     , TLocalInfo d 
+ 				WHERE a.mp_local1 = c.Code 
+			      AND a.mp_local2 = d.Code        		
+ -->
+ 				<where>			 
+		        <include refid="searchCondition"/>
+		        </where>
+			   ORDER BY modify_date desc,mp_c_name
+		       LIMIT #{limitFirst}, #{recordCountPerPage}
+	</select>
+	<!-- 조회조건에 맞는 경쟁사목록 count조회 -->
+	<select id="getRivalMemberListTotalCount" parameterType="paramMap" resultType="int">
+		/* [SQLID: RivalMember.getRivalMemberListTotalCount] */
+		SELECT count(*)
+		  FROM TCompany_Info_new a 
+		   LEFT OUTER JOIN BP_member_public_new b 
+		       <!-- ON a.mp_busy_num = b.mp_busy_num2  -->
+		       ON a.mp_c_name = b.mp_c_name and a.mp_president=b.mp_president 
+			<where>			 
+	        <include refid="searchCondition"/>
+	        </where>
+	</select>
+	
+	<!-- 조회조건에 맞는 경쟁사목록 count조회 -->
+	<select id="getRivalMemberListTotalCount2" parameterType="paramMap" resultType="int">
+		/* [SQLID: RivalMember.getRivalMemberListTotalCount2] */
+		SELECT count(*)
+		  FROM TCompany_Info_new2 a 
+		   LEFT OUTER JOIN BP_member_public_new b 
+		       ON a.mp_c_name = b.mp_c_name and a.mp_president=b.mp_president 
+			<where>			 
+	        <include refid="searchCondition"/>
+	        </where>
+	</select>
+	
+	<!-- 2024 투찰분석 보고서용 경쟁사 업체수 -->
+	<select id="getRivalMemberListTotalCount3" parameterType="paramMap" resultType="int">
+		/* [SQLID: RivalMember.getRivalMemberListTotalCount3] */
+		select count(*) FROM TCompany_Info_new a 
+		LEFT OUTER JOIN BP_member_public_new b 
+		ON a.mp_c_name = b.mp_c_name and a.mp_president=b.mp_president
+		where a.mp_c_kind like CONCAT('%', #{compCountKind}, '%') and a.mp_bus_addr1 like CONCAT('%', #{compCountLocal}, '%')
+	</select>
+	
+	<!-- 2024 비드컨트롤 투찰분석 보고서용 경쟁사 업체수 -->
+	<select id="getRivalMemberListTotalCount4" parameterType="paramMap" resultType="int">
+		/* [SQLID: RivalMember.getRivalMemberListTotalCount4] */
+		select count(*) FROM TCompany_Info_new2 a 
+		LEFT OUTER JOIN BP_member_public_new b 
+		ON a.mp_c_name = b.mp_c_name and a.mp_president=b.mp_president
+		where a.mp_c_kind like CONCAT('%', #{compCountKind}, '%') and a.mp_bus_addr1 like CONCAT('%', #{compCountLocal}, '%')
+	</select>
+	
+	<!-- 조회조건에 맞는 경쟁사목록 count조회 2924.12.11 면허코드 혼용 문제해결버전 -->
+	<select id="getRivalMemberListTotalCount5" parameterType="paramMap" resultType="int">
+		/* [SQLID: RivalMember.getRivalMemberListTotalCount5] */
+		SELECT count(*)
+		  FROM TCompany_Info_new2 a 
+		   LEFT OUTER JOIN BP_member_public_new b 
+		       ON a.mp_c_name = b.mp_c_name and a.mp_president=b.mp_president 
+			<where>			 
+	        <include refid="searchCondition2"/>
+	        </where>
+	</select>
+	
+	<!-- 2024 비드컨트롤 투찰분석 보고서용 kind 코드변환 -->
+	<select id="getKindCode" parameterType="String" resultType="String">
+		/* [SQLID: RivalMember.getKindCode] */
+		select LicenseName FROM TLicenseInfo where Code = #{code} and part = '0'
+	</select>
+	
+	<!-- 조회조건에 맞는 경쟁사 목록조회 -->
+	<select id="getRivalMemberList2" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: RivalMember.getRivalMemberList2] */
+			SELECT a.mp_num 
+			     , a.mp_c_name 
+			     , a.mp_president 
+			     , a.mp_busy_num 
+			     , b.mp_busy_num2
+			     , b.mp_stat
+			     , a.mp_c_kind_type 
+			     , a.mp_c_kind 
+			     , a.mp_manager_tel 
+			     , a.mp_manager_fax 
+			     , a.mp_local1 
+			     , a.mp_local2 
+			     , a.construction_company_type 
+			     , a.modify_date 
+			     , a.status 
+			     , a.mp_bus_zipcode 
+			     , a.mp_bus_addr1 
+			     , a.mp_bus_addr2 
+			     , a.mp_bidin_manager 
+ 				 ,(SELECT Local1 FROM TLocalInfo c WHERE a.mp_local1 = c.Code ) AS local1
+				 ,(SELECT Local2 FROM TLocalInfo d WHERE a.mp_local2 = d.Code ) AS local2
+				 ,a.indstrytyCd
+				 ,ifnull(a.mp_stat,'N') mp_stat_new
+				 ,b.server_seq	
+				 ,a.bidCount
+				 ,a.successBidCount
+				 ,a.mp_bidin_manager
+				 ,(SELECT name FROM admin_staff WHERE idx = a.mp_bidin_manager ) as salesManager	   
+				 <!-- ,(SELECT name FROM admin_staff WHERE idx = b.mp_bidin_manager_idx ) as salesManager2  -->
+			  FROM TCompany_Info_new2 a 
+			   LEFT OUTER JOIN BP_member_public_new b 
+			   ON a.mp_busy_num = b.mp_busy_num2
+ 				<where>			 
+		        <include refid="searchCondition2"/>
+		        </where>
+			   ORDER BY mp_num desc,mp_c_name
+			   LIMIT #{limitFirst}, #{recordCountPerPage}
+	</select>
+	
+	<!-- 회원정보 연계 -->
+	<select id="getRivalMemberListSub" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: RivalMember.getRivalMemberListSub] */
+			SELECT b.mp_busy_num2
+			     , b.mp_stat
+				 , b.server_seq	
+				 , c.name as salesManager2
+			  FROM BP_member_public_new b, admin_staff c
+			   where ((b.mp_busy_num = #{mp_busy_num} and b.mp_c_name = #{mp_c_name}) or (b.mp_busy_num = #{mp_busy_num} and b.mp_president = #{mp_president}))
+			   and c.idx = b.mp_bidin_manager_idx
+			   order by b.server_seq asc  
+			   LIMIT 1
+	</select>
+	
+	<select id="getRivalCategoryNm" parameterType="paramMap" resultType="camelDataMap">
+	<!-- select GROUP_CONCAT(ShortName SEPARATOR '|') as sortLicense -->
+	select GROUP_CONCAT(Category SEPARATOR '^') as categoryNm
+                 from  TLicenseInfo
+                  WHERE Code in (${indstrytyCd})
+                   AND Part = '0'
+	</select>
+	
+	<!-- 조회조건에 맞는 경쟁사 목록조회 -->
+	<select id="getRivalMemberList3" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: RivalMember.getRivalMemberList3] */
+			SELECT  a.*
+			  FROM TCompany_Info_new2 a
+			 where a.bidCount is null 
+			<if test='mp_busy_num !=null and mp_busy_num !="" '>
+			and a.mp_busy_num = #{mpBusyNum}
+			</if>			  
+	</select>
+	
+	
+	<!-- 경쟁사 중복 확인 -->
+	<select id="isDuplicationCompany" parameterType="paramMap" resultType="int">
+        /* [SQLID: Announcement.isDuplicationCompany] */
+        SELECT COUNT(*)
+          FROM TCompany_Info_new
+         WHERE mp_c_name = #{mp_c_name}
+           AND mp_president = #{mp_president}
+	</select>
+	
+	<!-- 경쟁사 중복 확인 -->
+	<select id="isDuplicationCompanyWeb" parameterType="paramMap" resultType="int">
+        /* [SQLID: Announcement.isDuplicationCompanyWeb] */
+        SELECT COUNT(*)
+          FROM TCompany_Info_new2
+         WHERE mp_c_name = #{mp_c_name}
+           AND mp_president = #{mp_president}
+	</select>
+	
+	<!-- 경쟁사 중복 확인 (API 확인용):2022.06.15-->
+	<select id="isDuplicationCompany2" parameterType="paramMap" resultType="int">
+        /* [SQLID: RivalMember.isDuplicationCompany2] */
+        SELECT COUNT(*)
+          FROM TCompany_Info_new2                
+           where (mp_president = #{mp_president} and mp_c_name = #{mp_c_name})
+             or (mp_busy_num = #{mp_busy_num} and mp_president = #{mp_president})
+	</select>
+	
+	<select id="isDuplicationCompany3" parameterType="paramMap" resultType="int">
+        /* [SQLID: RivalMember.isDuplicationCompany3] */
+        SELECT COUNT(*)
+          FROM TCompany_Info_new2                
+           where mp_president = #{mp_president} and mp_c_name = #{mp_c_name}
+             and mp_busy_num is null
+	</select>
+	
+	<select id="isDuplicationCompany4" parameterType="paramMap" resultType="int">
+        /* [SQLID: RivalMember.isDuplicationCompany4] */
+        SELECT COUNT(*)
+          FROM TCompany_Info_new2                
+           where mp_president = #{mp_president} and mp_c_name = #{mp_c_name}
+             and mp_busy_num = replace(#{mp_busy_num},'-','')
+             and mp_c_kind = ''
+	</select>
+
+	<!-- 경쟁사 정보검색 -->
+	<select id="getRivalInfo" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: RivalMember.getRivalInfo] */
+			SELECT mp_num
+	            , mp_c_name
+	            , mp_president
+	            , mp_busy_num
+	            , mp_c_kind_type
+	            , mp_c_kind
+	            , mp_manager_tel
+	            , mp_manager_fax
+	            , mp_local1
+	            , mp_local2
+	            , construction_company_type
+	            , modify_date
+	            , status 
+		       ,mp_bus_zipcode
+		       ,mp_bus_addr1
+		       ,mp_bus_addr2
+				,sigong
+				,areaPosition
+				,allPosition
+		     ,
+		       (SELECT Local1 
+		         FROM TLocalInfo 
+		        WHERE Code = mp_local1
+		       ) local1 
+		     ,
+		       (SELECT Local2 
+		         FROM TLocalInfo 
+		        WHERE Code = mp_local2
+		       ) local2 
+		       ,mp_bidin_manager
+		       ,ifnull(mp_stat,'N') as mp_stat
+		       ,memo2
+	         FROM TCompany_Info_new 
+	        WHERE mp_num = #{mpNum}
+	</select>
+	
+	<!-- 경쟁사 정보검색 -->
+	<select id="getRivalInfo2" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: RivalMember.getRivalInfo2] */
+			SELECT a.mp_num
+	            , a.mp_c_name
+	            , a.mp_president
+	            , a.mp_busy_num
+	            , a.mp_c_kind_type
+	            , a.mp_c_kind
+	            , a.mp_manager_tel
+	            , a.mp_manager_fax
+	            , a.mp_local1
+	            , a.mp_local2
+	            , a.construction_company_type
+	            , a.modify_date
+	            , a.status 
+		       ,a.mp_bus_zipcode
+		       ,a.mp_bus_addr1
+		       ,a.mp_bus_addr2
+				,a.sigong
+				,a.areaPosition
+				,a.allPosition
+				,a.indstrytyCd
+		     ,
+		       (SELECT Local1 
+		         FROM TLocalInfo 
+		        WHERE Code = a.mp_local1
+		       ) local1 
+		     ,
+		       (SELECT Local2 
+		         FROM TLocalInfo 
+		        WHERE Code = a.mp_local2
+		       ) local2 
+		       ,ifnull(b.mp_bidin_manager_idx, a.mp_bidin_manager) as mp_bidin_manager
+		       ,ifnull(a.mp_stat,'N') as mp_stat
+		       ,a.memo2
+	         FROM TCompany_Info_new2 a
+	         LEFT OUTER JOIN BP_member_public_new b 
+			       ON a.mp_c_name = b.mp_c_name and a.mp_president=b.mp_president 
+	        WHERE a.mp_num = #{mpNum}
+	</select>
+	
+	<!--경쟁사관리  신규 입찰공고 검색(지역, 면허 조건) -->
+	<select id="getRivalInfoNotice" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.getRivalInfoNotice] */
+	select * from (
+		SELECT nb.Number AS number
+		     , nb.NoticeNumber AS noticeNumber
+		     , nb.NoticeName AS noticeName
+		     , nb.NoticeOrgan AS noticeOrgan
+		     , nb.OrganOrder AS organOrder
+		     , nb.AssumPrice AS prePrice
+		     , nb.BasePrice AS basePrice
+		     , nb.Result_Price AS resultPrice
+		     , nb.OpenBidTime AS openBidTime
+		     , nb.BidJoinFinishTime AS bidJoinFinishTime
+		     , nb.Total_Joiner AS joinCompanyCnt
+		     , FN_NOTICE_LOCAL_NM( max(nb.Number) ) AS local
+		     , FN_NOTICE_CATEGORY_NM( max(nb.Number) ) AS category
+		     , nb.Notice_LowLimit AS noticeLowLimit		
+		     , nb.Per_LowLimit
+	         , nb.Per_HighLimit		
+	         , nb.CloseBidTime    
+		  FROM TNoticeBase_Con nb 				  	
+		  		LEFT JOIN TPrePrice_Con pp ON nb.NoticeNumber = pp.Notice_Number 				   
+			 WHERE nb.OpenBidTime >  #{startTime} 
+			<![CDATA[   AND nb.OpenBidTime <  #{endTime}  ]]>		  
+			   
+			   <if test='searchKeyWord != null and searchKeyWord != ""'>
+			<if test='searchKey == "noticeName"'>
+				AND nb.noticeName LIKE CONCAT('%',#{searchKeyWord},'%') 
+			</if>
+			<if test='searchKey == "organOrder"'>
+				AND nb.organOrder LIKE CONCAT('%',#{searchKeyWord},'%') 
+			</if>
+		</if>
+	       <if test='indstrytyCd != null and indstrytyCd != ""'>
+			AND EXISTS 
+	          (
+		          SELECT 1 
+		            FROM TNoticeLicense_Con nlic
+		           WHERE nlic.KeyBaseTable = nb.Number
+		             AND nlic.Code in (${indstrytyCd}) 
+	          )
+	       </if>
+	       <if test='local1 != null and local1 != ""'>
+	        AND EXISTS 
+	          (
+		          SELECT 1
+	              FROM TNoticeLocal_Con nloc
+	                 , TLocalInfo l
+	             WHERE nloc.KeyBaseTable = nb.Number 
+	             and l.Code = CONCAT(nloc.Code1, nloc.Code2)
+	             and ((Local1=#{local1} and Local2='') or (Local1=#{local1} and Local2=#{local2}))
+		       )
+	          </if> 
+	           group by NoticeOrgan , noticeNumber
+			  order by OpenBidTime desc
+		 ) as T
+	 WHERE number > 0
+		 <if test='searchLocal != null and searchLocal != ""'>
+			AND local = #{searchLocal}
+		 </if>
+		 <if test='searchCategory != null and searchCategory != ""'>
+			AND category = #{searchCategory}
+		 </if>
+		  <if test='mediaType == null or mediaType == ""'>
+		 	LIMIT #{limitFirst}, #{recordCountPerPage}
+		  </if>
+	</select>
+	<select id="getAdminPhone" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: RivalMember.getAdminPhone] */
+			SELECT Mobile	           
+	         FROM admin_staff 
+	        WHERE Idx = #{adminIdx}
+	</select>
+	
+	<!--경쟁사 신규등록  -->
+	<insert id="insertTCompanyInfoNew" parameterType="paramMap">
+	/* [SQLID: RivalMember.insertTCompanyInfoNew] */
+		INSERT INTO TCompany_Info_new (mp_c_name, mp_busy_num, mp_president, mp_c_kind, mp_president_hp
+		             ,mp_manager_tel, mp_manager_fax, mp_bus_zipcode, mp_bus_addr1
+		             ,mp_bus_addr2, mp_bidin_manager, construction_company_type,mp_local1,mp_local2, modify_date, modify_id
+		             ,sigong, allPosition, areaPosition)
+		VALUES (#{mp_c_name}, replace(#{mp_busy_num},'-',''), #{mp_president}, #{mp_c_kind}, #{mp_president_hp}
+		      , #{mp_manager_tel}, #{mp_manager_fax}, #{mp_bus_zipcode}, #{mp_bus_addr1}
+		      , #{mp_bus_addr2}, #{mp_bidin_manager_idx}, #{construction_company_type},#{mp_local1},#{mp_local2}, sysdate(), #{modify_id}
+		      , #{sigong}, #{allPosition}, #{areaPosition})
+	</insert>
+	
+	<!--경쟁사 신규등록  -->
+	<insert id="insertTCompanyInfoNewWeb" parameterType="paramMap">
+	/* [SQLID: RivalMember.insertTCompanyInfoNewWeb] */
+		INSERT INTO TCompany_Info_new2 (mp_c_name, mp_busy_num, mp_president, mp_c_kind, mp_president_hp
+		             ,mp_manager_tel, mp_manager_fax, mp_bus_zipcode, mp_bus_addr1
+		             ,mp_bus_addr2, mp_bidin_manager, construction_company_type,mp_local1,mp_local2, modify_date, modify_id
+		             ,sigong, allPosition, areaPosition)
+		VALUES (#{mp_c_name}, replace(#{mp_busy_num},'-',''), #{mp_president}, #{mp_c_kind}, #{mp_president_hp}
+		      , #{mp_manager_tel}, #{mp_manager_fax}, #{mp_bus_zipcode}, #{mp_bus_addr1}
+		      , #{mp_bus_addr2}, #{mp_bidin_manager_idx}, #{construction_company_type},#{mp_local1},#{mp_local2}, sysdate(), #{modify_id}
+		      , #{sigong}, #{allPosition}, #{areaPosition})
+	</insert>
+	
+	<!--경쟁사 신규등록(전기)  -->
+	<update id="updateTCompanyInfoNew2" parameterType="paramMap">
+	/* [SQLID: RivalMember.updateTCompanyInfoNew2] */
+		UPDATE TCompany_Info_new 
+		set mp_c_kind=#{mp_c_kind}, 
+		      mp_manager_tel = #{mp_manager_tel}, mp_bus_addr1 = #{mp_bus_addr1}
+		             ,mp_bus_addr2 = #{mp_bus_addr2},  mp_local1 = #{mp_local1} ,mp_local2 = #{mp_local2}, modify_date = sysdate()
+         WHERE mp_c_name=#{mp_c_name} and mp_president=#{mp_president}		             
+	</update>
+	
+	<!--경쟁사 삭제  -->
+	<insert id="deleteTCompanyInfoNew" parameterType="paramMap">
+	/* [SQLID: RivalMember.deleteTCompanyInfoNew] */
+		DELETE FROM TCompany_Info_new WHERE mp_num = #{mpNum}
+	</insert>
+	
+	<!--경쟁사 삭제  -->
+	<insert id="deleteTCompanyInfoNewWeb" parameterType="paramMap">
+	/* [SQLID: RivalMember.deleteTCompanyInfoNewWeb] */
+		DELETE FROM TCompany_Info_new2 WHERE mp_num = #{mpNum}
+	</insert>
+	
+	
+	<!--경쟁사 정보수정  -->
+	<update id="updateTCompanyInfoNew" parameterType="paramMap">
+	/* [SQLID: RivalMember.updateTCompanyInfoNew] */
+		UPDATE TCompany_Info_new
+		  set  mp_c_name = #{mp_c_name}
+		  	  ,mp_busy_num = replace(#{mp_busy_num},'-','')
+		  	  ,mp_president = #{mp_president}
+		  	  ,mp_president_hp =#{mp_president_hp}
+		  	  ,mp_manager_tel = #{mp_manager_tel}
+		  	  ,mp_manager_fax = #{mp_manager_fax}
+		  	  ,mp_bus_zipcode = #{mp_bus_zipcode}
+		  	  ,mp_bus_addr1 = #{mp_bus_addr1}
+		  	  ,mp_bus_addr2 = #{mp_bus_addr2}
+		  	  ,mp_bidin_manager = #{mp_bidin_manager_idx}
+		  	  ,construction_company_type =#{construction_company_type}
+		  	  ,mp_stat = #{mp_stat}
+		  	  ,memo2 = #{memo2}
+		  	  ,memo_date = sysdate()
+	     WHERE mp_num = #{mpNum}
+	</update>
+	
+	<!--경쟁사 정보수정  -->
+	<update id="updateTCompanyInfoNew2023" parameterType="paramMap">
+	/* [SQLID: RivalMember.updateTCompanyInfoNew2023] */
+		UPDATE TCompany_Info_new2
+		  set  mp_c_name = #{mp_c_name}
+		  	  ,mp_busy_num = replace(#{mp_busy_num},'-','')
+		  	  ,mp_president = #{mp_president}
+		  	  ,mp_president_hp =#{mp_president_hp}
+		  	  ,mp_manager_tel = #{mp_manager_tel}
+		  	  ,mp_manager_fax = #{mp_manager_fax}
+		  	  ,mp_bus_zipcode = #{mp_bus_zipcode}
+		  	  ,mp_bus_addr1 = #{mp_bus_addr1}
+		  	  ,mp_bus_addr2 = #{mp_bus_addr2}
+		  	  ,mp_bidin_manager = #{mp_bidin_manager_idx}
+		  	  ,construction_company_type =#{construction_company_type}
+		  	  ,mp_stat = #{mp_stat}
+		  	  ,mp_c_kind=#{mp_c_kind}
+	     WHERE mp_num = #{mpNum}
+	</update>
+	<!-- 경쟁사 사업자번호 수정 -->
+	<update id="updateBizNum" parameterType="paramMap">
+	/* [SQLID: RivalMember.updateBizNum] */
+		UPDATE TCompany_Info_new
+		  set mp_busy_num = replace(#{bizNumber},'-','')
+	     WHERE mp_c_name = #{companyName}
+	       AND mp_president =  #{companyCeo}
+	</update>
+	
+ 	<!-- 경쟁사메모등록 -->
+ 	<insert id="insertMemo" parameterType="paramMap">
+	/* [SQLID: RivalMember.insertMemo] */
+		INSERT INTO tcompany_rival_memo (idx,mp_num,memo,regist_date)
+		VALUES ( #{adminIdx}, #{mpNum}, #{memo},sysdate() );
+ 	</insert>
+ 	
+ 	<!-- 경쟁사업체메모조회 -->
+ 	<select id="getMemoList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.getMemoList] */
+		select 
+			seq,
+			t1.idx,
+			name,
+			mp_num,
+			memo,
+			DATE_FORMAT(regist_date, '%Y-%m-%d') regist_date
+		from tcompany_rival_memo t1, admin_staff t2
+		where t1.idx = t2.Idx
+	     AND  t1.mp_num = #{mpNum}
+	   <if test='searchAdminIdx != null and searchAdminIdx != ""'>
+	     AND t1.idx = #{searchAdminIdx}
+	   </if>
+	   order by regist_date desc
+ 	</select>
+ 	
+ 	<!-- 경쟁사메모삭제  -->
+ 	<delete id="deleteMemo" parameterType="paramMap">
+	/* [SQLID: RivalMember.deleteMemo] */
+ 		DELETE FROM tcompany_rival_memo WHERE seq = #{seq}
+ 	</delete>
+ 	
+ 	<!-- 경쟁사메모삭제  -->
+ 	<delete id="deleteMpNumMemo" parameterType="paramMap">
+	/* [SQLID: RivalMember.deleteMpNumMemo] */
+ 		DELETE FROM tcompany_rival_memo WHERE mp_num = #{mpNum}
+ 	</delete>
+ 	
+ 	<!-- 경쟁사메모 관리자별 횟수 -->
+ 	<select id="getMemoCount" parameterType="paramMap" resultType="int">
+ 	select count(*) from tcompany_rival_memo where idx = #{adminIdx}
+ 	</select>
+ 	
+ 	<!-- 해당업체의 낙찰 횟수 -->
+ 	<select id="getSuccessBidCount" parameterType="paramMap" resultType="int">
+ 		SELECT COUNT(*)
+		  FROM TNoticeBase_Con
+		  WHERE isResult='Y'
+		  <choose>
+		  	<when test='Company_Number != null and Company_Number !=""'>
+		  	AND Company_Number=#{Company_Number}
+		  	</when>
+		  	<when test='Company_Name != null and Company_Name !="" and Boss_Name != null and Boss_Name !="" '>
+		  	AND Company_Name=#{Company_Name} AND Boss_Name = #{Boss_Name}
+		  	</when>
+		  	<when test='mpCName != null and mpCName !="" and mpPresident != null and mpPresident !="" '>
+		  	AND Company_Name=#{mpCName} AND Boss_Name = #{mpPresident}
+		  	</when>
+		  	<when test='mpBizNum != null and mpBizNum !=""'>
+		  	AND Company_Number=#{mpBizNum}
+		  	</when>
+		  </choose>
+ 	</select>
+ 	<!-- 해당업체의 횟수 -->
+ 	<select id="getBidCount" parameterType="paramMap" resultType="int">
+		SELECT count(*)  FROM TJoin_Bid_Con  WHERE MATCH(Rank_List) AGAINST(  #{mpBusyNum}) 
+ 	</select>
+  	<!-- 경쟁사 사업자번호 수정 -->
+	<update id="updateBizNumByNotice" parameterType="paramMap">
+	/* [SQLID: RivalMember.updateBizNumByNotice] */
+		UPDATE TCompany_Info_new
+		  set mp_busy_num = (select * from (SELECT distinct(Company_Number) 
+							  FROM TNoticeBase_Con
+							  WHERE isResult='Y'
+							  	AND Company_Name=#{mpCName} AND Boss_Name = #{mpPresident}
+							  	AND Company_Number != 0
+							  	AND Company_Number != '' 
+							  	order by update_time desc
+                                ) A limit 1)
+	     WHERE mp_num = #{mpNum}
+	</update>
+  	
+ 	<sql id="searchNoticeWhereCondition">
+	<![CDATA[
+		 WHERE nb.isResult = 'Y' 
+		   AND nb.OpenBidTime > #{startTime} 
+		   AND nb.OpenBidTime < #{endTime} 
+		   AND nb.NoticeNumber = jb.Notice_Number 
+		   AND nb.NoticeNumber = pp.Notice_Number
+		   AND MATCH(Rank_List) AGAINST(#{bizNum})
+	]]>
+		<if test='searchKeyWord != null and searchKeyWord != ""'>
+			<if test='searchKey == "noticeName"'>
+				AND nb.noticeName LIKE CONCAT('%',#{searchKeyWord},'%') 
+			</if>
+			<if test='searchKey == "organOrder"'>
+				AND nb.organOrder LIKE CONCAT('%',#{searchKeyWord},'%') 
+			</if>
+		</if>
+		<if test='searchPosition != null and searchPosition != ""'>
+			AND nb.Company_Number = #{bizNum}
+		</if>
+ 	</sql>
+
+ 	<select id="countNoticeList" parameterType="paramMap" resultType="int">
+	/* [SQLID: RivalMember.countNoticeList] */
+		SELECT count(*)
+		  FROM (
+		 		SELECT nb.Number AS number
+				     , FN_NOTICE_LOCAL_NM( max(nb.Number) ) AS local
+				     , FN_NOTICE_CATEGORY_NM( max(nb.Number) ) AS category
+				  FROM TNoticeBase_Con nb 
+				  		, TJoin_Bid_Con jb  
+				  		, TPrePrice_Con pp
+				  <include refid="searchNoticeWhereCondition"/>		
+			      group by NoticeOrgan , noticeNumber
+				  ) AS TOT
+			WHERE number > 0
+				<if test='searchLocal != null and searchLocal != ""'>
+				AND local = #{searchLocal}
+				</if>
+				<if test='searchCategory != null and searchCategory != ""'>
+				AND category = #{searchCategory}
+				</if>
+ 	</select>
+ 	
+ 	<select id="noticeList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.noticeList] */
+		SELECT *
+		  FROM (
+		 		SELECT nb.Number AS number
+				     , nb.NoticeNumber AS noticeNumber
+				     , nb.NoticeName AS noticeName
+				     , nb.NoticeOrgan AS noticeOrgan
+				     , nb.OrganOrder AS organOrder
+				     , pp.PrePrice AS prePrice
+				     , pp.BasePrice AS basePrice
+				     , nb.Result_Price AS resultPrice
+				     , nb.OpenBidTime AS openBidTime
+				     , nb.BidJoinFinishTime AS bidJoinFinishTime
+				     , nb.Total_Joiner AS joinCompanyCnt
+				     , FN_NOTICE_LOCAL_NM( max(nb.Number) ) AS local
+				     , FN_NOTICE_CATEGORY_NM( max(nb.Number) ) AS category
+				     , ifnull(nb.Notice_LowLimit, jb.lowLimit) AS noticeLowLimit
+				     , jb.Rank_List AS rankList
+				     , ifnull(nb.A_price,0) as aPrice
+				  FROM TNoticeBase_Con nb
+				  		, TJoin_Bid_Con jb  
+				  		, TPrePrice_Con pp
+				  <include refid="searchNoticeWhereCondition"/>		
+			      group by NoticeOrgan , noticeNumber
+				  order by OpenBidTime desc
+				  ) AS TOT
+			WHERE number > 0
+				<if test='searchLocal != null and searchLocal != ""'>
+				AND local = #{searchLocal}
+				</if>
+				<if test='searchCategory != null and searchCategory != ""'>
+				AND category = #{searchCategory}
+				</if>
+				
+			<if test='mediaType == null or mediaType == ""'>
+		 	LIMIT #{limitFirst}, #{recordCountPerPage}
+		 	</if>
+ 	</select>
+ 	
+ 	<select id="noticeList2" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.noticeList2] */
+		SELECT *
+		  FROM (
+		 		SELECT nb.Number AS number
+				     , nb.NoticeNumber AS noticeNumber
+				     , nb.NoticeName AS noticeName
+				     , nb.NoticeOrgan AS noticeOrgan
+				     , nb.OrganOrder AS organOrder
+				     , pp.PrePrice AS prePrice
+				     , pp.BasePrice AS basePrice
+				     , nb.Result_Price AS resultPrice
+				     , nb.OpenBidTime AS openBidTime
+				     , nb.BidJoinFinishTime AS bidJoinFinishTime
+				     , nb.Total_Joiner AS joinCompanyCnt
+				     , FN_NOTICE_LOCAL_NM( max(nb.Number) ) AS local
+				     , FN_NOTICE_CATEGORY_NM( max(nb.Number) ) AS category
+				     , ifnull(nb.Notice_LowLimit, jb.lowLimit) AS noticeLowLimit
+				     , jb.Rank_List AS rankList
+				     , ifnull(nb.A_price,0) as aPrice
+				     , nb.AssumPrice as assumPrice
+				     , (
+				     	select Local1 from TLocalInfo where Code = (
+				     		CONCAT(
+				     			(select Code1 from TNoticeLocal_Con where KeyBaseTable = nb.Number limit 1)
+				     			,'0'
+				     			,(select Code2 from TNoticeLocal_Con where KeyBaseTable = nb.Number limit 1)
+				     		)
+				     	) limit 1
+				     ) as nakLocal1
+				     ,(
+				     	select ShortName from TLicenseInfo where Code = (
+				     		select Code from TNoticeLicense_Con where KeyBaseTable = nb.Number limit 1
+				     	) and Part = 0 limit 1 
+				     ) as jongmok
+				  FROM TNoticeBase_Con nb
+				  		, TJoin_Bid_Con jb  
+				  		, TPrePrice_Con pp
+				  <include refid="searchNoticeWhereCondition"/>		
+			      group by NoticeOrgan , noticeNumber
+				  order by OpenBidTime desc
+				  ) AS TOT
+			WHERE number > 0
+				<if test='searchLocal != null and searchLocal != ""'>
+				AND local = #{searchLocal}
+				</if>
+				<if test='searchCategory != null and searchCategory != ""'>
+				AND category = #{searchCategory}
+				</if>
+ 	</select>
+ 	
+ 	<select id="miraeNakchal" parameterType="paramMap" resultType="String">
+	/* [SQLID: RivalMember.miraeNakchal] */
+		SELECT 1
+			FROM BP_bid_nakchal where KeyBaseTable = #{nb_number} limit 1
+ 	</select>
+ 	
+ 	<select id="noticeCategoryList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.noticeCategoryList] */
+ 		SELECT DISTINCT(FN_NOTICE_CATEGORY_NM( max(nb.Number) )) AS category
+		  FROM TNoticeBase_Con nb 
+		  		, TJoin_Bid_Con jb  
+		  		, TPrePrice_Con pp
+		  <include refid="searchNoticeWhereCondition"/>		
+		  group by NoticeOrgan , noticeNumber
+ 	</select>
+ 	
+ 	<select id="noticeCategoryListPop" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.noticeCategoryListPop] */
+ 		SELECT GROUP_CONCAT(distinct(l.Category) SEPARATOR '|') as  category
+	      FROM TNoticeLicense_Con nl
+		 , TLicenseInfo l
+	     WHERE l.Code = nl.Code
+	       AND l.Part = '0'
+	       AND nl.Code in (${indstrytyCd})
+ 	</select>
+ 	
+ 	<select id="noticeLocalList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.noticeLocalList] */
+ 		SELECT  DISTINCT(FN_NOTICE_LOCAL_NM( max(nb.Number) )) AS local
+		  FROM TNoticeBase_Con nb 
+		  		, TJoin_Bid_Con jb  
+		  		, TPrePrice_Con pp
+		  <include refid="searchNoticeWhereCondition"/>	
+		  group by NoticeOrgan , noticeNumber
+ 	</select>
+ 	
+ 	<select id="noticeLocalListPop" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.noticeLocalListPop] */
+ 		SELECT GROUP_CONCAT(local1, ' ', local2 SEPARATOR '|') as local
+              FROM TLocalInfo l
+             WHERE ((Local1=#{local1} and Local2='') or (Local1=#{local1} and Local2=#{local2}))
+               ORDER BY Code
+ 	</select>
+ 	
+ 	<select id="companyInfo" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: RivalMember.companyInfo] */
+ 		select a.mp_c_name ,a.mp_president, a.mp_busy_num , a.mp_manager_tel 
+			     , a.mp_manager_fax , a.mp_bus_zipcode, a.mp_bus_addr1, a.mp_bus_addr2, '2' as sortNm	
+              FROM TCompany_Info_new a 			   
+ 				 WHERE  (a.mp_c_name LIKE CONCAT('%',#{companyName},'%') and a.mp_president = #{companyCeo}) 
+ 				 <if test='companyBusyNum != null and companyBusyNum != ""'>
+ 				 or  a.mp_busy_num = #{companyBusyNum}
+ 				 </if>
+			union               
+               SELECT a.mp_c_name ,a.mp_president, a.mp_busy_num , a.mp_manager_tel 
+			     , a.mp_manager_fax , a.mp_bus_zipcode, a.mp_bus_addr1, a.mp_bus_addr2, '1' as sortNm		
+			  FROM BP_member_public_new a 			   
+ 				WHERE  (a.mp_c_name LIKE CONCAT('%',#{companyName},'%') and a.mp_president = #{companyCeo}) 
+ 				<if test='companyBusyNum != null and companyBusyNum != ""'>
+ 				or  a.mp_busy_num = #{companyBusyNum}
+ 				</if>
+ 				order by sortNm
+			   limit 1
+ 	</select>
+ </mapper>

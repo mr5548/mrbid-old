@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    공고 맞춤 정보와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="MyInfo">
+
+	<!-- 공고 맞춤 정보 상세 조회 -->
+	<select id="getMyInfo" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyInfo.getMyInfo] */
+        SELECT mi.user_num
+              ,mi.my_info1
+              ,mi.my_info2
+              ,mi.my_info3
+              ,mi.my_info4
+              ,mi.my_info5
+              ,mi.last_login
+          FROM BP_my_info mi
+         WHERE mi.user_num = #{userNum}
+	</select>
+	
+	<!-- 공고 맞춤 정보 상세 수정 -->
+	<update id="updateMyInfo" parameterType="paramMap">
+        /* [SQLID: MyInfo.updateMyInfo] */
+        UPDATE BP_my_info
+           SET my_info${configType} = #{myInfo}
+         WHERE user_num = #{userNum}
+	</update>
+	
+	<!-- 공고 맞춤 정보 신규등록 -->
+	<insert id="insertMyInfo" parameterType="paramMap">
+       /* [SQLID: MyInfo.insertMyInfo] */
+		INSERT INTO BP_my_info
+		            (user_num,my_info${configType} )
+			  VALUES(#{userNum},#{myInfo} ) 
+	</insert>
+	
+	
+</mapper>

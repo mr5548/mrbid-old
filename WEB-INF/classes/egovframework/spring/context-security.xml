@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns="http://www.springframework.org/schema/security"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+						http://www.springframework.org/schema/beans/spring-beans.xsd
+						http://www.springframework.org/schema/security
+						http://www.springframework.org/schema/security/spring-security-3.2.xsd">
+		
+	<!-- 인증 예외 URI 정의 -->
+	<http pattern="/images/**" security="none" />
+	<http pattern="/js/**" security="none" />
+	<http pattern="/css/**" security="none" />
+	<http pattern="/admin/images/**" security="none" />
+	<http pattern="/admin/js/**" security="none" />
+	<http pattern="/admin/css/**" security="none" />
+	<http pattern="/robots.txt" security="none" />
+	
+	<!-- Admin 인증 -->
+	<http auto-config="true" use-expressions="true" disable-url-rewriting="true"
+	        pattern="/admin/**"
+			authentication-manager-ref="adminAuthenticationManager"
+			security-context-repository-ref="adminSecurityContextRepository" >
+			
+    	<intercept-url pattern="/admin/login.do" access="isAnonymous()" />
+    	<intercept-url pattern="/admin/**" access="isAuthenticated()" />
+		
+<!-- 		<custom-filter ref="ajaxTimeoutRedirectFilter" after="EXCEPTION_TRANSLATION_FILTER"/> -->
+		
+		<custom-filter ref="accessDeniedExceptionTranslationFilter" after="EXCEPTION_TRANSLATION_FILTER" />
+		<form-login login-page="/admin/login.do"
+					login-processing-url="/admin/loginAction.do"
+					authentication-success-handler-ref="adminSuccessHandler"
+					authentication-failure-handler-ref="adminFailureHandler" />
+					
+		<logout logout-url="/admin/logout.do" invalidate-session="true" logout-success-url="/admin/login.do" />
+		
+<!-- 		<http-basic /> -->
+<!-- 		<remember-me user-service-ref="adminStaffService" key="e37f4b31-0c45-11dd-bd0b-0800200c9a66"/> -->
+	</http>
+	
+	<!-- Front 인증 -->
+	<http auto-config="true" use-expressions="true" disable-url-rewriting="true"
+			authentication-manager-ref="frontAuthenticationManager"
+			security-context-repository-ref="frontSecurityContextRepository" >
+			
+    	<intercept-url pattern="/login**" access="isAnonymous()" />
+		
+		<intercept-url pattern="/bidding*" access="isAuthenticated()" />
+		<intercept-url pattern="/bidding/**" access="isAuthenticated()" />
+		
+		<intercept-url pattern="/successbid*" access="isAuthenticated()" />
+		<intercept-url pattern="/successbid/**" access="isAuthenticated()" />
+		
+		<intercept-url pattern="/custom*" access="isAuthenticated()" />
+		<intercept-url pattern="/custom/**" access="isAuthenticated()" />
+		
+		<intercept-url pattern="/mybox*" access="isAuthenticated()" />
+		<intercept-url pattern="/mybox/**" access="isAuthenticated()" />
+		
+		<intercept-url pattern="/analysis*" access="isAuthenticated()" />
+		<intercept-url pattern="/analysis/**" access="isAuthenticated()" />
+		
+		<intercept-url pattern="/mypage/**" access="isAuthenticated()" />
+		<intercept-url pattern="/front/board/job.do" access="permitAll" />
+		<intercept-url pattern="/front/board/board_JobView.do" access="permitAll" />
+		<intercept-url pattern="/cardInsert.do" access="permitAll" />
+		<intercept-url pattern="/front/board/**" access="isAuthenticated()" />
+		<intercept-url pattern="/vip/firstReal.do" access="permitAll" />
+		<intercept-url pattern="/vip/**" access="isAuthenticated()" />
+				
+		<intercept-url pattern="/**" access="permitAll" />
+		
+<!-- 		<custom-filter ref="ajaxTimeoutRedirectFilter" after="EXCEPTION_TRANSLATION_FILTER"/> -->
+		
+		<custom-filter ref="accessDeniedExceptionTranslationFilter" after="EXCEPTION_TRANSLATION_FILTER" />
+		<form-login login-page="/login.do"
+					login-processing-url="/loginAction.do"
+					authentication-success-handler-ref="frontSuccessHandler"
+					authentication-failure-handler-ref="frontFailureHandler" />
+					
+		<logout logout-url="/logout.do" invalidate-session="true" logout-success-url="/" />
+		
+<!-- 		<http-basic/> -->
+		
+<!-- 		<remember-me user-service-ref="frontUserService" key="e37f4b31-0c45-11dd-bd0b-0800200c9a66"/> -->
+	</http>
+
+	<beans:bean id="webexpressionHandler" class="org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler" />
+	
+	<beans:bean id="adminAuthenticationManager" class="org.springframework.security.authentication.ProviderManager" >
+		<beans:property name="providers">
+			<beans:list>
+				<beans:ref bean="adminAuthenticationProvider" />
+			</beans:list>
+		</beans:property>
+	</beans:bean>
+	
+	<beans:bean id="frontAuthenticationManager" class="org.springframework.security.authentication.ProviderManager" >
+		<beans:property name="providers">
+			<beans:list>
+				<beans:ref bean="frontAuthenticationProvider" />
+			</beans:list>
+		</beans:property>
+	</beans:bean>
+
+	<beans:bean id="adminSecurityContextRepository" class="org.springframework.security.web.context.HttpSessionSecurityContextRepository" >
+		<beans:property name="springSecurityContextKey" value="ADMIN_SPRING_SECURITY_CONTEXT" />
+	</beans:bean>
+
+	<beans:bean id="frontSecurityContextRepository" class="org.springframework.security.web.context.HttpSessionSecurityContextRepository" >
+		<beans:property name="springSecurityContextKey" value="FRONT_SPRING_SECURITY_CONTEXT" />
+	</beans:bean>
+
+	<beans:bean	id="frontAuthenticationProvider" class="kr.co.mrbid1.cmm.security.CustomAuthenticationProvider">
+		<beans:property name="userDetailsService" ref="frontUserLoginService"/>
+<!-- 		<beans:property name="passwordEncoder" ref="passwordEncoder" /> -->
+		<beans:property name="hideUserNotFoundExceptions" value="false"/>
+	</beans:bean>
+
+	<beans:bean	id="adminAuthenticationProvider" class="kr.co.mrbid1.cmm.security.admin.AdminAuthenticationProvider">
+		<beans:property name="userDetailsService" ref="adminStaffLoginService"/>
+<!-- 		<beans:property name="passwordEncoder" ref="passwordEncoder" /> -->
+		<beans:property name="hideUserNotFoundExceptions" value="false"/>
+	</beans:bean>
+	
+	<beans:bean id="adminStaffLoginService" class="kr.co.mrbid1.cmm.security.admin.AdminStaffLoginService"/>
+	
+	<beans:bean id="frontUserLoginService" class="kr.co.mrbid1.cmm.security.front.FrontUserLoginService"/>
+	
+	<beans:bean id="frontSuccessHandler" class="kr.co.mrbid1.cmm.security.front.FrontUserLoginPostSuccessHandler">
+        <beans:property name="useReferer" value="false" />
+        <beans:property name="defaultTargetUrl" value="/main.do" />
+    </beans:bean>
+    
+    <beans:bean id="frontFailureHandler" class="kr.co.mrbid1.cmm.security.front.FrontUserLoginPostFailureHandler">
+    	<beans:property name="UseForward" value="true" />
+        <beans:property name="defaultFailureUrl" value="/login.do" />
+    </beans:bean>
+    
+	
+	<beans:bean id="adminSuccessHandler" class="kr.co.mrbid1.cmm.security.admin.AdminStaffLoginPostSuccessHandler">
+        <beans:property name="useReferer" value="false" />
+        <beans:property name="defaultTargetUrl" value="/admin/main.do" />
+    </beans:bean>
+    
+    <beans:bean id="adminFailureHandler" class="kr.co.mrbid1.cmm.security.admin.AdminStaffLoginPostFailureHandler">
+    	<beans:property name="UseForward" value="true" />
+        <beans:property name="defaultFailureUrl" value="/admin/login.do" />
+    </beans:bean>
+    <beans:bean id="accessDeniedExceptionTranslationFilter" class="anselm.spring.security.filter.AccessDeniedExceptionTranslationFilter" />
+    
+<!--     <beans:bean id="ajaxTimeoutRedirectFilter" class="com.kwc.dys.grow.common.security.AjaxTimeoutRedirectFilter" />	 -->
+	
+<!-- 	<beans:bean id="securityFilterChain" class="org.springframework.security.web.FilterChainProxy"> -->
+<!-- 		<filter-chain-map request-matcher="ant"> -->
+<!-- 		    <filter-chain pattern="/**"  filters="ajaxTimeoutRedirectFilter" /> -->
+<!-- 	  	</filter-chain-map> -->
+<!-- 	</beans:bean> -->
+    
+    
+</beans:beans>

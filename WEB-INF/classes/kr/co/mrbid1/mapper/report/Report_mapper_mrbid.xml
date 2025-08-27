@@ -1,0 +1,983 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    회원과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Report">
+	<select id="getClientHst" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Member.getClientHst] */
+		SELECT *
+		FROM BP_member_public_hst
+		WHERE mp_num = #{mpNum}
+		AND mp_stat in ('Prog','Stop')
+		order by mp_stat_date
+	</select>
+	
+	<select id="getClientHstMax" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Member.getClientHstMax] */
+		SELECT *
+		FROM BP_member_public_hst
+		WHERE mp_num = #{mpNum}		
+		order by idx desc 
+		limit 1
+	</select>
+	
+	<select id="getClientHst2" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Member.getClientHst2] */
+		SELECT *
+		FROM BP_member_public_hst
+		WHERE mp_num = #{mpNum}
+		AND mp_stat = 'Prog'
+		order by mp_stat_date
+	</select>
+	<!-- 회원 정보 조회 -->
+	<select id="getMember" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Member.getMember] */
+        SELECT mp.mp_num
+             , mp.mp_id
+             , mp.mp_pw
+             , mp.mp_flag
+             , mp.mp_stat
+             , mp.mp_stat3
+             , mp.mp_stat4
+             , mp.mp_member_type
+             , mp.mp_pay
+             , mp.mp_pay_time
+             , mp.mp_end_time
+             , from_unixtime(mp.mp_end_time,'%Y-%m-%d') mpEndTimeStr
+             , mp.mp_level
+             , mp.mp_level_detail
+             , mp.mp_c_type
+             , mp.mp_c_name
+             , mp.mp_president
+             , mp.mp_president_hp
+             , mp.mp_busy_num
+             , mp.mp_c_kind_type
+             , mp.mp_c_kind
+             , mp.mp_manager_name
+             , mp.mp_manager_email
+             , mp.mp_manager_tel
+             , mp.mp_manager_hp
+             , mp.mp_manager_fax
+             , mp.mp_p_name
+             , mp.mp_p_jumin
+             , mp.mp_p_email
+             , mp.mp_p_tel
+             , mp.mp_p_hp
+             , mp.mp_p_fax
+             , mp.mp_g2b
+             , mp.mp_ask_ser
+             , mp.mp_receive_sms
+             , mp.mp_receive_mail
+             , mp.mp_receive_fax
+             , mp.mp_zipcode
+             , mp.mp_addr1
+             , mp.mp_addr2
+             , mp.mp_q
+             , mp.mp_a
+             , mp.mp_f_date
+             , mp.admin_email
+             , mp.admin_sms
+             , mp.president_sms
+             , mp.mp_charge
+             , mp.mp_p_image
+             , mp.mp_per_zipcode
+             , mp.mp_per_addr1
+             , mp.mp_per_addr2
+             , mp.mp_bus_zipcode
+             , mp.mp_bus_addr1
+             , mp.mp_bus_addr2
+             , mp.mp_local1
+             , mp.mp_local2
+             , mp.mp_con_code
+             , mp.mp_ser_code
+             , mp.mp_pro_code
+             , mp.mp_admin_memo
+             , mp.cut_config_type
+             , mp.mybox_config_type
+             , mp.presented_day
+             , mp.sms_time_type
+             , mp.mp_bidin_manager
+             , FN_BIDIN_MANAGER_NM(mp.mp_num) as bidManagerNm
+             , FN_SALES_MANAGER_NM(mp.mp_num) as salesManagerNm
+             , construction_company_type
+          FROM BP_member_public_new mp
+         WHERE 1 = 1
+         <choose>
+         	<when test="mpNum != null">
+         	AND mp.mp_num = #{mpNum}
+         	</when>
+         	<when test="mpId != null">
+         	AND mp.mp_id = #{mpId}
+         	</when>
+         	<when test="mpBusyNum != null">
+         	AND REPLACE(mp.mp_busy_num,'-','') = replace(#{mpBusyNum},'-','')
+         	</when>
+         	
+         	<otherwise>
+         	AND 1 != 1
+         	</otherwise>
+         </choose>
+	</select>
+
+	<!-- 회원 정보 등록 -->
+	<insert id="insertMemberInfo" parameterType="paramMap">
+        /* [SQLID: Member.insertMemberInfo] */
+        INSERT INTO BP_member_public_new 
+        ( 
+               mp_id
+             , mp_pw
+             , mp_member_type
+             , mp_pay
+             , mp_pay_time
+             , mp_end_time
+             , mp_level
+             , mp_level_detail
+             , mp_c_type
+             , mp_c_name
+             , mp_president
+             , mp_president_hp
+             , mp_busy_num
+             , mp_busy_num2
+             , mp_c_kind_type
+             , mp_c_kind
+             , mp_manager_name
+             , mp_manager_email
+             , mp_manager_tel
+             , mp_manager_hp
+             , mp_manager_fax
+             , mp_p_name
+             , mp_p_jumin
+             , mp_p_email
+             , mp_p_tel
+             , mp_p_hp
+             , mp_p_fax
+             , mp_g2b
+             , mp_ask_ser
+             , mp_receive_sms
+             , mp_receive_mail
+             , mp_receive_fax
+             , mp_zipcode
+             , mp_addr1
+             , mp_addr2
+             , mp_q
+             , mp_a
+             , mp_f_date
+             , admin_email
+             , admin_sms
+             , president_sms
+             , mp_charge
+             , mp_p_image
+             , mp_per_zipcode
+             , mp_per_addr1
+             , mp_per_addr2
+             , mp_bus_zipcode
+             , mp_bus_addr1
+             , mp_bus_addr2
+             , mp_local1
+             , mp_local2
+             , mp_con_code
+             , mp_ser_code
+             , mp_pro_code
+        ) 
+        VALUES 
+        ( 
+               #{mpId}
+             , #{mpPw}
+             , #{mpMemberType}
+             , 'N'
+             , '0'
+             , #{mpEndTime}
+             , #{mpLevel}
+             , ''
+             , #{mpCType}
+             , #{mpCName}
+             , #{mpPresident}
+             , #{mpPresidentHp}
+             , #{mpBusyNum}
+             , replace(#{mpBusyNum}, '-','')
+             , #{mpCKindtype}
+             , #{mpCKind}
+             , #{mpManagerName}
+             , #{mpManagerEmail}
+             , #{mpManagerTel}
+             , #{mpManagerHp}
+             , #{mpManagerFax}
+             , #{mpPName}
+             , #{mpPJumin}
+             , #{mpPEmail}
+             , #{mpPTel}
+             , #{mpPHp}
+             , #{mpPFax}
+             , #{mpG2b}
+             , #{mpAskSer}
+             , #{mpReceiveSms}
+             , #{mpReceiveMail}
+             , #{mpReceiveFax}
+             , #{mpZipcode}
+             , #{mpAddr1}
+             , #{mpAddr2}
+             , #{mpQ}
+             , #{mpA}
+             , now()
+             , #{admin_Email}
+             , #{admin_Sms}
+             , #{presidentSms}
+             , #{mp_Charge}
+             , #{iname}
+             , #{mpPerZipcode}
+             , #{mpPerAddr1}
+             , #{mpPerAddr2}
+             , #{mpBusZipcode}
+             , #{mpBusAddr1}
+             , #{mpBusAddr2}
+             , #{mpLocal1}
+             , #{mpLocal2}
+             , #{mpConCode}
+             , #{mpSerCode}
+             , #{mpProCode}
+        )
+	</insert>
+	
+	<!-- 회원 정보 히스토리 -->
+	<insert id="insertMemberInfoHst" parameterType="paramMap">
+        /* [SQLID: Member.insertMemberInfoHst] */
+        INSERT INTO BP_member_public_hst
+        ( 
+        	mp_num
+             , mp_stat
+             , mp_c_name
+             , mp_president
+             , mp_busy_num
+             , mp_stat_date
+             , hst_cd
+             , mp_bidin_manager_idx                      
+        ) 
+        VALUES 
+        ( 
+              #{mpNum}
+             , #{mpStat}
+             , #{mpCName}
+             , #{mpPresident}
+             , #{mpBusyNum}
+             , now()
+             , #{hstCd}
+             , #{mpBidinManagerIdx}
+        )
+	</insert>
+
+	<!-- 회원 정보 수정 -->
+	<update id="updateMemberInfo" parameterType="paramMap">
+        /* [SQLID: Member.updateMemberInfo] */
+        UPDATE BP_member_public_new
+           SET mp_level         = #{mpLevel}
+             , mp_c_name        = #{mpCName}
+             , mp_president     = #{mpPresident}
+             , mp_president_hp  = #{mpPresidentHp}
+             , mp_busy_num      = replace(#{mpBusyNum},'-','')
+             , mp_busy_num2     = replace(#{mpBusyNum},'-','')
+             , mp_manager_name  = #{mpManagerName}
+             , mp_manager_tel   = #{mpManagerTel}
+             , mp_manager_hp    = #{mpManagerHp}
+             , mp_manager_fax   = #{mpManagerFax}
+             , mp_manager_email = #{mpManagerEmail}
+             , mp_bus_zipcode   = #{mpBusZipcode}
+             , mp_bus_addr1     = #{mpBusAddr1}
+             , mp_bus_addr2     = #{mpBusAddr2}
+             , mp_per_zipcode   = #{mpPerZipcode}
+             , mp_per_addr1     = #{mpPerAddr1}
+             , mp_per_addr2     = #{mpPerAddr2}
+             , mp_local1        = #{mpLocal1}
+             , mp_local2        = #{mpLocal2}
+             , mp_con_code      = #{mpConCode}
+             , mp_ser_code      = #{mpSerCode}
+             , mp_pro_code      = #{mpProCode}
+             , mp_g2b           = #{mpG2b}
+             , president_Sms    = #{presidentSms}
+             , mp_receive_sms   = #{mpReceiveSms}
+             , mp_receive_fax   = #{mpReceiveFax}
+           <if test='mpPw != null and mpPw != ""'>
+             , mp_pw            = #{mpPw}
+           </if>
+         WHERE mp_id            = #{mpId}
+	</update>
+
+	<!-- 고객목록조회의 조회조건 -->
+	<sql id="clientSearchCondition">
+		<!-- 영업담당자  -->
+		<if test='searchSalesManagerIdx != null and searchSalesManagerIdx !=""'>
+			<if test='searchMpStat != "Stop"'>
+			AND mp_bidin_manager_idx = #{searchSalesManagerIdx}
+			</if>
+		</if>
+		<!-- 분석담당자  -->
+		<if test='searchBidinManagerIdx != null and searchBidinManagerIdx !=""'>
+		    AND  exists (SELECT c.Admin_Idx 
+		                 FROM My_Analyze_Company c 
+		                    , admin_staff d 
+		                WHERE c.Admin_Idx = d.Idx 
+		                  AND c.Member_Number = T1. mp_num 
+		                  AND c.Admin_Idx = #{searchBidinManagerIdx} )
+		</if>
+		<!-- 지역  -->
+		<if test='searchLocal1 != null and searchLocal1!=""'>
+		    AND  exists (SELECT t3.member_idx
+		                 FROM BP_analyze_service  t3
+		                 WHERE t3.member_idx = T1.mp_id
+             			   AND sido =  #{searchLocal1}
+						<!-- 관내-->
+						<if test='searchLocal2 != null and searchLocal2!=""'>
+							AND gugun = #{searchLocal2}
+						</if>
+                         )
+		</if>
+		<!-- 상태-->
+		<if test='searchMpStat != null and searchMpStat!=""'>
+			AND mp_stat = #{searchMpStat}
+		</if>
+		<!-- 업태-->
+		<if test='searchMpKindType != null and searchMpKindType!=""'>
+			AND mp_c_kind_type = #{searchMpKindType}
+		</if>
+		<!-- 종목검색 -->
+		<if test='license != null and license !=""'>
+			AND mp_c_kind like CONCAT('%',#{license},'%')
+		</if>
+
+		<!-- 가입목적-->
+		<if test='searchMpLevel != null and searchMpLevel!=""'>
+			AND mp_level = #{searchMpLevel}
+		</if>
+		<!-- 기간조회  -->
+		<if test='searchStartDay != null and searchStartDay !=""'>
+			<if test='searchEndDay != null and searchEndDay !=""'>
+			AND Left(mp_f_date,10) between #{searchStartDay} AND #{searchEndDay}
+			</if>
+		</if>
+		<!-- 종료예정 -->
+		<if test='searchSoon != null and searchSoon!=""'>
+		AND mp_level!='무료' 
+		AND DATEDIFF(FROM_UNIXTIME(mp_end_time),sysdate()) between 0 and #{searchSoon}
+		</if>
+		<!--검색어조회  -->
+		<if test='searchType != null  and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "mp_id"'>
+				AND mp_id = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_c_name"'>
+				AND mp_c_name LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "mp_president"'>
+				AND mp_president = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_president_hp"'>
+				AND mp_president_hp = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_busy_num"'>
+				AND mp_busy_num = replace(#{searchKeyword},'-','')
+				</when>
+				<when test='searchType == "mp_bidin_manager"'>
+				AND mp_bidin_manager = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_c_kind_type"'>
+				AND mp_c_kind_type = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_manager_tel"'>
+				AND mp_manager_tel = #{searchKeyword}
+				</when>
+				<when test='searchType == "mp_manager_fax"'>
+				AND mp_manager_fax = #{searchKeyword}
+				</when>
+			</choose>
+		</if>
+		<!-- 재가입업체-->
+		<if test='reCheck == "Y"'>
+			AND re_join = #{reCheck}
+		</if>
+		
+	</sql>
+	<!-- 조회조건에 맞는 고객목록조회 -->
+	<select id="getReportList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Member.getClientList] */
+		SELECT *
+		  FROM BP_member_public_report
+		  WHERE report_cd=#{report_cd}
+		  <if test='(report_cd=="D" or report_cd=="W") and searchStartDay!=null and searchStartDay!="" and searchEndDay!=null and searchEndDay!=""'>
+		  and date_format(report_dt,'%Y-%m-%d') between #{searchStartDay} and #{searchEndDay}
+		  </if>
+		  <if test='report_cd=="M" and searchMonth!=null and searchMonth!=""'>
+		  and date_format(report_dt,'%Y-%m') between #{searchMonth} and #{searchMonth}
+		  </if>
+		  <if test='report_cd=="Y" and searchYear!=null and searchYear!=""'>
+		  and date_format(report_dt,'%Y') between #{searchYear} and #{searchYear}
+		  </if>
+		  <if test='searchSalesManagerIdx!=null and searchSalesManagerIdx!=""'>
+		  and mp_bidin_manager_idx = #{searchSalesManagerIdx}
+		  </if>
+		   <if test='excelYn != "Y" '>
+		   <if test='countYN != null and countYN == ""'>
+	       LIMIT #{limitFirst}, #{recordCountPerPage}
+	       </if>
+       </if>
+	</select>
+	
+	<!-- 영업부 콜 통계 목록 -->
+	<select id="getCallList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Report.getCallList] */
+		SELECT a.*, b.name,b.Tel
+		  FROM BP_member_call a, admin_staff b
+		  where a.mp_bidin_manager_idx = b.idx
+		  <if test='searchStartDay!=null and searchStartDay!="" and searchEndDay!=null and searchEndDay!=""'>
+		  and a.report_dt between #{searchStartDay} and #{searchEndDay}
+		  </if>
+		  <if test='saveDay!=null and saveDay!="" and saveDay!=null and saveDay!=""'>
+		  and a.report_dt = #{saveDay}
+		  </if>
+		 order by a.report_dt desc, b.branch_number, b.name 
+		 
+	</select>
+	<!-- 고객상세보기 -->
+	<select id="getClient" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Member.getClient] */
+		SELECT mp_num as mpNum
+			     , mp_id as mpId
+			     , mp_pw as mpPw
+			     , mp_c_name as mpCName
+			     , mp_president as mpPresident
+			     , t2.sido
+			     , t2.gugun
+			     , b.name as salesManager
+			     , mp_bidin_manager_idx
+			     , mp_c_kind_type as mpCKindType
+			     , mp_c_kind
+			     , mp_manager_tel as telephone
+			     , mp_manager_fax
+			     , mp_f_date as fDate
+			     , from_unixtime( mp_end_time, '%Y-%m-%d') as mp_end_time
+			     , TO_DAYS(from_unixtime( mp_end_time, '%Y%m%d'))-TO_DAYS(now()) as dday
+			     , from_unixtime( mp_l_login, '%Y-%m-%d') as mp_l_login
+			     , mp_login_num as mp_login_num
+			     , mp_stat as mp_stat
+			     , mp_member_type as mp_member_type
+			     , mp_admin_memo as mp_admin_memo
+			     , mp_level_detail as mp_level_detail
+			     , (select name from admin_staff where  Idx = (select Admin_Idx from My_Analyze_Company as a where a.Member_Number = T1.mp_num ) )as bidinManager
+			     ,mp_busy_num
+			     ,mp_zipcode
+				 ,mp_addr1
+				 ,mp_addr2
+				 ,mp_bus_zipcode
+				 ,mp_bus_addr1
+				 ,mp_bus_addr2
+				 ,mp_per_zipcode
+				 ,mp_per_addr1
+				 ,mp_per_addr2
+				 ,mp_president_hp
+				 ,mp_manager_name
+				 ,mp_manager_email
+				 ,mp_pay
+				 ,mp_manager_hp
+				 ,mp_p_tel
+				 ,mp_ask_ser
+				 ,mp_level
+				 ,mp_g2b
+				 ,mp_receive_fax
+				 ,mp_receive_mail
+				 ,admin_email
+				 ,president_sms
+				 ,mp_receive_sms
+		   FROM BP_member_public_new T1
+		   		LEFT JOIN admin_staff b on (b.idx = T1.mp_bidin_manager_idx)  
+		   		LEFT JOIN BP_analyze_service t2  on (t2.member_idx = T1.mp_id)  
+		   WHERE mp_num = #{mpNum}
+	</select>
+	<!-- 실적정보  -->
+	<select id="getSiljukList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Member.getSiljukList] */
+		SELECT idx
+		     ,mp_idx
+		     ,ltype
+		     ,lname
+		     ,siljuk
+		     ,jodal
+		     ,jibang
+		     ,sigongNungRuk
+		     ,license_date
+		     ,corp_date
+		     ,Number
+		     ,Part
+		     ,Category
+		     ,LicenseName
+		     ,Code
+		     ,grpno 
+		  FROM BP_analyze_company_info a 
+		   JOIN TLicenseInfo b 
+		       ON (
+		           a.ltype = b.Part 
+		           AND a.lname=b.Code
+		       ) 
+		 WHERE a.mp_idx= #{mpNum}
+ 	</select>
+ 	
+ 	<!-- 메모등록 -->
+ 	<insert id="insertMemo" parameterType="paramMap">
+	/* [SQLID: Member.insertMemo] */
+		INSERT INTO bp_member_memo
+		(
+		    idx
+		    , mp_num
+		    , memo_type
+		    , memo
+		    , regist_date
+		    , staff_nm
+		)
+		VALUES
+		(
+		    #{adminIdx}
+		    , #{mpNum}
+		    , #{memoType}
+		    , #{memo}
+		    ,sysdate()
+		    , #{staffNm}
+		);
+ 	</insert>
+ 	
+ 	<delete id="deleteCall" parameterType="paramMap">
+	/* [SQLID: Report.deleteCall] */
+ 		DELETE FROM BP_member_call 
+ 		WHERE mp_bidin_manager_idx = #{mp_bidin_manager_idx}
+          AND report_dt = #{saveDay}
+ 	</delete>
+ 	
+ 	<!-- 콜 등록 -->
+ 	<insert id="callInsert" parameterType="paramMap">
+	/* [SQLID: Report.callInsert] */
+		INSERT INTO BP_member_call
+		(
+		     mp_bidin_manager_idx
+		    , report_dt
+		    , count1
+		    , count2
+		    , count3
+		    , count4
+		    , count5
+		)
+		VALUES
+		(
+		    #{mp_bidin_manager_idx}
+		    , #{saveDay}
+		    , #{count1}
+		    , #{count2}
+		    , #{count3}
+		    , #{count4}
+		    , #{count5}
+		)
+ 	</insert>
+ 	 	
+ 	<!-- 업체메모조회 -->
+ 	<select id="getMemoList" parameterType="paramMap" resultType="camelDataMap">
+	/* [SQLID: Member.getMemoList] */
+		select 
+			seq,
+			T1.idx,
+			staff_nm as name,
+			mp_num,
+			memo_type,
+			memo,
+			DATE_FORMAT(regist_date, '%Y-%m-%d') regist_date,
+			regist_date order_dt
+		from bp_member_memo T1
+		where T1.mp_num = #{mpNum}
+	   <if test='searchAdminIdx != null and searchAdminIdx != ""'>
+	     AND T1.idx = #{searchAdminIdx}
+	   </if>
+	   <if test='memoType != null and memoType != ""'>
+	     AND T1.memo_type = #{memoType}
+	   </if>
+	   order by order_dt desc
+ 	</select>
+ 	
+ 	<!-- 메모삭제  -->
+ 	<delete id="deleteMemo" parameterType="paramMap">
+	/* [SQLID: Member.deleteMemo] */
+ 		DELETE FROM bp_member_memo WHERE seq = #{seq}
+ 	</delete>
+ 	
+ 	<!-- 메모전체삭제  -->
+ 	<delete id="deleteMemoByMpNum" parameterType="paramMap">
+	/* [SQLID: Member.deleteMemoByMpNum] */
+ 		DELETE FROM bp_member_memo WHERE mp_num = #{mpNum}
+ 	</delete>
+ 	
+ 	<!-- 전화번호 조회 -->
+ 	<select id="getPhoneList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Member.getPhoneList] */
+        SELECT mp_phone_idx
+             , mp_num
+             , phone_number
+             , phone_desc
+             , staff_nm AS name
+             , DATE_FORMAT(regist_date, '%Y-%m-%d') regist_date
+          FROM BP_member_phone
+         WHERE mp_num = #{mpNum } 
+         ORDER BY mp_phone_idx ASC
+ 	</select>
+
+ 	<!-- 전화번호 등록 -->
+ 	<insert id="insertPhone" parameterType="paramMap">
+		/* [SQLID: Member.insertPhone] */
+        INSERT INTO BP_member_phone
+        (
+            mp_num
+            , phone_number
+            , phone_desc
+            , regist_date
+            , staff_nm
+        )
+        VALUES
+        (
+            #{mpNum }
+            , #{phoneNumber }
+            , #{phoneDesc }
+            , SYSDATE()
+            , #{staffNm }
+        )
+ 	</insert>
+
+ 	<!-- 전화번호 수정 -->
+ 	<update id="updatePhone" parameterType="paramMap">
+		/* [SQLID: Member.updatePhone] */
+        UPDATE BP_member_phone
+           SET phone_number = #{phoneNumber }
+             , phone_desc = #{phoneDesc }
+             , staff_nm = #{staffNm }
+         WHERE mp_phone_idx = #{mpPhoneIdx }
+ 	</update>
+ 	
+ 	<!-- 전화번호 삭제  -->
+ 	<delete id="deletePhone" parameterType="paramMap">
+		/* [SQLID: Member.deletePhone] */
+        DELETE FROM BP_member_phone
+         WHERE mp_phone_idx = #{mpPhoneIdx }
+ 	</delete>
+ 	
+ 	<!--  고객정보수정-->
+ 	<update id="updateClient" parameterType="paramMap">
+	/* [SQLID: Member.updateClient] */
+ 		UPDATE BP_member_public_new
+ 		   SET mp_id		 = #{mp_id}           
+				,mp_pw		 = #{mp_pw}          
+				,mp_f_date	 = #{mp_f_date}
+				<if test='mp_end_time !=null and mp_end_time!=""'>     
+				,mp_end_time	 = unix_timestamp(#{mp_end_time})
+				</if>
+				,mp_c_name	 = #{mp_c_name}       
+				,mp_busy_num	 = replace(#{mp_busy_num},'-','')     
+				,mp_busy_num2	 = replace(#{mp_busy_num},'-','')     
+				,mp_president	 = #{mp_president}    
+				,mp_president_hp = #{mp_president_hp} 
+				,mp_p_tel	 = #{mp_p_tel}        
+				,mp_bus_zipcode	 = #{mp_bus_zipcode}  
+				,mp_bus_addr1	 = #{mp_bus_addr1}    
+				,mp_bus_addr2	 = #{mp_bus_addr2}    
+				,mp_per_zipcode	 = #{mp_per_zipcode}      
+				,mp_per_addr1	 = #{mp_per_addr1}        
+				,mp_per_addr2	 = #{mp_per_addr2}
+				,mp_manager_name = #{mp_manager_name} 
+				,mp_manager_tel	 = #{mp_manager_tel}  
+				,mp_manager_hp	 = #{mp_manager_hp}   
+				,mp_manager_email= #{mp_manager_email}
+				,mp_manager_fax	 = #{mp_manager_fax}  
+				,mp_c_kind_type	 = #{mp_c_kind_type}  
+				,mp_c_kind	 = #{mp_c_kind}       
+				<if test='mp_bidin_manager_idx !=null and mp_bidin_manager_idx!=""'>
+				,mp_bidin_manager_idx= #{mp_bidin_manager_idx}
+				</if>
+				,mp_pay		 = #{mp_pay}          
+				,mp_stat	 = #{mp_stat}         
+				,mp_level	 = #{mp_level}        
+				,mp_ask_ser	 = #{mp_ask_ser}      
+				,mp_g2b		 = #{mp_g2b}          
+				,president_sms	 = #{president_sms}   
+				,mp_receive_sms	 = #{mp_receive_sms}       
+				,mp_level_detail = #{mp_level_detail} 
+				,re_join = #{reJoin}
+				,hst_cd = #{hstCd}
+				,hst_dt = now()
+		 WHERE mp_num = #{mpNum}
+ 	</update>
+ 	
+ 	<!-- 고객정보 수정시 지역,관내 수정 -->
+ 	<update id="updateClientSido" parameterType="paramMap">
+	/* [SQLID: Member.updateClientSido] */
+		UPDATE BP_analyze_service
+		SET sido=#{sido},gugun=#{gugun}
+		WHERE member_idx = #{mp_id}
+ 	</update>
+ 	
+ 	<!-- 고객정보 지역,관내 등록 -->
+ 	<insert id="insertClientSido"  parameterType="paramMap">
+ 	/* [SQLID: Member.insertClientSido] */
+ 		INSERT INTO BP_analyze_service (member_idx,sido,gugun,reg_date)
+ 								VALUES (#{mp_id},#{sido},#{gugun},unix_timestamp())
+ 	</insert>
+ 	
+ 	<!-- 지역별 회원사 counting  -->
+ 	<select id="getClientListBySido" parameterType="paramMap" resultType="camelDataMap">
+ 	/* [SQLID: Member.getClientListBySido] */
+		SELECT sido, COUNT(*) sidoCount
+		FROM BP_member_public_new T1, BP_analyze_service T2
+		WHERE T1.mp_id = T2.member_idx
+          AND T1.mp_ask_ser = 'ser_bidin'
+          AND T1.mp_stat = 'Prog'
+          <if test='idx != null and idx !=""'>
+          AND ( EXISTS ( SELECT 1 
+         		            FROM My_Analyze_Company ac 
+         		           WHERE ac.Member_Number = T1.mp_num
+         		             AND ac.Admin_Idx =  #{idx}  )
+         			
+         	    OR  T1.mp_bidin_manager_idx =  #{idx}
+         	  )    
+           </if>
+		GROUP BY sido 	
+ 	</select>
+ 	
+ 	<!-- 지역별 회원사 상세  -->
+ 	<select id="getClientDetailBySido" parameterType="paramMap" resultType="camelDataMap">
+ 	/* [SQLID: Member.getClientDetailBySido] */
+		SELECT T1.mp_id
+		     , T1.mp_pw
+		     , T1.mp_num
+		     , T1.mp_c_name
+		     , T1.mp_f_date
+		     , FN_BIDIN_MANAGER_NM(T1.mp_num) bidInManagerNm
+		     , FN_SALES_MANAGER_NM(T1.mp_num) salesManagerNm
+		     , T2.gugun
+		     ,(SELECT COUNT(*) FROM BP_bid_nakchal WHERE BP_bid_nakchal.mp_num = T1.mp_num) AS nakchalCnt 
+		  FROM BP_member_public_new T1
+		     , BP_analyze_service T2 
+		 WHERE T1.mp_id = T2.member_idx 
+		   AND T2.sido = #{searchSido} 	
+           AND T1.mp_ask_ser = 'ser_bidin'
+           AND T1.mp_stat = 'Prog'
+          <if test='idx != null and idx !=""'>
+          AND ( EXISTS ( SELECT 1 
+         		            FROM My_Analyze_Company ac 
+         		           WHERE ac.Member_Number = T1.mp_num
+         		             AND ac.Admin_Idx =  #{idx}  )
+         			
+         	    OR  T1.mp_bidin_manager_idx =  #{idx}
+         	  )    
+           </if>
+ 	</select>
+ 	
+ 	<!-- 면허별 회원사 counting  -->
+ 	<select id="getClientListByLicenseCategory"  parameterType="paramMap" resultType="camelDataMap">
+ 	/* [SQLID: Member.getClientListByLicenseCategory] */
+		SELECT Category ,COUNT(*) memberCount
+		  FROM 
+		       (SELECT Category 
+		            , b.mp_num 
+		         FROM BP_analyze_company_info a 
+		            , BP_member_public_new b 
+		            , TLicenseInfo c 
+		        WHERE a.mp_idx = b.mp_num 
+		              AND ltype = #{ltype}
+		              AND b.mp_ask_ser = 'ser_bidin' 
+		              AND b.mp_stat = 'Prog' 
+		              AND ltype = Part 
+		              AND CODE = lname  
+			          <if test='idx != null and idx !=""'>
+			          AND ( EXISTS ( SELECT 1 
+			         		            FROM My_Analyze_Company ac 
+			         		           WHERE ac.Member_Number = b.mp_num
+			         		             AND ac.Admin_Idx =  #{idx}  )
+			         			
+			         	    OR  b.mp_bidin_manager_idx =  #{idx}
+			          )    
+			         </if>
+		        GROUP BY Category , b.mp_num 
+		       ) AS tot 
+		 GROUP BY Category
+ 	</select>
+ 	
+	<!-- 면허별 회원사 목록  -->
+ 	<select id="getClientDetailByLicenseCategory"  parameterType="paramMap" resultType="camelDataMap">
+ 	/* [SQLID: Member.getClientDetailByLicenseCategory] */
+		SELECT  T1.mp_id
+			     , T1.mp_pw
+			     , T1.mp_num
+			     , T1.mp_c_name
+			     , T1.mp_f_date
+			     , FN_BIDIN_MANAGER_NM(T1.mp_num) bidInManagerNm
+			     , FN_SALES_MANAGER_NM(T1.mp_num) salesManagerNm
+			     , T2.Category
+			     ,(SELECT COUNT(*) FROM BP_bid_nakchal WHERE BP_bid_nakchal.mp_num = T1.mp_num) AS nakchalCnt 
+			     ,T4.sido
+		FROM ( SELECT mp_idx ,ltype, lname 
+			   FROM BP_analyze_company_info  
+			   WHERE   ltype = #{ltype}
+			   GROUP BY  mp_idx ,ltype, lname ) as T3
+		       , TLicenseInfo T2
+		       , BP_member_public_new T1
+		       , BP_analyze_service T4
+		WHERE T3.ltype = T2.Part
+		  AND T3.lname = T2.Code
+		  AND T3.mp_idx = T1.mp_num
+		  AND T1.mp_id = T4.member_idx 
+           AND T1.mp_ask_ser = 'ser_bidin'
+           AND T1.mp_stat = 'Prog'
+		  AND T2.Category = #{searchCategery}
+          <if test='idx != null and idx !=""'>
+          AND ( EXISTS ( SELECT 1 
+         		            FROM My_Analyze_Company ac 
+         		           WHERE ac.Member_Number = T1.mp_num
+         		             AND ac.Admin_Idx =  #{idx}  )
+         			
+         	    OR  T1.mp_bidin_manager_idx =  #{idx}
+         	  )    
+           </if>
+ 	 
+ 	</select>
+ 	
+ 	<update id="modifyCompanyType" parameterType="paramMap">
+	/* [SQLID: Member.modifyCompanyType] */
+ 		UPDATE BP_member_public_new
+ 		   SET construction_company_type = #{companyType}           
+		 WHERE mp_num = #{mpNum}
+ 	</update>
+ 	
+ 	<!-- 집계용 임시 데이터 삭제  매월 1번 배치 작업-->
+ 	<delete id="delete_3month">
+ 	/* [SQLID: Member.delete_3month] */
+ 		TRUNCATE 3month
+ 	</delete>
+ 	<!-- 집계용 rank_List 삭제 -->
+ 	<delete id="delete_3month_rankList">
+ 	/* [SQLID: Member.delete_3month_rankList] */
+ 		TRUNCATE TJoin_Bid_Con_3month
+ 	</delete>
+ 	<!-- 집계된 투찰내역 삭제 -->
+  	<delete id="delete_bid_count">
+ 	/* [SQLID: Member.delete_bid_count] */
+ 		TRUNCATE BP_Bid_Status
+ 	</delete>
+ 	
+ 	
+ 	<!-- insert temp  : 해당기간의 데이터를 생성한다.-->
+ 	<insert id="insert_3month"  parameterType="paramMap">
+		insert into 3month
+		(
+		 SELECT mb_user_num as mpNum, t.mp_busy_num2 as mpBusyNum,  noticeNumber, openBidTime
+		  FROM BP_mybox mb ,  TNoticeBase_Con tn , BP_member_public_new t
+		 WHERE mb_price != '0' 
+		   AND mb_price != ''
+		   AND mb.KeyBaseTable = tn.Number   
+		   AND tn.isResult = 'Y'
+		   AND tn.Grade = 0
+		   AND tn.NoticeType != '2'
+		   and t.mp_num = mb.mb_user_num 
+		   AND OpenBidTime  BETWEEN #{startTimeInfo3m}  AND #{endTimeInfo}
+		   GROUP BY mb_user_num ,  t.mp_busy_num2,  NoticeNumber  ORDER BY NULL 
+		) 	
+	</insert>
+ 	<!-- 집계용 rank_List 생성 -->
+ 	<insert id="insert_3month_rankList"  parameterType="paramMap">
+		insert into TJoin_Bid_Con_3month
+		
+		 SELECT Notice_Number, Rank_List
+		  FROM  ( select NoticeNumber FROM 3month group by NoticeNumber ) as  tn , TJoin_Bid_Con jb
+		 WHERE tn.NoticeNumber = jb.Notice_Number
+	</insert>
+  	
+   	<!-- 해당기간의 총 투찰수 등록 -->
+  	<insert id="insert_bid_count" parameterType="paramMap">
+	/* [SQLID: Member.get_bid_count] */
+		insert into BP_Bid_Status
+	    
+    	SELECT mpNum 
+		        , sum(7dayBidCount) 7dayBidCount 
+		        , sum(3monthBidCount) 3monthBidCount 
+		        , FN_COUNT_JOIN_BID(mpBusyNum,#{startTimeInfo7d},#{endTimeInfo}) as 7dayJoinCount
+		        , FN_COUNT_JOIN_BID(mpBusyNum,#{startTimeInfo3m},#{endTimeInfo}) as 3monthJoinCount
+		  FROM (
+					SELECT mpNum, mpBusyNum ,COUNT(*) 3monthBidCount , 0 as 7dayBidCount
+					FROM  3month
+					WHERE OpenBidTime  BETWEEN #{startTimeInfo3m}  AND #{endTimeInfo}
+				    GROUP BY mpNum,mpBusyNum
+ 		  UNION 
+					SELECT mpNum, mpBusyNum ,0 , COUNT(*) 7dayBidCount 
+					FROM  3month
+					WHERE OpenBidTime  BETWEEN #{startTimeInfo7d}  AND #{endTimeInfo}
+				    GROUP BY mpNum,mpBusyNum
+                ) AS TOTAL
+		GROUP BY mpNum,mpBusyNum                
+       	<!-- 
+		SELECT mp_num as mpNum , mp_busy_num2 as mpBusyNum , sum(3monthBidCount) 3monthBidCount , sum(7dayBidCount) 7dayBidCount
+		  FROM (
+		  		
+		  		SELECT t.mp_num   ,mp_busy_num2 ,  3monthBidCount  , 0 as 7dayBidCount  
+		         FROM BP_member_public_new t 
+		          LEFT OUTER JOIN (
+									SELECT  mb_user_num, COUNT(*) 3monthBidCount 
+									FROM ( SELECT mb_user_num , NoticeNumber
+											  FROM BP_mybox mb ,  TNoticeBase_Con tn
+											 WHERE mb_price != '0' 
+											   AND mb_price != ''
+											   AND mb_price IS NOT NULL
+											   AND mb.KeyBaseTable = tn.Number   
+											   AND tn.isResult = 'Y'
+											   AND tn.Grade = 0
+											   AND tn.NoticeType != '2'
+											   AND OpenBidTime  BETWEEN #{startTimeInfo3m}  AND #{endTimeInfo}
+											   GROUP BY mb_user_num , NoticeNumber  ORDER BY NULL  ) tot
+							               GROUP BY mb_user_num   
+						               ) a   ON t.mp_num = a.mb_user_num  
+			   WHERE t.mp_stat = 'Prog'
+
+			   UNION 
+					 
+		  		SELECT t.mp_num   ,mp_busy_num2,  0 as 3monthBidCount  ,  7dayBidCount  
+		         FROM BP_member_public_new t 
+		          LEFT OUTER JOIN (
+									SELECT  mb_user_num, COUNT(*) 7dayBidCount 
+									FROM ( SELECT mb_user_num , NoticeNumber
+											  FROM BP_mybox mb ,  TNoticeBase_Con tn
+											 WHERE mb_price != '0' 
+											   AND mb_price != ''
+											   AND mb_price IS NOT NULL
+											   AND mb.KeyBaseTable = tn.Number   
+											   AND tn.isResult = 'Y'
+											   AND tn.Grade = 0
+											   AND tn.NoticeType != '2'
+											   AND OpenBidTime  BETWEEN #{startTimeInfo7d}  AND #{endTimeInfo}
+											   GROUP BY mb_user_num , NoticeNumber  ORDER BY NULL  ) tot
+							               GROUP BY mb_user_num   
+						               ) a   ON t.mp_num = a.mb_user_num  
+			   WHERE t.mp_stat = 'Prog'
+		  ) TOTAL
+	 	GROUP BY mp_num , mp_busy_num2 ORDER BY NULL	
+	 	 -->    	
+ 	</insert>
+ 	
+ 	<select id="checkMyCompany" parameterType="paramMap" resultType="camelDataMap">
+ 	/* [SQLID: Member.checkMyCompany] */
+		 SELECT mp.mp_busy_num2 as mpBusyNum
+		   FROM BP_member_public_new mp 
+		  WHERE mp.mp_c_name = #{companyName}
+		   AND mp.mp_president = #{companyCeo}
+		 ORDER BY mp_end_time DESC
+ 		LIMIT 1
+ 	</select>
+ 	
+ 	<select id="getMpNum" parameterType="paramMap" resultType="camelDataMap">
+ 	/* [SQLID: Member.getMpNum] */
+		 SELECT mp.mp_num
+		   FROM BP_member_public_new mp 
+		  WHERE mp.mp_id = #{mpId}
+		   AND mp.mp_c_name = #{mpCName}		 
+ 		LIMIT 1
+ 	</select>
+</mapper>

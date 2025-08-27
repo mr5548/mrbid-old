@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+
+	<!-- Appender, Layout 설정 -->
+	<Appenders>
+		<Console name="console" target="SYSTEM_OUT">
+			<PatternLayout pattern="%d{HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n" />
+		</Console>
+		<File name="file" fileName="/home/mrbid1/www/logs/file/sample.log" append="false">
+			<PatternLayout pattern="%d %5p [%c] %m%n"/>
+		</File>
+		<File name="point" fileName="/home/mrbid1/www/logs/file/point.log" append="true">
+			<PatternLayout pattern="%d %5p [%c] %m%n"/>
+		</File>
+		<!-- 
+		<File name="robot" fileName="/home/mrbid1/www/logs/file/robot.log" append="true">
+			<PatternLayout pattern="%d %5p [%c] %m%n"/>
+		</File>
+		 -->
+		<RollingFile name="robot" fileName="/home/mrbid1/www/logs/file/robot.log" filePattern="/home/mrbid1/www/logs/file/robot.log.%d{yyyy-MM-dd}" append="true">
+		  <PatternLayout pattern="%d %5p [%c] %m%n" />
+		  <Policies>
+		   <!-- interval(default 1)이므로 1초 간격으로 rolling 수행 --> 
+		   <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+		  </Policies>
+		</RollingFile>
+		<RollingFile name="alphab" fileName="/home/mrbid1/www/logs/file/alphab.log" filePattern="/home/mrbid1/www/logs/file/alphab.log.%d{yyyy-MM-dd}" append="true">
+		  <PatternLayout pattern="%d %5p [%c] %m%n" />
+		  <Policies>
+		   <!-- interval(default 1)이므로 1초 간격으로 rolling 수행 --> 
+		   <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+		  </Policies>
+		</RollingFile>
+		<RollingFile name="apiRobot" fileName="/home/mrbid1/www/logs/file/apiRobot.log" filePattern="/home/mrbid1/www/logs/file/apiRobot.log.%d{yyyy-MM-dd}" append="true">
+		  <PatternLayout pattern="%d %5p [%c] %m%n" />
+		  <Policies>
+		   <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+		  </Policies>
+		</RollingFile>
+		<RollingFile name="apiResultRobot" fileName="/home/mrbid1/www/logs/file/apiResultRobot.log" filePattern="/home/mrbid1/www/logs/file/apiResultRobot.log.%d{yyyy-MM-dd}" append="true">
+		  <PatternLayout pattern="%d %5p [%c] %m%n" />
+		  <Policies>
+		   <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+		  </Policies>
+		</RollingFile>
+		<RollingFile name="monitering" fileName="/home/mrbid1/www/logs/file/monitering.log" filePattern="/home/mrbid1/www/logs/file/monitering.log.%d{yyyy-MM-dd}" append="true">
+		  <PatternLayout pattern="%d %5p [%c] %m%n" />
+		  <Policies>
+		   <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+		  </Policies>
+		</RollingFile>
+	</Appenders>
+
+	<!-- Logger 설정 -->
+	<Loggers>
+	  <Logger name="kr.co.mrbid1.svc.announcement.batch.LogJobBean" level="INFO" additivity="false">
+			<AppenderRef ref="monitering" />
+		</Logger> 
+		<Logger name="kr.co.mrbid1.svc.announcement.batch.OpenAPIBaseJobBean" level="INFO" additivity="false">
+			<AppenderRef ref="apiRobot" />
+		</Logger>
+		
+		<Logger name="kr.co.mrbid1.svc.announcement.batch.OpenAPIBaseResultJobBean" level="INFO" additivity="false">
+			<AppenderRef ref="apiResultRobot" />
+		</Logger>
+		
+		<Logger name="anselm" level="error" additivity="false">
+			<AppenderRef ref="console" />
+			<AppenderRef ref="file" />
+		</Logger>
+		
+	    <Logger name="org.springframework" level="error" additivity="false">
+			<AppenderRef ref="console" />
+			<AppenderRef ref="file" />
+	    </Logger>
+		
+	    <Logger name="org.apache" level="error" additivity="false">
+			<AppenderRef ref="console" />
+			<AppenderRef ref="file" />
+	    </Logger>
+	
+		<Logger name="kr.co.mrbid1" level="error" additivity="false">
+			<AppenderRef ref="console" />
+			<AppenderRef ref="file" />
+		</Logger>
+		
+		<Logger name="kr.co.mrbid1" level="info" additivity="false">
+			<AppenderRef ref="console" />
+		</Logger>
+		
+		<Logger name="kr.co.mrbid1.svc.payment.batch.PointStatisticsJobBean" level="info" additivity="false">
+			<AppenderRef ref="point" />
+		</Logger>
+		
+		<Logger name="kr.co.mrbid1.svc.announcement.batch.NoticeBaseJobBean" level="info" additivity="false">
+			<AppenderRef ref="robot" />
+		</Logger>
+		
+		<Logger name="kr.co.mrbid1.svc.announcement.batch.MyBoxJobBean" level="info" additivity="false">
+			<AppenderRef ref="alphab" />
+		</Logger>
+		
+		<Logger name="kr.co.mrbid1.svc.announcement.service.MyBoxJobService" level="info" additivity="false">
+			<AppenderRef ref="alphab" />
+		</Logger>
+		
+		<Logger name="org.springframework.web.servlet.view" level="debug" additivity="false">
+			<AppenderRef ref="console" />
+		</Logger>
+		
+		<Root level="info">
+			<AppenderRef ref="console" />
+			<AppenderRef ref="file" />
+		</Root>
+	</Loggers>
+
+</Configuration>

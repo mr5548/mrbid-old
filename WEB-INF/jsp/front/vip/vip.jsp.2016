@@ -1,0 +1,618 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ include file="/WEB-INF/jsp/common/layout/includeCommon.jsp" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontHead.jsp" />
+	<script type="text/javascript" src="/resources/js/lib/fusioncharts/fusioncharts.js"></script>
+	<script type="text/javascript" src="/resources/js/lib/fusioncharts/themes/fusioncharts.theme.zune.js"></script>
+</head>
+<body>
+
+<div class="Layout01">
+
+	<!--[Top]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontTop.jsp" />
+	<!--[Top End]-->
+
+	<!--[Content]-->
+	<div class="vipwrap">
+		<div class="viptit">
+			<img src="${resourcePrefix}/images/vip/title_vip.png" alt="낙찰사정율 분포 조회 - VIP 고객님들만을 위한 서비스입니다." />
+		</div>
+		<!-- 검색조건 -->
+		<h2><img src="${resourcePrefix}/images/vip/title_schterm.png" alt=검색조건선택" /></h2>
+		<form name="searchForm" id="searchForm" method="post" action="/vip/vip.do">
+		<div class="termarea">
+			<div class="term">
+				<dl>
+					<dt><img src="${resourcePrefix}/images/vip/label_year.png" alt="년도" /></dt>
+					<dd class="sel">
+						<select title="선택" name="searchYear">
+							<option value="">선택</option>
+							<c:forEach begin="0" end="5" var="row" step="1">
+							<option value="${paramMap.searchYear - row}" <c:if test="${ (paramMap.searchYear - row) eq paramMap.searchYear}">selected="selected"</c:if> >${paramMap.searchYear - row}</option>
+							</c:forEach>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt><img src="${resourcePrefix}/images/vip/label_month.png" alt="월" /></dt>
+					<c:forEach begin="1" end="12" step="1" var="month">
+					<dd><a href="#" asm-data="${month}" class="btn_search_month 
+						<c:forEach items="${paramMap.searchMonth}" var="searchMonth"><c:if test="${month eq searchMonth}">on</c:if></c:forEach>">
+						${month}월
+						</a>
+					</dd>
+					</c:forEach>
+				</dl>
+				<dl>
+					<dt>&nbsp;</dt>
+					<dd class="info"><img src="${resourcePrefix}/images/vip/txt_schinfo.png" alt="반복해서 보고싶은 요일을 선택하세요. 선택하지 않으면 모든 요일이 표시됩니다." /></dd>
+				</dl>
+			</div>
+			<div class="termbtn">
+				<input type="hidden" name="viewType" value="${ paramMap.viewType}"/>
+				<a href="#" class="btn_go_search"><img src="${resourcePrefix}/images/vip/btn_search.png" alt="검색"  title="검색" class="imgbtn"/></a>
+			</div>
+		</div>
+		</form>
+		<!--// 검색조건 -->
+		<hr class="viphr" />
+		<!-- 검색결과 -->
+		<h2><img src="${resourcePrefix}/images/vip/tit_schresult.png" alt=검색결과" /></h2>
+		<div class="rlt_wrap">
+			<!-- 낙찰사정율 순위 -->
+			<div class="rlt_rank">
+				<!-- tit -->
+				<div class="titarea">
+					<h3><img src="${resourcePrefix}/images/vip/tit_rank.png" alt="낙찰사정율 순위" /></h3>
+					<span class="floatR">검색기준 : ${paramMap.searchYear}년 </span>
+				</div>
+				<!--// tit -->
+				  
+				<div class="rlt_rankbox">
+					<div class="rlt_box">
+						<div class="rbox">
+						<c:forEach items="${top50List}" var="row" varStatus="status">
+						<c:if test="${status.count == 1}">
+							<p>1순위</p>
+							<strong>${row.average}</strong>
+							<span>가장 많이 나온 사정율</span>
+						</c:if>
+						</c:forEach>
+						</div>
+						<div id="rankList" >
+						<%-- 3순위 그래프영역 --%>
+						</div>
+						<div id="more_rankList" class="more_hidden">
+						<%-- 50순위 그래프영역 --%>
+						</div>
+					</div>
+					
+					<p class="more"><a href="#" class="more_50"><img src="${resourcePrefix}/images/vip/btn_more.png" alt="순위 더보기" class="more_src" /></a></p>
+				</div>
+			</div>
+			<!--// 낙찰사정율 순위 -->
+			
+			<!-- 상세 내역보기 -->
+			<div class="rlt_view">
+				<!-- tit -->
+				<div class="titarea">
+					<h3><img src="${resourcePrefix}/images/vip/tit_view.png" alt="상세내역보기" /></h3>
+					<p class="floatR">
+						<label><img src="${resourcePrefix}/images/vip/tit_sort.png" alt="보기형식" /></label>
+						<span><a href="#" class="btn_view_type" asm-data="list"><img src="${resourcePrefix}/images/vip/radio.png" alt="미선택" class="rdo_list"/></a> <img src="${resourcePrefix}/images/vip/txt_list.png" alt="리스트로보기" /></span>
+						<span><a href="#" class="btn_view_type" asm-data="graph"><img src="${resourcePrefix}/images/vip/radio_chx.png" alt="선택" class="rdo_graph"/></a> <img src="${resourcePrefix}/images/vip/txt_graph.png" alt="그래프로보기" /></span>
+					</p>
+				</div>
+				<!--// tit -->
+				
+				<div class="rlt_viewbox">
+					<!-- 년도,월선택 
+					<div class="datediv">
+						<ul class="dateul">
+							<li><img src="${resourcePrefix}/images/vip/btn_prev.png" alt="이전" /></li>
+							<li class="datetxt">2015년 3월</li>
+							<li><img src="${resourcePrefix}/images/vip/btn_next.png" alt="다음" /></li>
+						</ul>
+					</div>-->
+					<!--// 년도,월선택 -->
+					
+					<!-- Case01 그래프 -->
+					<div id="graph_view">
+					<div class="sortdiv">
+						<ul class="solrul">
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 1}">on</c:if>" asm-data="1">첫째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 2}">on</c:if>" asm-data="2">둘째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 3}">on</c:if>" asm-data="3">셋째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 4}">on</c:if>" asm-data="4">넷째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 5}">on</c:if>" asm-data="5">다섯째주</a></li>
+							<li class="last"><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 6}">on</c:if>" asm-data="6">여섯째주</a></li>
+						</ul>
+					</div>
+					
+					<div  id="chartContainersources_xt_docs_tag_data_xt_attr_msline998">
+<script>
+
+	FusionCharts.ready(function (FusionCharts) {
+   
+	var mychart = new FusionCharts({
+		    type: 'scatter',
+		    renderAt: 'chart-container',
+		    width: '840',
+		    height: '350',
+		    dataFormat: 'json',
+		    dataSource: {
+    	   "chart": {
+    		   		"palette":"1",
+    		      "caption": "요일별 낙찰사정률 분포",
+    		      "baseFont": "Helvetica Neue,Arial",
+    		      "captionFontSize": "14",
+    		      "subcaptionFontSize": "14",
+    		      "subcaptionFontBold": "0",
+    		      "yAxisName": "빈도수",
+    		      "xAxisName": "평균사정률",
+    		      "xAxisMinValue": "99",
+    		      "xAxisMaxValue": "101",
+    		      "yNumberSuffix": "회",
+    		      "showBorder": "0",
+    		      "paletteColors": "#0075c2,#1aaf5d,#f2c500,#666666,#ff6c00",
+    		      "divlineThickness": "1",
+    		      "divLineDashed": "1",
+    		      "divLineDashLen": "1",
+    		      "xAxisValueDecimals":"5",
+    		      "labelDisplay" : 'ROTATE'
+        			},
+        		"categories": [
+                       {
+                          "verticalLineDashed": "1",
+                          "verticalLineDashLen": "1",
+                          "verticalLineDashGap": "1",
+                          "verticalLineThickness": "1",
+                          "verticalLineColor": "666666",
+                          "category": [
+                         
+                                        <c:forEach begin="0" end="40" var="row" varStatus="status">
+                                        {
+                                        	"x": "${99+row*0.05}",
+                                        	"label":"${99+row*0.05}",
+                                        	"showverticalline": "1"
+                                        }
+                                        <c:if test="${not status.last}">,</c:if>
+                                        </c:forEach>
+                          
+                          ]
+                       }
+                    ],
+                    "dataset": [
+                                {
+                                   "seriesname": "월요일(클릭하세요)",
+                                   
+                                   "data": [
+                            				<c:forEach items="${weekDayList}" var="row" varStatus="status">
+                                            {
+                                                "x": "${row.weekDay0}",
+                                                "y": "${row.weekDay0Cnt}",
+                                                "toolText":"월요일 ${row.weekDay0} ${row.weekDay0Cnt}번"
+                                             }
+                                            <c:if test="${not status.last}">,</c:if>
+                        					</c:forEach>
+
+                                   ]
+                                }
+								,
+	                               {
+	                                   "seriesname": "화요일(클릭하세요)",
+	                                   
+	                                   "data": [
+	                            				<c:forEach items="${weekDayList}" var="row" varStatus="status">
+	                                            {
+	                                                "x": "${row.weekDay1}",
+	                                                "y": "${row.weekDay1Cnt}",
+		                                            "toolText":"수요일 ${row.weekDay1} ${row.weekDay1Cnt}번"
+	                                             }
+	                                            <c:if test="${not status.last}">,</c:if>
+	                        					</c:forEach>
+
+	                                   ]
+	                                }
+								,
+	                               {
+	                                   "seriesname": "수요일(클릭하세요)",
+	                                   
+	                                   "data": [
+	                            				<c:forEach items="${weekDayList}" var="row" varStatus="status">
+	                                            {
+	                                                "x": "${row.weekDay2}",
+	                                                "y": "${row.weekDay2Cnt}",
+	                                                "toolText":"수요일 ${row.weekDay2} ${row.weekDay2Cnt}번"
+	                                             }
+	                                            <c:if test="${not status.last}">,</c:if>
+	                        					</c:forEach>
+
+	                                   ]
+	                                }
+								,
+	                               {
+	                                   "seriesname": "목요일(클릭하세요)",
+	                                   
+	                                   "data": [
+	                            				<c:forEach items="${weekDayList}" var="row" varStatus="status">
+	                                            {
+	                                                "x": "${row.weekDay3}",
+	                                                "y": "${row.weekDay3Cnt}"
+	                                             }
+	                                            <c:if test="${not status.last}">,</c:if>
+	                        					</c:forEach>
+
+	                                   ]
+	                                }
+								,
+	                               {
+	                                   "seriesname": "금요일(클릭하세요)",
+	                                   
+	                                   "data": [
+	                            				<c:forEach items="${weekDayList}" var="row" varStatus="status">
+	                                            {
+	                                                "x": "${row.weekDay4}",
+	                                                "y": "${row.weekDay4Cnt}"
+	                                             }
+	                                            <c:if test="${not status.last}">,</c:if>
+	                        					</c:forEach>
+
+	                                   ]
+	                                }
+					]
+			   	}
+		    ,// Attach event handlers
+		    "events": {
+		        // Attach to beforeInitialize
+		        "renderComplete": function () {
+		        	<c:if test="${paramMap.viewType eq 'list'}">
+		        	$('#graph_view').hide();
+		        	$('#list_view').show();
+		        	$('.rdo_list').attr('src','${resourcePrefix}/images/vip/radio_chx.png');
+		        	$('.rdo_graph').attr('src','${resourcePrefix}/images/vip/radio.png');
+		        	</c:if>
+		        }
+		    }
+		 });
+
+            // Render the chart
+          mychart.render('chartContainersources_xt_docs_tag_data_xt_attr_msline998');
+      });
+
+ </script>    				</div>
+					</div>
+					<!--// Case01 그래프 -->
+					
+					<!-- Case02 요일별목록 테이블 -->
+					<div id="list_view">
+					<div class="sortdiv">
+						<ul class="solrul">
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 1}">on</c:if>" asm-data="1">첫째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 2}">on</c:if>" asm-data="2">둘째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 3}">on</c:if>" asm-data="3">셋째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 4}">on</c:if>" asm-data="4">넷째주</a></li>
+							<li><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 5}">on</c:if>" asm-data="5">다섯째주</a></li>
+							<li class="last"><a href="#" class="btn_search_weekofmonth <c:if test="${paramMap.searchWeekOfmonth eq 6}">on</c:if>" asm-data="6">여섯째주</a></li>
+						</ul>
+					</div>
+					
+					<table summary="요일별목록" class="tbList">
+						<colgroup>
+							<col width="" />
+							<col width="18.5%" />
+							<col width="18.5%" />
+							<col width="18.5%" />
+							<col width="18.5%" />
+							<col width="18.5%" />
+						</colgroup>
+						<thead>
+							<tr>
+								<th scope="row">No</th>
+								<th scope="row">월요일</th>
+								<th scope="row">화요일</th>
+								<th scope="row">수요일</th>
+								<th scope="row">목요일</th>
+								<th scope="row">금요일</th>
+							</tr>
+						</thead>
+						<tbody>
+						<c:forEach items="${weekDayList}" var="row" varStatus="status">
+							<tr class="<c:if test="${status.count == 1}">firstr</c:if><c:if test="${status.count > 1}">num</c:if>">
+								<td class="num">${status.count}</td>
+								<td class="txt_c">${row.weekDay0}<span>(${row.weekDay0Cnt}번)</span></td>
+								<td class="txt_c">${row.weekDay1}<span>(${row.weekDay1Cnt}번)</span></td>
+								<td class="txt_c">${row.weekDay2}<span>(${row.weekDay2Cnt}번)</span></td>
+								<td class="txt_c">${row.weekDay3}<span>(${row.weekDay3Cnt}번)</span></td>
+								<td class="txt_c">${row.weekDay4}<span>(${row.weekDay4Cnt}번)</span></td>
+							</tr>
+						</c:forEach>
+						</tbody>
+					</table>
+					<!--// Case02 요일별목록 테이블 -->
+
+					</div>
+				</div>
+			</div>
+			<!--// 상세 내역보기 -->
+		</div>
+		
+		
+		<!--// 검색결과 -->
+	</div>
+	<!--[Content End]-->
+
+	<!--[Copyright]-->
+	<jsp:include page="/WEB-INF/jsp/common/layout/includeFrontFooter.jsp" />
+	<!--[Copyright end]-->
+
+</div>
+
+<!-- Script Defined -->
+<jsp:include page="/WEB-INF/jsp/common/layout/includeScript.jsp" />
+
+<script type="text/javascript">
+$(document).ready(function() {
+	FusionCharts.ready(function() {
+	    var rankChart = new FusionCharts({
+	        type: "bar2d",
+	        width: '690',
+	        height: '110',
+	        dataFormat: "json",
+	        dataSource:{
+	            "chart": {
+	                "numbersuffix": "회",
+	                "showvalues": "1",
+	                "plotgradientcolor": "",
+	                "plotborderalpha": "0",
+	                "alternatevgridalpha": "0",
+	                "divlinealpha": "0",
+	                "canvasborderalpha": "0",
+	                "bgcolor": "#363636",
+	                "basefontsize": "13",
+	                "basefontcolor": "#ffffff",
+	                "palettecolors": "#535353",
+	                "showyaxisvalues": "0",
+	                "showborder": "0",
+	                "valueFontColor": "#ffffff",
+	                "canvasBgColor":"#363636",
+	                "bgAlpha" : "100",
+	                "labelFontBold":"0"
+	                //"baseFont":"돋움체"
+	                ,"yAxisNameFontColor":"#666666"
+	               ,"chartTopMargin":"0"
+	               ,"plotSpacePercent": "27"
+	                ,"toolTipColor": "#ffffff"
+	                ,"toolTipBorderThickness": "0"
+	                ,"toolTipBgColor": "#000000"
+	                ,"toolTipBgAlpha": "80"
+	                ,"toolTipBorderRadius": "2"
+	                ,"toolTipPadding": "5"
+	            },
+	            "data": [
+<c:forEach items="${top50List}" var="row" varStatus="status" >
+<c:if test="${status.count < 4}">
+	<c:if test="${status.count != 1}">,</c:if>
+		{
+			"label":"${row.average}"
+				,"value":"${row.cnt}"
+				,"displayValue":"(${row.cnt}회)"
+	<c:choose>
+		<c:when test="${status.count == 1}">,"color":"#ceff82"</c:when>
+		<c:when test="${status.count == 2}">,"color":"#40bd9b"</c:when>
+		<c:when test="${status.count == 3}">,"color":"#136c74"</c:when>
+	</c:choose>
+		}
+</c:if>
+</c:forEach>
+	            ]
+	        }
+	        });
+	    // Render the chartrankList
+	    rankChart.render('rankList');
+	
+	    
+	    var moreRankChart = new FusionCharts({
+	        type: "bar2d",
+	        width: '690',
+	        height: '1024',
+	        dataFormat: "json",
+	        dataSource:{
+	            "chart": {
+	                "numbersuffix": "회",
+	                "showvalues": "1",
+	                "plotgradientcolor": "",
+	                "plotborderalpha": "0",
+	                "alternatevgridalpha": "0",
+	                "divlinealpha": "0",
+	                "canvasborderalpha": "0",
+	                "bgcolor": "#363636",
+	                "basefontsize": "13",
+	                "basefontcolor": "#ffffff",
+	                "palettecolors": "#2f4861",
+	                "showyaxisvalues": "0",
+	                "showborder": "0",
+	                "valueFontColor": "#ffffff",
+	                "canvasBgColor":"#363636",
+	                "bgAlpha" : "100",
+	                "labelFontBold":"0"
+	                //"baseFont":"돋움체"
+	                ,"yAxisNameFontColor":"#666666"
+	               ,"chartTopMargin":"0"
+	               ,"plotSpacePercent": "27"
+     
+	            	, "placeValuesInside": "0"
+	                ,"toolTipColor": "#ffffff"
+	                ,"toolTipBorderThickness": "0"
+	                ,"toolTipBgColor": "#000000"
+	                ,"toolTipBgAlpha": "80"
+	                ,"toolTipBorderRadius": "2"
+	                ,"toolTipPadding": "5"
+	            },
+	            "data": [
+<c:forEach items="${top50List}" var="row" varStatus="status" >
+	<c:if test="${status.count != 1}">,</c:if>
+		{
+			"label":"${row.average}"
+			,"value":"${row.cnt}"
+			,"displayValue":"(${row.cnt}회)"
+	<c:choose>
+		<c:when test="${status.count == 1}">,"color":"#ceff82"</c:when>
+		<c:when test="${status.count == 2}">,"color":"#40bd9b"</c:when>
+		<c:when test="${status.count == 3}">,"color":"#136c74"</c:when>
+	</c:choose>
+		}
+</c:forEach>
+	            ]
+	        }
+	    ,// Attach event handlers
+	    "events": {
+	        // Attach to beforeInitialize
+	        "renderComplete": function () {
+	        	$('#more_rankList').hide();
+	        }
+	    }
+	        });
+	    // Render the chartrankList
+	    moreRankChart.render('more_rankList');	    
+
+	    
+		//$('#more_rankList').toggle();
+	});
+ 
+  
+	<c:if test="${paramMap.viewType ne 'list'}">
+	$('#graph_view').show();
+	$('#list_view').hide();
+	$('.rdo_list').attr('src','${resourcePrefix}/images/vip/radio.png');
+	$('.rdo_graph').attr('src','${resourcePrefix}/images/vip/radio_chx.png');
+	</c:if>
+	
+	
+	//보기형식 바인딩
+	$('.btn_view_type').bind('click', function(e) {
+		e.preventDefault();
+		
+		var data = $(this).attr('asm-data');
+		
+		$('input[name="viewType"]').val(data);
+		
+		if(data == 'list'){
+			$('#graph_view').hide();
+			$('#list_view').show();
+			$('.rdo_list').attr('src','${resourcePrefix}/images/vip/radio_chx.png');
+			$('.rdo_graph').attr('src','${resourcePrefix}/images/vip/radio.png');
+		}else if(data == 'graph'){
+			$('#graph_view').show();
+			$('#list_view').hide();
+			$('.rdo_list').attr('src','${resourcePrefix}/images/vip/radio.png');
+			$('.rdo_graph').attr('src','${resourcePrefix}/images/vip/radio_chx.png');
+		}
+	});
+	
+	//순위 더보기 바인딩
+	$('.more_50').bind('click', function(e) {
+		e.preventDefault();
+		$('#rankList').toggle();
+		//$('#more_rankList').show();
+
+		
+		$('#more_rankList').toggle();
+		var $src = $('.more_src').attr('src');
+		var isPause = $src.indexOf('btn_more.png') != -1;
+		
+		$src = isPause  ? $src.replace('btn_more.png', 'btn_closeList.png') : $src.replace('btn_closeList.png','btn_more.png');
+		
+		$('.more_src').attr('src',$src);
+	});
+	
+	//조회 월 클리시 바인딩
+	$('.btn_search_month').bind('click', function(e) {
+		e.preventDefault();
+		//$(this).addClass("on");
+		$(this).toggleClass("on");
+	});
+	
+	//주수 클리시 바인딩 (subsorting)
+	$('.btn_search_weekofmonth').bind('click', function(e) {
+		e.preventDefault();
+		//$(this).addClass("on");
+		$('.btn_search_weekofmonth').removeClass("on");
+		$(this).toggleClass("on");
+		
+		//dynamic searmont만들기
+		var $form = $('#searchForm');
+		
+		//클릭한 월세팅
+		$('.btn_search_month').each(function(index) {
+			var data = $(this).attr('asm-data');
+			if($(this).hasClass("on")){
+				var searchMonth = $('<input type="hidden" name="searchMonth" value="'+data+'"/>');
+				$form.append(searchMonth);
+			}
+		});
+		//클릭한 주 세팅
+		$('.btn_search_weekofmonth').each(function(index) {
+			var data = $(this).attr('asm-data');
+			if($(this).hasClass("on")){
+				var weekofmonth = $('<input type="hidden" name="searchWeekOfmonth" value="'+data+'"/>');
+				$form.append(weekofmonth);
+			}
+		});
+		
+		var viewType = $('<input type="hidden" name="viewType" value="list"/>');
+		
+		$form.submit();
+		
+	});
+	
+	
+	// 검색 버튼 클릭 바인딩
+	$('.btn_go_search').bind('click', function(e) {
+		e.preventDefault();
+		//dynamic searmont만들기
+		var $form = $('#searchForm');
+		
+		$('.btn_search_month').each(function(index) {
+			var data = $(this).attr('asm-data');
+			if($(this).hasClass("on")){
+				var searchMonth = $('<input type="hidden" name="searchMonth" value="'+data+'"/>');
+				$form.append(searchMonth);
+			}
+		});
+		
+		//$form.submit();
+		
+		ASM.ajax.post('/vip/vip.do', {
+			formSelector : '#searchForm',
+			success : function(data, process) {
+				$("#tabs-1").html();
+				//$("#tabs-1").html(data);
+			}
+		});
+	});
+
+ 
+	// 엑셀 다운로드 버튼 바인딩
+	$('.btn_excel_download').bind('click', function(e) {
+		e.preventDefault();
+
+		$('#excelYn').val('Y');
+		$('#searchForm').submit();
+	});
+});
+
+function goSuccessBidList(pageIndex) {
+	$('#pageIndex').val(pageIndex);
+	$('#excelYn').val('N');
+	
+	$('#searchForm').submit();
+}
+</script>
+
+</body>
+</html>

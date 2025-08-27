@@ -1,0 +1,625 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    개찰 공고와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="SuccessBidAnnouncement">
+
+	<!--
+		개찰 공고 목록 검색조건
+		- 검색 조건 두개로 관리하기 좀 그래서 where만 조각 냅니다..
+		- list와 totalCount만 짝으로 관리할 것 입니다....
+	 -->
+	<sql id="whereSuccessBidAnnouncementList">
+		  AND isResult = 'Y'
+		<choose>
+			<when test='searchTimeType == "openBidTime"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.OpenBidTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.OpenBidTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+			<when test='searchTimeType == "closeBidTime"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.CloseBidTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.CloseBidTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+			<when test='searchTimeType == "inputTime"'>
+				<!-- 시작 기간 설정 -->
+				<if test="startTime != null">
+		              <![CDATA[
+		               AND nb.inputTime > #{startTime}
+			        ]]>
+				</if>
+				<!-- 종료 기간 설정 -->
+				<if test="endTime != null">
+		              <![CDATA[
+		               AND nb.inputTime < #{endTime}
+			        ]]>
+				</if>
+			</when>
+		</choose>
+		<!-- 개찰여부 설정 -->
+		<if test='isResult != null and isResult =="Y"'>
+		  AND isResult = #{isResult}
+		</if>
+		<!-- 검색어 설정 -->
+		<if test='searchType != null and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "noticeName"'>
+				AND nb.NoticeName LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "noticeNumber"'>
+				AND nb.NoticeNumber LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "organOrder"'>
+				AND nb.OrganOrder LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "organReal"'>
+				AND nb.OrganReal LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "basePrice"'>
+				AND nb.basePrice = #{searchKeyword}
+				</when>
+			</choose>
+		</if>
+		<!-- 관심 검색어 설정 -->
+		<if test="favoriteWordList != null and favoriteWordList.size() > 0">
+		  AND (
+		       <foreach collection="favoriteWordList" item="item" index="index" separator="OR">
+		           nb.NoticeName LIKE CONCAT('%', #{item}, '%')
+		       </foreach>
+		      )
+		</if>
+		<!-- 관심 공고 선택 -->
+		<if test="viewType != null">
+		    <choose>
+		    	<when test='viewType == "1"'>
+		          AND nb.NoticeOrgan != '1'
+		    	</when>
+		    	<when test='viewType == "2"'>
+		          AND nb.NoticeOrgan IN ('1', '2')
+		    	</when>
+		    </choose>
+		</if>
+		<!-- 입찰 필터링 - 방문제외 -->
+		<if test='noVisitBidType != null and noVisitBidType == "Y"'>
+		  AND nb.BidType != '1'
+		</if>
+		<!-- 입찰 필터링 - 현필제외 -->
+		<if test='noExplainLimit != null and noExplainLimit == "Y"'>
+		  AND nb.ExplainLimit != '1'
+		</if>
+		<!-- 입찰 필터링 - 공동도급제외 -->
+		<if test='noCoWork != null and noCoWork == "Y" and part != null and part == "0"'>
+		  AND nb.CoWorkAccept NOT IN ('분담', '이행', '가능', '의무')
+		</if>
+		<!-- 입찰 필터링 - 전자시담제외 -->
+		<if test='noComputBidType != null and noComputBidType == "Y"'>
+		  AND nb.BidType != '2'
+		</if>
+		<!-- 등급 조회 -->
+		<if test='gradeType != null and gradeType != ""'>
+		  AND nb.contractMethod = #{gradeType}
+		</if>
+		
+		<!-- 공고 제한 면허 목록 검색 -->
+		<if test='licenseList != null and licenseList.size() > 0'>
+          AND EXISTS 
+          (
+	          SELECT KeyBaseTable 
+	            FROM TNoticeLicense_Con nlic
+	           WHERE nlic.KeyBaseTable = nb.Number
+	             AND (
+	                 <foreach collection="licenseList" item="item" index="index" separator="OR">
+	                 	<choose>
+	                 		<when test='licenseList[index] != null and licenseList[index].toString() != ""'>
+	                 		(
+	                 			nlic.Code = ${licenseList[index]}
+	                 			<if test='licenseMinPriceList[index] != null and licenseMinPriceList[index].toString() != ""'>
+	                 			AND nb.BasePrice > ${licenseMinPriceList[index]}
+	                 			AND nb.AssumPrice > ${licenseMinPriceList[index]}
+	                 			</if>
+	                 			<if test='licenseMaxPriceList[index] != null and licenseMaxPriceList[index].toString() != ""'>
+			                    <![CDATA[
+	                  			AND nb.BasePrice < ${licenseMaxPriceList[index]} 
+	                  			AND nb.AssumPrice < ${licenseMaxPriceList[index]} 
+	 			                ]]> 
+	                 			</if>
+	                 		)
+	                 		</when>
+	                 		<otherwise>
+	                 		(
+	                 			1 != 1
+	                 		)
+	                 		</otherwise>
+	                 	</choose>
+	                 </foreach>
+	                 )
+          )
+		</if>
+
+		<!-- 공고 제한 면허 목록 검색 -->
+		<if test='searchLicenseList != null and searchLicenseList.size() > 0'>
+          AND EXISTS 
+          (
+	          SELECT KeyBaseTable 
+	            FROM TNoticeLicense_Con nlic
+	           WHERE nlic.KeyBaseTable = nb.Number
+	             AND (
+	                 <foreach collection="searchLicenseList" item="item" index="index" separator="OR">
+	                  
+	                 	nlic.Code = ${item}
+	                 		 
+	                 </foreach>
+	                 )
+	            <if test='searchLicenseSortList != null and searchLicenseSortList.size() > 0'>
+	            AND (
+	                 <foreach collection="searchLicenseSortList" item="item" index="index" separator="OR">
+	                  
+	                 	nlic.Code = ${item}
+	                 		 
+	                 </foreach>
+	                 )
+	            </if>
+				<!-- 공고 제한 면허 목록 검색 sorting -->
+				<if test='searchLicense != null and searchLicense != ""'>
+					AND nlic.Code = #{searchLicense}
+				</if>
+	            
+          )
+		</if>
+		
+		<!-- 공고 제한 지역 목록 검색 -->
+		<if test='localList != null and localList.size() > 0'>
+          AND EXISTS
+          (
+	          SELECT KeyBaseTable 
+	            FROM TNoticeLocal_Con nloc
+	           WHERE nloc.KeyBaseTable = nb.Number 
+	                 AND
+	                 (
+	                   <foreach collection="localList" item="item" index="index" separator="OR">
+	                       <choose>
+		                       <when test='item == "0000" or item == "0001"'>
+		                           CONCAT(nloc.Code1, nloc.Code2) IN ("0000", "0001")
+		                       </when>
+	                           <otherwise>
+				                   CONCAT(nloc.Code1, nloc.Code2) = CONCAT(SUBSTR(#{item}, 1, 2), '00')
+				                   OR CONCAT(nloc.Code1, nloc.Code2) = #{item}
+	                           </otherwise>
+	                       </choose>
+	                   </foreach>
+	                 )
+	                 <if test='searchLocal != null and searchLocal !=""'>
+	                 AND CONCAT(nloc.Code1, nloc.Code2) = #{searchLocal}
+	                 </if>
+           )
+		</if>
+		<if test='organList != null and organList.size() > 0'>
+			AND nb.NoticeOrgan IN 
+			<foreach collection="organList" item="item" index="index" open="(" close=")" separator=",">
+			#{item}
+			</foreach> 
+			<if test='searchOrgan != null and searchOrgan !=""'>
+			AND nb.NoticeOrgan = #{searchOrgan}
+			</if>
+		</if>
+	</sql>
+
+	<!-- 개찰 공고 목록 조회 -->
+	<select id="getSuccessBidAnnouncementList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: SuccessBidAnnouncement.getSuccessBidAnnouncementList] */
+        select * from (
+        SELECT  (CASE WHEN @vnoticeNumber=nb.noticeNumber THEN @rownum:=@rownum+1 ELSE @rownum:=1 END) rnum
+					 ,(@vnoticeNumber:=nb.noticeNumber) vnoticeNumber
+        	   ,nb.number
+              ,nb.noticeNumber
+              ,nb.noticeName
+              ,nb.noticeChasu
+              ,nb.noticeOrgan
+              ,nb.contractMethod
+              ,nb.noticeType
+              ,nb.bidType
+              ,nb.explainLimit
+              ,nb.coWorkAccept
+              ,nb.coWorkAcceptClose
+              ,nb.organOrder
+              ,nb.organReal
+              ,pp.prePrice
+              ,pp.basePrice
+              ,nb.assumPrice
+              ,nb.resultPrice
+              ,nb.inputTime
+              ,nb.openBidTime
+              ,nb.closeBidTime
+              ,nb.bidJoinFinishTime
+             , nb.companyName
+              ,(SELECT MAX(Number)
+                  FROM TNoticeBase_Con nbs
+                 WHERE nbs.NoticeNumber = nb.noticeNumber
+                   AND nbs.NoticeChasu > nb.noticeChasu
+               ) AS lastNumber
+              ,(
+                SELECT GROUP_CONCAT(l.Category SEPARATOR '|') 
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l 
+                 WHERE l.Code = nl.Code 
+                   AND l.Part = '0' 
+                   AND nl.KeyBaseTable = nb.number
+               ) AS categoryName
+<!--               ,(
+                SELECT ci.Company_Name
+                  FROM TCompany_Info ci
+                 WHERE ci.Company_Number = cnpf.Company_Number
+               ) AS rank1CompanyName
+ -->          ,(
+                SELECT GROUP_CONCAT(l.LicenseName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+               ,(
+                SELECT GROUP_CONCAT(l.ShortName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort
+              ,(
+                SELECT GROUP_CONCAT(l.local1, ' ', l.local2 SEPARATOR '|')
+                  FROM TNoticeLocal_Con nl
+                     , TLocalInfo l
+                 WHERE l.Code = CONCAT(nl.Code1, nl.Code2)
+                   AND nl.KeyBaseTable = nb.number
+               ) AS localName
+          FROM (
+                SELECT nb.Number            AS number
+                      ,nb.NoticeNumber      AS noticeNumber
+                      ,nb.NoticeName        AS noticeName
+                      ,nb.NoticeChasu       AS noticeChasu
+                      ,nb.NoticeOrgan       AS noticeOrgan
+                      ,nb.ContractMethod    AS contractMethod
+                      ,nb.NoticeType        AS noticeType
+                      ,nb.BidType           AS bidType
+                      ,nb.ExplainLimit      AS explainLimit
+                      ,nb.CoWorkAccept      AS coWorkAccept
+                      ,nb.CoWorkAcceptClose AS coWorkAcceptClose
+                      ,nb.OrganOrder        AS organOrder
+                      ,nb.OrganReal         AS organReal
+                      ,nb.PrePrice          AS prePrice
+                      ,nb.BasePrice         AS basePrice
+                      ,nb.AssumPrice        AS assumPrice
+                      ,nb.Result_Price      AS resultPrice
+                      ,nb.InputTime         AS inputTime
+                      ,nb.OpenBidTime       AS openBidTime
+                      ,nb.CloseBidTime      AS closeBidTime
+                      ,nb.BidJoinFinishTime AS bidJoinFinishTime
+                      ,nb.isResult          AS isResult
+                      ,nb.Company_Name      AS companyName
+                  FROM TNoticeBase_Con nb
+                  ,(SELECT @vnoticeNumber:=0, @rownum:=0 FROM DUAL) b
+                 WHERE 1 = 1
+                 <include refid="whereSuccessBidAnnouncementList"/>
+               ) nb
+               LEFT OUTER JOIN TPrePrice_Con pp
+                            ON pp.Notice_Number = nb.noticeNumber 
+<!--                LEFT OUTER JOIN TCompany_Number_Position cnpf
+                            ON cnpf.Notice_Number = nb.noticeNumber
+                           AND cnpf.Position = 1
+ -->         
+ 				ORDER BY nb.noticeNumber,nb.NoticeChasu DESC 
+                )t
+                where t.rnum=1
+ 		 <choose>
+         	<when test='orderType != null and orderType == "openBidTime"'>
+              ORDER BY openBidTime DESC
+         	</when>
+         	<when test='orderType != null and orderType == "closeBidTime"'>
+              ORDER BY closeBidTime DESC
+         	</when>
+         	<when test='orderType != null and orderType == "inputTime"'>
+              ORDER BY inputTime DESC
+         	</when>
+         </choose>
+         
+          <if test='excelYn != "Y"'>
+                LIMIT #{limitFirst}, #{recordCountPerPage}
+          </if>
+	</select>
+
+	<!-- 개찰 공고 목록 조회 -->
+	<select id="getSuccessBidAnnouncementListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: SuccessBidAnnouncement.getSuccessBidAnnouncementListTotalCount] */
+        select count(*) from(
+SELECT (CASE WHEN @vnoticeNumber=NoticeNumber THEN @rownum:=@rownum+1 ELSE @rownum:=1 END) rnum
+					 ,(@vnoticeNumber:=NoticeNumber) vnoticeNumber
+        from (
+      select nb.NoticeNumber,nb.NoticeChasu
+          FROM TNoticeBase_Con AS nb
+          ,(SELECT @vnoticeNumber:=0, @rownum:=0 FROM DUAL) b
+         WHERE 1 = 1
+        <include refid="whereSuccessBidAnnouncementList"/>
+        )nb
+        LEFT OUTER JOIN TPrePrice_Con pp
+                            ON pp.Notice_Number = nb.noticeNumber 
+
+                            ORDER BY nb.NoticeNumber,nb.NoticeChasu DESC 
+       )t
+        where t.rnum=1
+	</select>
+
+	<!-- 개찰 공고 관리 목록 검색조건 -->
+	<sql id="whereSuccessBidAnnouncementMngList">
+		<!--   AND isResult = 'Y' -->
+		<!-- 진행 타입 검증 -->
+		<if test='checkType != null and checkType != ""'>
+		    <choose>
+		    	<when test='checkType == "etc" '>
+                AND IF(Company_Name IS NOT NULL
+                       , (
+                          Company_Name != '유찰etc'
+                          AND Company_Name != '취소etc'
+                          AND Company_Name != '재입찰etc'
+                          AND Company_Name != '결과없음etc'
+                         )
+                       , 1
+                      )
+		    	</when>
+		    	<otherwise>
+                AND IF(Company_Name IS NOT NULL
+                       , (
+                          Company_Name != '유찰'
+                          AND Company_Name != '취소'
+                          AND Company_Name != '재입찰'
+                          AND Company_Name != '결과없음'
+                         )
+                       , 1
+                      )
+		    		<choose>
+		    			<!-- 참가업체 미입력-->
+		    	         <when test='checkType == "none"'>
+		    	         AND #(NOT EXISTS (
+		    	             #             SELECT 1
+		    	             #               FROM TPrePrice_Con pp
+		    	             #              WHERE pp.Notice_Number = nb.NoticeNumber
+		    	             #            )
+		    	             # OR
+		    	              NOT EXISTS (
+		    	                          SELECT 1
+		    	                           FROM TJoin_Bid_Con jb
+		    	                          WHERE jb.Notice_Number = nb.NoticeNumber
+		    	                         )
+		    	             #)
+		    	         </when>
+		    	         <!-- 미예가 -->
+		    	         <when test='checkType == "preprice"'>
+		    	         AND NOT EXISTS (
+		    	                         SELECT 1
+		    	                           FROM TPrePrice_Con pp
+		    	                          WHERE pp.Notice_Number = nb.NoticeNumber
+		    	                        )
+		    	         </when>
+		    	         <when test='checkType == "joinBid"'>
+		    	         AND NOT EXISTS (
+		    	                         SELECT 1
+		    	                           FROM TJoin_Bid_Con jb
+		    	                          WHERE jb.Notice_Number = nb.NoticeNumber
+		    	                        )
+		    	         </when>
+		    	         <!-- 입력완료 -->
+		    	         <when test='checkType == "complete"'>
+		    	         AND EXISTS (
+		    	                     SELECT 1
+		    	                       FROM TPrePrice_Con pp
+		    	                      WHERE pp.Notice_Number = nb.NoticeNumber
+		    	                    )
+		    	         AND EXISTS (
+		    	                     SELECT 1
+		    	                       FROM TJoin_Bid_Con jb
+		    	                      WHERE jb.Notice_Number = nb.NoticeNumber
+		    	                    )
+		    	         </when>
+		    		</choose>
+		    	</otherwise>
+		    </choose>
+		</if>
+			
+		<!-- 시작 기간 설정 -->
+		<if test="startTime != null">
+		      <![CDATA[
+		       AND nb.OpenBidTime > #{startTime}
+		    ]]>
+		</if>
+		<!-- 종료 기간 설정 -->
+		<if test="endTime != null">
+		      <![CDATA[
+		       AND nb.OpenBidTime < #{endTime}
+		    ]]>
+		</if>
+		<!-- 검색어 설정 -->
+		<if test='searchType != null and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "noticeName"'>
+				AND nb.NoticeName LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "noticeNumber"'>
+				AND nb.NoticeNumber LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "organOrder"'>
+				AND nb.OrganOrder LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "organReal"'>
+				AND nb.OrganReal LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "basePrice"'>
+				AND nb.basePrice = #{searchKeyword}
+				</when>
+			</choose>
+		</if>
+		
+		<!-- 공고 제한 지역 목록 검색 -->
+		<if test='noticeOrgan != null and noticeOrgan != ""'>
+          AND nb.NoticeOrgan = #{noticeOrgan}
+		</if>
+		
+		<!-- 종목 검색 -->
+		<if test='license != null and license != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM TNoticeLicense_Con nlic
+	           WHERE nlic.KeyBaseTable = nb.Number
+	             AND nlic.Code = #{license}
+          )
+		</if>
+		
+		<!-- 지역 검색 -->
+		<if test='local1 != null and local1 != ""'>
+          AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM TNoticeLocal_Con nloc
+	           WHERE nloc.KeyBaseTable = nb.Number 
+	             AND nloc.Code1 = SUBSTR(#{local1}, 1, 2)
+		       <if test='local2 != null and local2 != ""'>
+	             AND nloc.Code2 = SUBSTR(#{local2}, 3, 2)
+	           </if>
+          )
+		</if>
+		
+		<!-- 개찰공고 서버등록 확인 -->
+		<if test='adminCk != null and adminCk != ""'>
+		AND EXISTS 
+          (
+	          SELECT 1 
+	            FROM TResultHst hs use index (Notice_Number)
+                 WHERE hs.Notice_Number = nb.noticeNumber
+          )
+        </if>
+	</sql>
+
+	<!-- 개찰 공고 관리 목록 조회 -->
+	<select id="getSuccessBidAnnouncementMngList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: SuccessBidAnnouncement.getSuccessBidAnnouncementMngList] */
+        SELECT nb.number
+              ,nb.noticeNumber
+              ,nb.noticeName
+              ,nb.noticeChasu
+              ,nb.contractMethod
+              ,nb.noticeType
+              ,nb.bidType
+              ,nb.explainLimit
+              ,nb.coWorkAccept
+              ,nb.coWorkAcceptClose
+              ,nb.organOrder
+              ,nb.organReal
+              ,CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.prePrice, nb.prePrice)
+                    ELSE nb.prePrice
+                    END AS prePrice 
+              ,CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.basePrice, nb.basePrice)
+                    ELSE nb.basePrice
+                    END AS basePrice
+              ,nb.assumPrice
+              ,nb.resultPrice
+              ,nb.inputTime
+              ,nb.openBidTime
+              ,nb.closeBidTime
+              ,nb.bidJoinFinishTime
+              ,(
+                SELECT ci.Company_Name
+                  FROM TCompany_Info ci
+                 WHERE ci.Company_Number = cnpf.Company_Number
+               ) AS rank1CompanyName
+              ,(
+                SELECT GROUP_CONCAT(l.LicenseName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+              ,(
+                SELECT GROUP_CONCAT(l.ShortName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort 
+              ,(
+                SELECT GROUP_CONCAT(l.local1, ' ', l.local2 SEPARATOR '|')
+                  FROM TNoticeLocal_Con nl
+                     , TLocalInfo l
+                 WHERE l.Code = CONCAT(nl.Code1, nl.Code2)
+                   AND nl.KeyBaseTable = nb.number
+               ) AS localName
+          FROM (
+                SELECT nb.Number            AS number
+                      ,nb.NoticeNumber      AS noticeNumber
+                      ,nb.NoticeName        AS noticeName
+                      ,nb.NoticeChasu       AS noticeChasu
+                      ,nb.ContractMethod    AS contractMethod
+                      ,nb.NoticeType        AS noticeType
+                      ,nb.BidType           AS bidType
+                      ,nb.ExplainLimit      AS explainLimit
+                      ,nb.CoWorkAccept      AS coWorkAccept
+                      ,nb.CoWorkAcceptClose AS coWorkAcceptClose
+                      ,nb.OrganOrder        AS organOrder
+                      ,nb.OrganReal         AS organReal
+                      ,nb.PrePrice          AS prePrice
+                      ,nb.BasePrice         AS basePrice
+                      ,nb.AssumPrice        AS assumPrice
+                      ,nb.Result_Price      AS resultPrice
+                      ,nb.InputTime         AS inputTime
+                      ,nb.OpenBidTime       AS openBidTime
+                      ,nb.CloseBidTime      AS closeBidTime
+                      ,nb.BidJoinFinishTime AS bidJoinFinishTime
+                      ,nb.isResult          AS isResult
+                  FROM TNoticeBase_Con nb use index (OpenBidTime,isResult)
+                 WHERE 1 = 1
+                 <include refid="whereSuccessBidAnnouncementMngList"/>
+	            <!--  ORDER BY nb.OpenBidTime DESC  -->
+	   	        <if test='mediaType != "excel" and mediaType != "word"'>
+                LIMIT #{limitFirst}, #{recordCountPerPage}
+                </if>
+               ) nb
+               LEFT JOIN TPrePrice_Con pp use index (Notice_Number)
+                            ON pp.Notice_Number = nb.noticeNumber 
+               LEFT JOIN TCompany_Number_Position cnpf use index (Notice_Number)
+                            ON cnpf.Notice_Number = nb.noticeNumber
+                           AND cnpf.Position = 1
+         ORDER BY nb.openBidTime DESC,nb.noticeNumber
+	</select>
+
+	<!-- 개찰 공고 관리 목록 조회 -->
+	<select id="getSuccessBidAnnouncementMngListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: SuccessBidAnnouncement.getSuccessBidAnnouncementMngListTotalCount] */
+        SELECT COUNT(*)
+          FROM TNoticeBase_Con AS nb use index (OpenBidTime,isResult)
+         WHERE 1 = 1
+        <include refid="whereSuccessBidAnnouncementMngList"/>
+	</select>
+
+</mapper>

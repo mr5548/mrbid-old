@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    포인트 정보와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Point">
+	<select id="getMemberInfoCount" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getMemberInfoCount] */
+		 SELECT sum(tmi_tpoint) as tmi_tpoint, sum(tmi_point) as tmi_point, sum(tmi_spoint) as tmi_spoint
+		   FROM tb_bidmember_info         
+		 <if test='searchTmi_name != null and searchTmi_name !=""'>
+			where tmi_name like CONCAT('%', #{searchTmi_name}, '%')
+		</if>
+	</select>
+	
+	<select id="getMemberInfoCount2" parameterType="paramMap" resultType="int">
+		/* [SQLID: Point.getMemberInfoCount2] */
+		 SELECT count(*)
+		   FROM tb_bidmember_info   
+		   where tmi_id = #{mp_id}      
+	</select>
+	
+	<!-- 포인트 정보 조회 -->
+	<select id="select_tb_bidmember_info" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Point.select_tb_bidmember_info] */
+        SELECT tmi_idx, tmi_id, tmi_name, tmi_tpoint, tmi_point, IFNULL(tmi_prePoint,0) as tmi_prePoint, tmi_spoint, tmi_regdate, tmi_yn, fk_tmi_mpNum
+          FROM tb_bidmember_info
+         WHERE fk_tmi_mpNum = #{mpNum}
+      order by tmi_idx;
+	</select>
+	
+	<!-- 포인트 정보 조회 -->
+	<select id="getPointInfo" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Point.getPointInfo] */
+        SELECT tmi_idx, tmi_id, tmi_name, tmi_tpoint, tmi_point, tmi_spoint, tmi_spoint_new, tmi_regdate, tmi_yn, fk_tmi_mpNum
+          FROM tb_bidmember_info
+         WHERE tmi_id = #{lid}
+         and tmi_yn = 'Y'
+	</select>
+
+	<!-- 조회조건에 맞는 포인트조회 -->
+	<select id="getPointListTotalCount" parameterType="paramMap" resultType="int">
+		/* [SQLID: Point.getPointListTotalCount] */
+		SELECT count(*)
+		   FROM BP_member_public_new T1
+		    <if test='searchMpPay =="N"'>
+		   <!-- 회원신청관리 -->
+		    WHERE  mp_pay='N'
+		    </if>
+		    <if test='searchMpPay !="N"'>
+		   <!-- 고객관리 -->
+		    WHERE  mp_pay='Y'
+		    </if>
+		    <include refid="clientSearchCondition"/>
+ 
+	</select>
+	
+	<!-- 카카오채널 지급확인 -->
+	<select id="getKaKaCnt" parameterType="paramMap" resultType="int">
+		/* [SQLID: Point.getKaKaCnt] */
+		SELECT count(*) as cnt
+		   FROM tb_bidpoint_list
+		  where fk_tpl_mpNum=#{mpNum} 
+		  and tpl_category='카카오채널'
+	</select>
+	
+	<!-- 출석체크 총횟수 -->
+	<select id="getPointDaySum" parameterType="paramMap" resultType="int">
+		/* [SQLID: Point.getPointDaySum] */
+		SELECT count(*) as cnt
+		   FROM tb_bidpoint_list
+		  where date_format(day_input_dt, '%Y%c')= #{searchMonth}
+		  and fk_tpl_mpNum=#{mpNum} 
+		  and tpl_category='출석'
+	</select>
+	
+	<!-- 출석체크 중복 확인 -->
+	<select id="getPointDayCount" parameterType="paramMap" resultType="int">
+		/* [SQLID: Point.getPointDayCount] */
+		SELECT count(*) as cnt
+		   FROM tb_bidpoint_list
+		  where date_format(day_input_dt, '%Y-%m-%d')=date_format(SYSDATE(), '%Y-%m-%d')
+		  and fk_tpl_mpNum=#{mpNum} 
+		  and tpl_category='출석'
+	</select>
+	<select id="getPointDayList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.getPointDayList] */
+		SELECT date_format(day_input_dt, '%d') as pointCheck
+		   FROM tb_bidpoint_list
+          where fk_tpl_mpNum=#{mpNum}
+            and tpl_category='출석'
+            and date_format(day_input_dt, '%Y%c')= #{searchMonth}
+	</select>
+	
+	<!-- 응모권 신청 확인 -->
+	<select id="getEventCount" parameterType="paramMap" resultType="int">
+		/* [SQLID: Point.getEventCount] */
+		SELECT count(*) as cnt
+		   FROM Event_Point_Trx
+		  where end_yn='N' 
+		  and coupon_yn='N'
+		  and mp_num=#{mpNum} 
+	</select>
+	
+	<!-- 조회조건에 맞는 포인트목록조회 -->
+	<select id="select_tb_bidpoint_list2" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.select_tb_bidpoint_list2] */
+		SELECT tpl_idx, fk_tpl_tmi_id, tpl_txt, tpl_point, tpl_type, tpl_type2, tpl_state, tpl_regdate, date_format(tpl_regdate, '%Y-%m-%d %H:%i:%s') tpl_regdate_str, tpl_category,
+		       fk_tpl_mpNum, tpl_ip, tpl_record_name, tpl_record_hp, tpl_record_zip, tpl_record_address1, tpl_record_address2,
+		       tpl_record_memo, tpl_cash, tpl_rate, tpl_board_idx, tmi_name,a.tpl_ea,date_format(a.input_dt,'%Y-%m-%d') input_dt, a.tpl_etc
+		       ,from_unixtime(c.openBidTime,'%Y-%m-%d') openBidTime,c.NoticeName
+		  FROM tb_bidpoint_list a
+    inner join tb_bidmember_info b on a.fk_tpl_mpNum = b.fk_tmi_mpNum
+    left join TNoticeBase_Con c on c.number=a.tpl_ea
+		 WHERE b.fk_tmi_mpNum=#{mpNum}
+		<if test='tpl_pay_seq != null and tpl_pay_seq !=""'>
+			AND a.tpl_pay_seq = #{tpl_pay_seq}
+		</if>
+		 <include refid="clientSearchCondition"/>
+		order by tpl_regdate desc
+		<if test='countYN != null and countYN == ""'>
+	         <if test='limitFirst != null and recordCountPerPage != null'>
+	         	LIMIT #{limitFirst}, #{recordCountPerPage}
+	         </if>
+         </if>
+	</select>
+	
+	<!-- 포인트관리 -->
+	<select id="select_tb_bidpoint_list3" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.select_tb_bidpoint_list3] */
+		SELECT tpl_idx, fk_tpl_tmi_id, tpl_txt, tpl_point, tpl_type, tpl_type2, tpl_state, tpl_regdate, date_format(tpl_regdate, '%Y-%m-%d %H:%i:%s') tpl_regdate_str, tpl_category,
+		       fk_tpl_mpNum, tpl_ip, tpl_record_name, tpl_record_hp, tpl_record_zip, tpl_record_address1, tpl_record_address2,
+		       tpl_record_memo, tpl_cash, tpl_rate, tpl_board_idx, tmi_name, m.mp_president,b.tmi_tpoint, b.tmi_point,a.tpl_pay_seq, a.tpl_etc,  a.tpl_ea
+		       ,a.tpl_pre_point
+		  FROM tb_bidpoint_list a
+    inner join tb_bidmember_info b on a.fk_tpl_mpNum = b.fk_tmi_mpNum
+    inner join BP_member_public_new m on m.mp_num = a.fk_tpl_mpNum
+		 WHERE 1
+		<if test='tpl_pay_seq != null and tpl_pay_seq !=""'>
+			AND a.tpl_pay_seq = #{tpl_pay_seq}
+		</if>
+		<if test='(excelYn == "Y" or printYn == "Y") and chkReloadList != null'>
+         AND a.tpl_idx IN
+           <foreach collection="chkReloadList" item="item" index="index" separator="," open="(" close=")">
+	           #{item}
+	       </foreach>
+         </if>
+		 <include refid="clientSearchCondition"/>
+		order by tpl_regdate desc
+		
+		<choose>
+         <when test='excelYn == "Y" or printYn == "Y" or countYN == "Y"'>
+         </when>
+         <otherwise>
+         LIMIT #{limitFirst}, #{recordCountPerPage}
+         </otherwise>
+         </choose>
+		<!-- <if test='countYN != null and countYN == ""'>
+	         <if test='limitFirst != null and recordCountPerPage != null'>
+	         	LIMIT #{limitFirst}, #{recordCountPerPage}
+	         </if>
+         </if> -->
+	</select>
+	
+	<select id="select_tb_bidpoint_info" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.select_tb_bidpoint_info] */
+		SELECT b.fk_tmi_mpNum, tmi_name, m.mp_president,b.tmi_tpoint, b.tmi_point, b.tmi_spoint
+		  FROM tb_bidmember_info b
+    inner join BP_member_public_new m on m.mp_num = b.fk_tmi_mpNum
+		 WHERE 1
+		<!-- 업체명  -->
+		<if test='searchTmi_name != null and searchTmi_name !=""'>
+			AND tmi_name like CONCAT('%', #{searchTmi_name}, '%')
+		</if>
+		order by b.tmi_point desc
+		
+		<if test='countYN != null and countYN == ""'>
+	         <if test='limitFirst != null and recordCountPerPage != null'>
+	         	LIMIT #{limitFirst}, #{recordCountPerPage}
+	         </if>
+         </if>
+	</select>
+	
+	<!-- 포인트조회 -->
+	<select id="getBidpointList" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getBidpointList] */
+		SELECT tpl_point, tpl_type, tpl_state, tpl_category, tpl_ea
+		  FROM tb_bidpoint_list
+		 WHERE tpl_idx = #{tpl_idx}
+	</select>
+	
+	<select id="selectBoardPointReplay" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.selectBoardPointReplay] */
+		SELECT tpl_board_regdate as reply_regdate, tpl_board_idx
+		  FROM tb_bidpoint_list
+		 WHERE fk_tpl_tmi_id = #{id}
+		 and tpl_category = '댓글' and tpl_type = '1' and tpl_state = '2'
+	</select>
+	
+	<!-- 포인트지급확인 -->
+	<select id="getBidpointCount" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getBidpointCount] */
+		select count(*) cnt from tb_bidpoint_list 
+		where fk_tpl_mpNum = #{mpNum} and tpl_category = #{tpl_category} and tpl_type=1
+	</select>
+	
+	<!-- 포인트목록조회의 조회조건 -->
+	<sql id="clientSearchCondition">
+		<!-- 처리현황  -->
+		<if test='searchTpl_state_s != null and searchTpl_state_s !=""'>
+			AND tpl_state = #{searchTpl_state_s}
+		</if>
+		<!-- 포인트구분  -->
+		<if test='searchTpl_category != null and searchTpl_category !=""'>
+		    <!-- AND tpl_category = #{searchTpl_category} -->
+		    AND tpl_category like CONCAT('%', #{searchTpl_category}, '%')
+		</if>
+		<!-- 포인트구분 전체일때 '분석금액' 제외  -->
+		<if test='searchTpl_category == null or searchTpl_category ==""'>
+		    AND tpl_category != '분석금액'
+		</if>
+		<!-- 지급신청구분 Like  
+		<if test='searchTpl_categoryLike != null and searchTpl_categoryLike !=""'>
+		    AND tpl_category like CONCAT('%', #{searchTpl_categoryLike}, '%')
+		</if>-->
+		<!-- 지급신청월  -->
+		<if test='searchTpl_regdate != null and searchTpl_regdate !=""'>
+			AND Left(tpl_regdate,6) = replace(#{searchTpl_regdate},'-','')
+		</if>
+		<!-- 업체명  -->
+		<if test='searchTmi_name != null and searchTmi_name !=""'>
+			AND tmi_name like CONCAT('%', #{searchTmi_name}, '%')
+		</if>
+		<!-- 일자검색  -->
+		<if test='startTimeInfo != null and startTimeInfo !="" and endTimeInfo != null and endTimeInfo !=""'>
+			AND Left(tpl_regdate,8) between replace(#{startTimeInfo},'-','') and replace(#{endTimeInfo},'-','')
+		</if>
+		<!-- 일자검색  -->
+		<if test='fullstartTimeInfo != null and fullstartTimeInfo !="" and fullendTimeInfo != null and fullendTimeInfo !=""'>
+			AND Left(tpl_regdate,8) between replace(#{fullstartTimeInfo},'-','') and replace(#{fullendTimeInfo},'-','')
+		</if>
+		<!-- 적립구분  -->
+		<if test='searchTplType != null and searchTplType !=""'>
+			AND tpl_type = #{searchTplType}
+		</if>
+		<!-- 사용구분  -->
+		<choose>
+			<when test='cd == "1"'>
+				<![CDATA[AND tpl_category = '회원가입']]>				
+			</when>
+			<when test='cd == "2"'>
+				<![CDATA[AND tpl_category = '수수료납부']]>				
+			</when>
+			<when test='cd == "3"'>
+				<![CDATA[AND tpl_category like  CONCAT('이행율%')]]>				
+			</when>
+			<when test='cd == "4"'>
+				<!-- <![CDATA[AND tpl_category in ('수수료할인','상품권','이벤트','응모권','VIP낙찰사정율')]]>	 -->
+				AND tpl_type = 2		
+			</when>
+			<when test='cd == "5"'>
+				<![CDATA[AND tpl_category in ('댓글')]]>				
+			</when>
+		</choose>
+	</sql>
+	
+	<!-- 이행률조회 -->
+	<select id="getFulfillList" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.getFulfillList] */
+		SELECT FILL_CHK0,FILL_CHK1,FILL_CHK2,FK_TFL_MPNUM,TFL_GONMONTH,TMI_NAME,FLOOR(FILL_CHK2/(FILL_CHK0+FILL_CHK1+FILL_CHK2)*100) t_rate 
+		FROM(
+		SELECT SUM(CNT0) FILL_CHK0, SUM(CNT1) FILL_CHK1, SUM(CNT2) FILL_CHK2,FK_TFL_MPNUM,TFL_GONMONTH,TMI_NAME 
+		  FROM (
+				SELECT CASE TFL_FULFILL_CHK WHEN 0 THEN COUNT(TFL_IDX) ELSE 0 END CNT0,
+				       CASE TFL_FULFILL_CHK WHEN 1 THEN COUNT(TFL_IDX) ELSE 0 END CNT1,
+				       CASE TFL_FULFILL_CHK WHEN 2 THEN COUNT(TFL_IDX) ELSE 0 END CNT2, FK_TFL_MPNUM, TFL_GONMONTH, TFL_FULFILL_CHK,TMI_NAME
+				  FROM tb_fulfill_list A 
+			INNER JOIN tb_bidmember_info B ON A.FK_TFL_MPNUM = B.FK_TMI_MPNUM  WHERE TFL_GONMONTH BETWEEN #{searchYearMonth1} AND #{searchYearMonth2}
+			<if test='searchName != null and searchName !=""'>
+			AND TMI_NAME like CONCAT('%', #{searchName}, '%')
+			</if>
+			  GROUP BY FK_TFL_MPNUM, TFL_GONMONTH, TFL_FULFILL_CHK
+			  ORDER BY FK_TFL_MPNUM, TFL_GONMONTH, TFL_FULFILL_CHK
+		 ) A
+		GROUP BY FK_TFL_MPNUM, TFL_GONMONTH
+		) A
+		ORDER BY FK_TFL_MPNUM, TFL_GONMONTH
+		
+		<if test='countYN != null and countYN == ""'>
+		LIMIT #{limitFirst}, #{recordCountPerPage}
+		</if>
+	</select>
+	
+	<!-- 이행률통계 정보 -->
+	<select id="getPointRatePro2" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.getPointRatePro2] */
+		select tfl_idx from tb_fulfill_list
+		where tfl_gonnum = #{gongo_num} and fk_tfl_mpNum = #{com_idx}
+	</select>
+	
+	<!-- 이행율대상조회 -->
+	<select id="getPointRatePro3" parameterType="paramMap" resultType="camelDataMap">
+		/* [SQLID: Point.getPointRatePro3] */
+		select fk_tfl_mpNum, cnt, tmi_tpoint, tmi_point, tmi_id , ifnull(bp.server_seq,'1') as serverSeq
+        from (select fk_tfl_mpNum, count(fk_tfl_mpNum) as cnt 
+			from tb_fulfill_list 
+			where tfl_gonmonth = #{gonMonth}
+			group by fk_tfl_mpNum ) a 
+        inner join tb_bidmember_info b on a.fk_tfl_mpNum = b.fk_tmi_mpNum
+        inner join BP_member_public_new bp on bp.mp_num = a.fk_tfl_mpNum
+        <if test='fk_tmi_mpNum != null and fk_tmi_mpNum !=""'>
+        and a.fk_tfl_mpNum = #{fk_tmi_mpNum}
+        </if>
+	</select>
+	
+	<!-- 이전달 이행대상건수 확인 -->
+	<select id="getPointRatePro4" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getPointRatePro4] */
+		select count(fk_tfl_mpNum) cnt from tb_fulfill_list
+        where tfl_gonmonth = #{preMonth}
+        and fk_tfl_mpNum = #{fk_tmi_mpNum}
+	</select>
+	
+	<!-- 이행율 확인 -->
+	<select id="getFulFillList" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getFulFillList] */
+		select fk_tfl_mpNum, count(fk_tfl_mpNum) cnt, tfl_fulfill_chk from tb_fulfill_list
+        where fk_tfl_mpNum = #{fk_tmi_mpNum} 
+        <if test='preMonth != null and preMonth !=""'>
+			and (tfl_gonmonth = #{gonMonth} or tfl_gonmonth = #{preMonth})
+		</if>
+		<if test='preMonth != null and preMonth ==""'>
+			and tfl_gonmonth = #{gonMonth}
+		</if>        
+        group by fk_tfl_mpNum, tfl_fulfill_chk
+	</select>
+	
+	<!-- 포인트사용 투찰율 확인 (이행율은 한달전 데이터 조회) -->
+	<select id="getFulFillList2" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getFulFillList2] */
+		select a.*
+		from tb_fulfill_list a, BP_member_public_new b
+		#where date_format(a.tfl_regdate, '%Y-%m-%d') between date_format(DATE_ADD(NOW(), INTERVAL -31 DAY),'%Y-%m-%d') and date_format(DATE_ADD(NOW(), INTERVAL -1 DAY),'%Y-%m-%d')
+		where a.tfl_gonmonth = date_format(DATE_ADD(NOW(), INTERVAL -1 Month),'%Y%m')
+		and a.fk_tfl_mpNum = b.mp_num
+		<![CDATA[		and date_format(b.mp_f_date, '%Y-%m-%d') <= date_format(DATE_ADD(NOW(), INTERVAL -30 DAY),'%Y-%m-%d') ]]>	
+		and b.mp_stat = 'Prog'
+		and a.fk_tfl_mpNum = #{mpNum} 		
+	</select>
+	
+	<select id="getFulFillList3" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getFulFillList3] */
+		select a.*
+		from tb_fulfill_list a, BP_member_public_new b
+		where date_format(a.tfl_regdate, '%Y-%m-%d') between date_format(DATE_ADD(NOW(), INTERVAL -31 DAY),'%Y-%m-%d') and date_format(DATE_ADD(NOW(), INTERVAL -1 DAY),'%Y-%m-%d')
+		and a.fk_tfl_mpNum = b.mp_num
+		and a.fk_tfl_mpNum = #{mpNum} 		
+	</select>
+	
+	<!-- 쇼핑몰 상품 목록 -->
+	<select id="adminEventMallList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Point.adminEventMallList] */
+        SELECT *
+          FROM Event_Mall_Mst
+          where del_yn = 'N'
+        <if test='mallcode != null and mallcode != ""'>
+          and category = #{mallcode}
+        </if>
+        <if test='searchKeyword != null and searchKeyword != ""'>
+          and giveaway LIKE CONCAT('%', #{searchKeyword}, '%')
+        </if>
+        <if test='countYN != null and countYN == ""'>
+		LIMIT #{limitFirst}, #{recordCountPerPage}
+		</if>
+	</select>
+	
+	<!-- 쇼핑몰 상품 상세정보 -->
+	<select id="getMallView" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Point.getMallView] */
+        SELECT *
+          FROM Event_Mall_Mst
+          where idx = #{idx}
+	</select>
+	
+	<!-- 2024 진행중 업체 리스트 -->
+	<select id="getProgMember" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getProgMember] */
+		select * from BP_member_public_new where mp_stat = 'Prog'
+	</select>
+	
+	<!-- 2024 업체 포인트 히스토리 리스트 -->
+	<select id="getMemberPointHistory" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getMemberPointHistory] */
+		<![CDATA[select * from tb_bidpoint_list 
+		where tpl_type = 1 and tpl_state = 2 and fk_tpl_mpNum = #{memberIdx} and tpl_regdate <= #{currentTime_diff_3y} and tpl_category != '3년만료' and del_yn = 'N']]>
+	</select>
+	
+	<!-- 2024 업체 포인트 result 리스트 -->
+	<select id="getMemberPointResult" parameterType="paramMap" resultType="resultDataMap">
+		/* [SQLID: Point.getMemberPointResult] */
+		select * from tb_bidmember_info where fk_tmi_mpNum = #{memberIdx}
+	</select>
+	
+	<!-- 2024 3년만기 30일 이내 남은 건수 카운트-->
+	<select id="getPointHistoryForSms" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: Company.getPointHistoryForSms] */
+		<![CDATA[select SUM(tpl_point) cnt from tb_bidpoint_list 
+		where tpl_type = 1 and tpl_state = 2 and fk_tpl_mpNum  = #{memberIdx} 
+		and tpl_regdate <= #{currentTime_diff_3y_30} and tpl_regdate >= #{currentTime_diff_3y} and tpl_category != '3년만료' and del_yn = 'N']]>			
+	</select>
+	
+	<insert id="adminEventMallInsert" parameterType="paramMap">
+	/* [SQLID: Point.adminEventMallInsert] */
+	    INSERT INTO Event_Mall_Mst(category,giveaway,option1,option2,option3,give_amt,img_url,detail_url,detail_url1,detail_url2,input_dt) 
+	    VALUES (#{category}, #{giveaway}, #{option1}, #{option2}, #{option3}, #{give_amt}, #{img_url}, #{detail_url},#{detail_url1},#{detail_url2}, DATE_FORMAT(sysdate(), '%Y%m%d'))
+ 	</insert>
+	
+	<!-- 이행률통계 등록 -->
+ 	<insert id="insertFulFill" parameterType="paramMap">
+	/* [SQLID: Point.insertFulFill] */
+		replace into tb_fulfill_list
+		(
+		    tfl_gonnum, tfl_goncha, fk_tfl_mpNum, tfl_fulfill_chk, tfl_gonmonth, tfl_regdate
+		)
+		VALUES
+		(
+		    #{tfl_gonnum}, #{tfl_goncha}, #{fk_tfl_mpNum}, #{tfl_fulfill_chk},#{tfl_gonmonth}, DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s')
+		);
+ 	</insert>
+ 	
+ 	<!-- 포인트지급 등록 -->
+ 	<insert id="insertPointList" parameterType="paramMap">
+	/* [SQLID: Point.insertPointList] */
+		INSERT INTO tb_bidpoint_list
+		(
+		    fk_tpl_mpNum, fk_tpl_tmi_id, tpl_txt, tpl_point, tpl_type, tpl_type2, tpl_state, 
+		    tpl_regdate, tpl_category, tpl_ip, tpl_pay_seq, tpl_cash, tpl_rate, 
+		    tpl_record_memo,tpl_record_name, tpl_record_hp, 
+		    tpl_record_zip, tpl_record_address1, tpl_record_address2, 
+		    fulfillCnt, fulfill0, fulfill1, fulfill2, input_dt, tpl_etc, tpl_ea, tpl_board_idx,
+		    tpl_board_regdate, day_input_dt, tpl_pre_point
+		    
+		)
+		VALUES
+		(
+		    #{mpNum}, #{tmi_id}, #{tpl_txt}, #{tpl_point}, #{tpl_type},#{tpl_type2},#{tpl_state},
+		    DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s'),#{tpl_category},#{tpl_ip}, #{tpl_pay_seq}, #{tpl_cash}, #{tpl_rate}, 
+		    #{tpl_record_memo},#{tpl_record_name}, #{tpl_record_hp}, 
+		    #{tpl_record_zip}, #{tpl_record_address1}, #{tpl_record_address2}, 
+		    #{fulfillCnt}, #{fulfill0}, #{fulfill1}, #{fulfill2},DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s'),#{tpl_etc},#{tpl_ea}
+	        ,#{tpl_board_idx},#{tpl_board_regdate},DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s'), #{tmi_prePoint}	
+		);
+ 	</insert>
+ 	
+ 	<!-- 회원가입 포인트지급 등록 -->
+ 	<insert id="insertMemberInfo" parameterType="paramMap">
+	/* [SQLID: Point.insertMemberInfo] */
+		INSERT INTO tb_bidmember_info
+		(
+		    tmi_id, tmi_name, fk_tmi_mpNum, tmi_tpoint, tmi_point, tmi_regdate
+		)
+		VALUES
+		(
+		    #{mp_id}, #{mp_c_name}, #{mpNum}, "3000","3000", DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s')
+		);
+ 	</insert>
+ 	
+ 	<!-- 2024 포인트 3년만기된 업체에  SMS발송 -->
+	<insert id="sendSmsForPoint" parameterType="paramMap">
+        /* [SQLID: Point.sendSmsForPoint] */
+		INSERT INTO SC_TRAN(TR_SENDDATE, TR_SENDSTAT, TR_PHONE, TR_CALLBACK, TR_MSG, TR_MSGTYPE )
+						VALUES ( #{sendTime}, '0', #{trPhone}, #{trCallback}, #{trMsg} , '0')	
+	</insert>
+ 	
+ 	<!-- 2024 포인트 히스토리 3년만료건 등록 -->
+ 	<insert id="add3yearHistory" parameterType="paramMap">
+	/* [SQLID: Point.add3yearHistory] */
+		INSERT INTO tb_bidpoint_list
+		(
+		    fk_tpl_tmi_id, tpl_txt, tpl_point, tpl_type, tpl_type2,
+		    tpl_category, tpl_state, tpl_regdate, fk_tpl_mpNum, del_yn
+		)
+		VALUES
+		(
+			#{fk_tpl_tmi_id}, #{tpl_txt}, #{tpl_point}, 3, 1, 
+			'만료', 2, DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s'), #{memberIdx}, 'N'			
+		);
+ 	</insert>
+	
+	<!--  포인트상태 변경-->
+ 	<update id="adminEventMallUpdate" parameterType="paramMap">
+	/* [SQLID: Point.adminEventMallUpdate] */
+ 		UPDATE NewBidin.Event_Mall_Mst
+		SET
+		  category = #{category}
+		  ,giveaway = #{giveaway}
+		  ,option1 = #{option1}
+		  ,option2 = #{option2}
+		  ,option3 = #{option3}
+		  ,give_amt = #{give_amt}
+		  ,img_url = #{img_url}
+		  ,detail_url = #{detail_url}
+		  ,detail_url1 = #{detail_url1}
+		  ,detail_url2 = #{detail_url2}
+		  ,input_dt = DATE_FORMAT(sysdate(), '%Y%m%d')
+		  <if test='runIndex != null and runIndex == "D"'>
+		  ,del_yn = 'Y'
+		  </if>
+		WHERE idx = #{idx}
+ 	</update>
+ 	
+	<!--  포인트상태 변경-->
+ 	<update id="updatePoint" parameterType="paramMap">
+	/* [SQLID: Point.updatePoint] */
+ 		UPDATE tb_bidpoint_list
+ 		   SET tpl_state = #{tpl_state}           
+		 WHERE tpl_idx = #{tpl_idx}
+ 	</update>
+ 	
+ 	<!--  포인트현황 변경-->
+ 	<update id="updatePointInfo" parameterType="paramMap">
+	/* [SQLID: Point.updatePointInfo] */
+ 		UPDATE tb_bidmember_info
+ 		   SET tmi_point = #{tmi_point}, tmi_spoint = #{tmi_spoint}, tmi_spoint_new = #{tmi_spoint_new}    
+		 WHERE fk_tmi_mpNum = #{mpNum}
+ 	</update>
+ 	
+ 	<!-- 포인트 회원정보 수정 -->
+ 	<update id="updateBidMemberInfo" parameterType="paramMap">
+	/* [SQLID: Point.updateBidMemberInfo] */
+		UPDATE tb_bidmember_info
+		SET tmi_id=#{mp_id},tmi_name=#{mp_c_name}
+		WHERE fk_tmi_mpNum = #{mpNum}
+ 	</update>
+ 	
+ 	<!-- 포인트리스트 회원정보 수정 -->
+ 	<update id="updatePointList2" parameterType="paramMap">
+	/* [SQLID: Point.updatePointList2] */
+		UPDATE tb_bidpoint_list
+		SET fk_tpl_tmi_id=#{mp_id}
+		WHERE fk_tpl_mpNum = #{mpNum}
+ 	</update>
+ 	
+ 	<!--  포인트상태 변경-->
+ 	<update id="updatePointList" parameterType="paramMap">
+	/* [SQLID: Point.updatePoint] */
+ 		UPDATE tb_bidpoint_list
+ 		   SET tpl_state = #{tpl_state},tpl_point = #{tpl_point}, tpl_txt = #{tpl_txt}, tpl_cash = #{tpl_cash}, tpl_rate = #{tpl_rate}, tpl_record_memo = #{tpl_record_memo}           
+		 WHERE tpl_idx = #{tpl_idx}
+ 	</update>
+ 	
+ 	<!--  포인트현황 변경-->
+ 	<update id="updatePointInfo2" parameterType="paramMap">
+	/* [SQLID: Point.updatePointInfo2] */
+ 		UPDATE tb_bidmember_info
+ 		   SET tmi_point = #{tmi_point}, tmi_tpoint = #{tmi_tpoint}, tmi_prePoint = #{tmi_prePoint},  tmi_regdate = DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s')           
+		 WHERE fk_tmi_mpNum = #{mpNum}
+ 	</update>
+ 	
+ 	<!--  포인트현황 변경-->
+ 	<update id="updatePointInfo3" parameterType="paramMap">
+	/* [SQLID: Point.updatePointInfo3] */
+ 		UPDATE tb_bidmember_info
+ 		   SET tmi_point = #{tmi_point}, tmi_spoint = #{tmi_spoint}, tmi_spoint_new = #{tmi_spoint_new}, tmi_tpoint = #{tmi_tpoint}    
+		 WHERE fk_tmi_mpNum = #{mpNum}
+ 	</update>
+ 	
+ 	<!--  포인트사용신청-->
+ 	<update id="updatePointInfo4" parameterType="paramMap">
+	/* [SQLID: Point.updatePointInfo4] */
+ 		UPDATE tb_bidmember_info
+ 		   SET tmi_point = #{tmi_point}, tmi_spoint = #{tmi_spoint}, tmi_spoint_new = #{tmi_spoint_new}, tmi_regdate = DATE_FORMAT(sysdate(), '%Y%m%d%H%i%s')   
+		 WHERE tmi_idx = #{tmi_idx}
+ 	</update>
+ 	
+ 	<!--  2024 3년만료 포인트 업체별 최종 포인트 업데이트 -->
+ 	<update id="updatePointResult" parameterType="paramMap">
+	/* [SQLID: Point.updatePointResult] */
+ 		UPDATE tb_bidmember_info
+		SET
+		  tmi_point = #{after_point}
+		  ,tmi_prePoint = #{after_prePoint}
+		  ,tmi_spoint_new = #{after_spoint_new}
+			WHERE fk_tmi_mpNum = #{memberIdx}
+ 	</update>
+ 	
+ 	<!--  2024 3년만료 포인트히스토리 삭제 -->
+ 	<update id="delHistory" parameterType="paramMap">
+	/* [SQLID: Point.delHistory] */
+ 		UPDATE tb_bidpoint_list
+		SET
+		  del_yn = 'Y'
+			WHERE tpl_idx = #{tpl_idx}
+ 	</update>
+ 	
+ 	<!-- 포인트 삭제  -->
+ 	<delete id="deletePoint" parameterType="paramMap">
+	/* [SQLID: Point.deletePoint] */
+ 		DELETE FROM tb_bidpoint_list WHERE tpl_idx = #{tpl_idx}
+ 	</delete>
+ 	
+ 	<!-- 응모권 삭제  -->
+ 	<delete id="deleteEventPoint" parameterType="paramMap">
+	/* [SQLID: Point.deleteEventPoint] */
+ 		DELETE FROM Event_Point_Trx where end_yn='N' and coupon_yn='N' and mp_num=#{mpNum} limit 2
+ 	</delete>
+ 	
+ 	<!-- 회원 포인트 전체 삭제  -->
+ 	<delete id="deleteAllPoint" parameterType="paramMap">
+	/* [SQLID: Point.deleteAllPoint] */
+ 		DELETE FROM tb_bidpoint_list WHERE fk_tpl_tmi_id = #{tmi_id}
+ 	</delete>
+ 	
+ 	<!-- 회원 포인트 전체 삭제  -->
+ 	<delete id="deleteAllPoint2" parameterType="paramMap">
+	/* [SQLID: Point.deleteAllPoint2] */
+ 		DELETE FROM tb_bidmember_info WHERE tmi_id = #{tmi_id}
+ 	</delete>
+ 	
+</mapper>

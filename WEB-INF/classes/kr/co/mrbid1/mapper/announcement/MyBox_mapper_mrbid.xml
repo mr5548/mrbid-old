@@ -1,0 +1,1060 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    공고와 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="MyBox">
+
+	<!--
+		공고 목록 검색조건
+		- 검색 조건 두개로 관리하기 좀 그래서 where만 조각 냅니다..
+		- list와 totalCount만 짝으로 관리할 것 입니다....
+	 -->
+	<sql id="whereMyBoxNoticeList">
+          AND mb.mb_user_num = #{mbUserNum}
+		<!-- 개찰여부 설정 -->
+		<if test="isResult != null">
+		  AND isResult = #{isResult}
+		</if>
+		<!-- 발주처 검색 -->
+		<if test='noticeOrgan != null and noticeOrgan != ""'>
+          AND nb.NoticeOrgan = #{noticeOrgan}
+		</if>
+		<!-- 검색어 설정 -->
+		<if test='searchType != null and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "noticeName"'>
+				AND nb.NoticeName LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "noticeNumber"'>
+				AND nb.NoticeNumber LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+			</choose>
+		</if>
+		<!-- 입찰 타입 설정 -->
+		<if test='biddingType != null and biddingType != ""'>
+			<choose>
+				<when test='biddingType == "bidJoinFinish"'>
+					<if test="startTime != null and endTime != null">
+		                <![CDATA[
+		                AND nb.BidJoinFinishTime > #{startTime}
+		                AND nb.BidJoinFinishTime < #{endTime}
+				        ]]>
+					</if>
+				</when>
+				<when test='biddingType == "closeBid"'>
+					<if test="startTime != null and endTime != null">
+		                <![CDATA[
+		                AND nb.CloseBidTime > #{startTime}
+		                AND nb.CloseBidTime < #{endTime}
+				        ]]>
+					</if>
+					<!-- AND mb.mb_price = 0
+					AND mb.mb_memo = '' -->
+				</when>
+				<when test='biddingType == "analysis"'>
+					<if test="startTime != null and endTime != null">
+		                <![CDATA[
+			                AND nb.CloseBidTime > #{startTime}
+			                AND nb.CloseBidTime < #{endTime}
+				        ]]>
+					</if>
+	                <![CDATA[
+					AND (mb.mb_price > 1 OR (mb.mb_price < 1 AND mb.mb_memo != ''))
+			        ]]>
+				</when>
+				<when test='biddingType == "noBid"'>
+					<if test="startTime != null and endTime != null">
+		                <![CDATA[
+		                AND nb.CloseBidTime > #{startTime}
+		                AND nb.CloseBidTime < #{endTime}
+				        ]]>
+					</if>
+	               <!--  <![CDATA[
+					AND mb.mb_result !=1
+					AND mb.mb_result < 3
+					AND (mb.mb_price != 0 OR (mb.mb_memo != '' AND mb.mb_price =''))
+			        ]]> -->
+			        AND mb.mb_price > 1
+			        AND mb.mb_chkprice = 0
+				</when>
+			</choose>
+		</if>
+		<if test='isMemo != null and isMemo != ""'>
+		<choose>
+			<when test='isMemo == "memo"'>
+			 <![CDATA[AND mb_memo != '' AND ifnull(mb_price,0) < 1]]>
+			</when>
+			<when test='isMemo == "price"'>
+			AND ((mb_price > 1 || mb_memo = '') or mb.alpha_memo = 'Y')
+			</when>
+		</choose>
+		</if>
+	</sql>
+	
+	<!-- 입찰정보 목록 조회 -->
+	<select id="getMyBoxNoticeList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getMyBoxNoticeList] */
+        SELECT nb.number
+              ,nb.noticeNumber
+              ,nb.noticeName
+              ,nb.noticeChasu
+              ,nb.noticeOrgan
+              ,nb.contractMethod
+              ,nb.noticeType
+              ,nb.bidType
+              ,nb.explainLimit
+              ,nb.coWorkAccept
+              ,nb.coWorkAcceptClose
+              ,nb.organOrder
+              ,nb.organReal
+              ,(SELECT shortName FROM TNotice_Organs WHERE OrganKey=nb.noticeOrgan) as shortName
+              ,CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.prePrice, nb.prePrice)
+                    ELSE nb.prePrice
+                    END AS prePrice 
+              ,CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.basePrice, nb.basePrice)
+                    ELSE nb.basePrice
+                    END AS basePrice
+              ,nb.assumPrice
+              ,nb.resultPrice
+              ,nb.openBidTime
+              ,nb.closeBidTime
+              ,weekday(from_unixtime(nb.closeBidTime,'%Y-%m-%d %H:%i:%s')) closeBid_week
+              ,nb.bidJoinFinishTime
+              ,nb.inputTime
+              ,nb.noticeLowLimit
+              ,nb.isResult
+              ,nb.mbPart
+              ,nb.mbResult
+              ,nb.mbPrice
+              ,nb.mbDate
+              ,nb.mbMemo
+              ,nb.mbIntime
+              ,nb.mbFirstInput
+              ,nb.mbNum
+              ,nb.mbChkprice
+              ,nb.mbUserNum
+             , (
+                SELECT GROUP_CONCAT(l.LicenseName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+             , (
+                SELECT GROUP_CONCAT(l.ShortName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort
+             , (
+                SELECT GROUP_CONCAT(l.local1, ' ', l.local2 SEPARATOR '|')
+                  FROM TNoticeLocal_Con nl
+                     , TLocalInfo l
+                 WHERE l.Code = CONCAT(nl.Code1, nl.Code2)
+                   AND nl.KeyBaseTable = nb.number
+               ) AS localName
+               ,nb.request_YN
+               ,confirmRate
+               ,view_yn
+               ,company_name
+               ,aPrice           
+			   ,costPrice                   
+			   ,costPriceYn 
+          FROM (
+                SELECT nb.Number            AS number
+                      ,nb.NoticeNumber      AS noticeNumber
+                      ,nb.NoticeName        AS noticeName
+                      ,nb.NoticeChasu       AS noticeChasu
+                      ,nb.NoticeOrgan       AS noticeOrgan
+                      ,nb.ContractMethod    AS contractMethod
+                      ,nb.NoticeType        AS noticeType
+                      ,nb.BidType           AS bidType
+                      ,nb.ExplainLimit      AS explainLimit
+                      ,nb.CoWorkAccept      AS coWorkAccept
+                      ,nb.CoWorkAcceptClose AS coWorkAcceptClose
+                      ,nb.OrganOrder        AS organOrder
+                      ,nb.OrganReal         AS organReal
+                      ,nb.PrePrice          AS prePrice
+                      ,nb.BasePrice         AS basePrice
+                      ,nb.AssumPrice        AS assumPrice
+                      ,nb.Result_Price      AS resultPrice
+                      ,nb.InputTime         AS inputTime
+                      ,nb.OpenBidTime       AS openBidTime
+                      ,nb.CloseBidTime      AS closeBidTime
+                      ,nb.BidJoinFinishTime AS bidJoinFinishTime
+                      ,nb.Notice_LowLimit   AS noticeLowLimit
+                      ,nb.isResult          AS isResult
+                      ,mb.mb_part           AS mbPart
+                      ,mb.mb_result         AS mbResult
+                      ,mb.mb_price          AS mbPrice
+                      ,mb.mb_date           AS mbDate
+                      ,mb.mb_memo           AS mbMemo
+                      ,mb.mb_intime         AS mbIntime
+                      ,mb.mb_first_input    AS mbFirstInput
+                      ,mb.mb_num            AS mbNum
+                      ,mb.mb_chkprice       AS mbChkprice
+                      ,mb.mb_user_num       AS mbUserNum
+                      ,mb.confirmRate
+                      ,nb.request_YN
+                      ,mp.view_yn
+                      ,nb.company_name
+                      ,nb.A_price AS aPrice
+                      ,nb.costPrice
+                      ,nb.costPrice_yn AS costPriceYn
+                  FROM TNoticeBase_Con AS nb
+                      ,BP_mybox AS mb
+                      ,BP_member_public_new as mp
+                 WHERE 1 = 1
+                   AND mb.KeyBaseTable = nb.Number
+                   and mb.mb_user_num=mp.mp_num
+                 <include refid="whereMyBoxNoticeList"/>
+                   AND ifnull(nb.NoticeChasu,00) = 
+		    	              (SELECT MAX(ifnull(NoticeChasu,00)) AS NoticeChasu 
+		                     FROM TNoticeBase_Con 
+		                     WHERE NoticeNumber = nb.NoticeNumber
+		    	              ) 
+	             ORDER BY nb.NoticeNumber,nb.NoticeChasu desc
+               ) nb
+               LEFT OUTER JOIN TPrePrice_Con pp
+                            ON pp.Notice_Number = nb.noticeNumber 
+               LEFT OUTER JOIN TJoin_Bid_Con jb
+                            ON jb.Notice_Number = nb.noticeNumber
+               <if test='license != ""  and license != null'>
+               inner JOIN TNoticeLicense_Con nl
+                           ON nl.KeyBaseTable = nb.number and nl.Code = #{license}
+               </if>           
+			 #ORDER BY nb.NoticeNumber,nb.NoticeChasu desc                          
+         
+         <if test='(excelYn == "Y" or printYn == "Y") and chkReloadList != null'>
+         WHERE mbNum IN
+           <foreach collection="chkReloadList" item="item" index="index" separator="," open="(" close=")">
+	           #{item}
+	       </foreach>
+         </if>
+         <choose>
+         	<when test='orderType != null and orderType == "openBidTime"'>
+              ORDER BY openBidTime DESC
+         	</when>
+         	<when test='orderType != null and orderType == "closeBidTime"'>
+              ORDER BY closeBidTime ASC
+         	</when>
+         	<when test='orderType != null and orderType == "inputTime"'>
+              ORDER BY inputTime DESC
+         	</when>
+         	<when test='orderType != null and orderType == "bidJoinFinishTime"'>
+         	  ORDER BY bidJoinFinishTime ASC, closeBidTime ASC
+         	</when>
+         </choose>
+    ,number
+    <choose>
+         <when test='excelYn == "Y" or printYn == "Y" or countYN == "Y"'>
+         </when>
+         <otherwise>
+         LIMIT #{limitFirst}, #{recordCountPerPage}
+         </otherwise>
+         </choose>
+	</select>
+
+	<!-- 입찰정보 목록 조회 -->
+	<select id="getMyBoxNoticeListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getMyBoxNoticeListTotalCount] */
+        SELECT COUNT(*) from(
+	        SELECT (CASE WHEN @vnoticeNumber=nb.NoticeNumber THEN @rownum:=@rownum+1 ELSE @rownum:=1 END) rnum
+						 ,(@vnoticeNumber:=nb.NoticeNumber) vnoticeNumber,nb.NoticeChasu
+	        from (
+	         select nb.NoticeNumber,nb.NoticeChasu
+	          FROM TNoticeBase_Con AS nb
+	              ,BP_mybox AS mb
+	              ,(SELECT @vnoticeNumber:=0, @rownum:=0 FROM DUAL) b
+	         WHERE 1 = 1
+	           AND mb.KeyBaseTable = nb.Number
+	        <include refid="whereMyBoxNoticeList"/>
+	        ORDER BY nb.NoticeNumber,nb.NoticeChasu desc  
+	         ) nb
+         )t
+        where t.rnum=1
+	</select>
+	
+	<!-- 이벤트 응모권 건수 -->
+	<select id="getEventUserCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getEventUserCount] */
+        select count(*) as cnt from Event_User_Trx where end_yn='N'
+    </select>
+
+	<!-- 입찰정보 목록 조회 -->
+	<select id="getMyBoxNoticeCountByDaily" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getMyBoxFinishNoticeCountByDaily] */
+        SELECT ymd
+              ,COUNT(ymd) AS bidJoinFinishCount
+          FROM (
+          <![CDATA[
+                SELECT DATE_FORMAT(FROM_UNIXTIME(nb.BidJoinFinishTime), '%Y%m%d') AS ymd
+			      from (select nb.BidJoinFinishTime,nb.NoticeNumber
+                  FROM TNoticeBase_Con nb
+                      ,BP_mybox mb
+                 WHERE mb.KeyBaseTable = nb.Number
+                   AND nb.BidJoinFinishTime > #{startTime}
+                   AND nb.BidJoinFinishTime < #{endTime}
+                   AND ifnull(nb.NoticeChasu,00) = 
+						  (SELECT MAX(ifnull(NoticeChasu,00)) AS NoticeChasu 
+						 FROM TNoticeBase_Con 
+						 WHERE NoticeNumber = nb.NoticeNumber
+						  )
+                   AND mb.mb_user_num = #{mbUserNum}
+                   ORDER BY nb.NoticeNumber,nb.NoticeChasu desc) nb
+               ) t               
+		  ]]>
+         GROUP BY ymd
+	</select>
+
+	<!-- 입찰정보 목록 조회 -->
+	<select id="getMyBoxAnalysisNoticeCountByDaily" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getMyBoxAnalysisNoticeCountByDaily] */
+        SELECT ymd
+              ,SUM(closeBidCount) AS closeBidCount
+              ,SUM(analysisCount) AS analysisCount
+              ,SUM(noBidCount) AS noBidCount
+          FROM (
+          <![CDATA[
+                SELECT DATE_FORMAT(FROM_UNIXTIME(nb.CloseBidTime), '%Y%m%d') AS ymd
+                      ,1 AS closeBidCount
+                      ,CASE WHEN nb.mb_price >0 OR (nb.mb_price < 1 AND nb.mb_memo != '') THEN 1 ELSE 0 END AS analysisCount
+                      ,CASE WHEN nb.mb_price >0 AND mb_chkprice = 0 THEN 1 ELSE 0 END AS noBidCount                     
+				 from (select nb.CloseBidTime,mb.mb_price, mb.mb_memo,nb.NoticeNumber,mb_chkprice
+                  FROM TNoticeBase_Con nb
+                      ,BP_mybox mb
+                 WHERE mb.KeyBaseTable = nb.Number
+                   AND nb.CloseBidTime > #{startTime}
+                   AND nb.CloseBidTime < #{endTime}
+                   AND ifnull(nb.NoticeChasu,00) = 
+						  (SELECT MAX(ifnull(NoticeChasu,00)) AS NoticeChasu 
+						 FROM TNoticeBase_Con 
+						 WHERE NoticeNumber = nb.NoticeNumber
+						  )
+                   AND mb.mb_user_num = #{mbUserNum}
+                   ORDER BY nb.NoticeNumber,nb.NoticeChasu desc) nb
+               ) t              
+		  ]]>
+         GROUP BY ymd
+	</select>
+	
+	<!-- 투찰대상 count -->
+	<select id="getMyBoxAnalysisNoticeCountByDaily1" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getMyBoxAnalysisNoticeCountByDaily1] */
+       <![CDATA[
+        SELECT SUM(analysisCount) AS analysisCount           
+          FROM (
+                SELECT DATE_FORMAT(FROM_UNIXTIME(nb.CloseBidTime), '%Y%m%d') AS ymd
+                      ,1 AS closeBidCount
+                      ,CASE WHEN mb.mb_price >0 THEN 1 ELSE 0 END AS analysisCount
+                      ,CASE WHEN mb.mb_price >0 AND mb_chkprice = 0 THEN 1 ELSE 0 END AS noBidCount
+                  FROM TNoticeBase_Con nb
+                      ,BP_mybox mb
+                 WHERE mb.KeyBaseTable = nb.Number
+                   AND nb.OpenBidTime > #{startTime}
+                   AND nb.OpenBidTime < #{endTime}
+                   AND mb.mb_user_num = #{mbUserNum}
+               ) t
+         GROUP BY ymd
+         ]]>
+	</select>
+	
+	<!-- 투찰실행 count -->
+	<select id="getMyBoxAnalysisNoticeCountByDaily2" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getMyBoxAnalysisNoticeCountByDaily2] */
+       SELECT COUNT(*) FROM (
+        SELECT (CASE WHEN @vnoticeNumber=nb.noticeNumber and @vmpNum=mp.mp_num THEN @rownum:=@rownum+1 ELSE @rownum:=1 END) rnum
+					 ,(@vnoticeNumber:=nb.noticeNumber) vnoticeNumber
+                     ,(@vmpNum:=mp.mp_num) vmpNum		
+          FROM TNoticeBase_Con nb
+             , BP_mybox mb
+             , BP_member_public_new mp
+		     , TJoin_Bid_Con jb
+		     ,(SELECT @vnoticeNumber:=0, @rownum:=0 FROM DUAL) b
+         WHERE mb.KeyBaseTable = nb.Number
+           AND mp.mp_num = mb.mb_user_num
+		   AND jb.Notice_Number = nb.NoticeNumber
+	       AND nb.isCurrent = 'Y'
+           AND nb.isResult = 'Y'
+           AND nb.Grade = 0
+           AND nb.NoticeType != '2'
+           AND mp.mp_ask_ser = 'ser_bidin'
+          <![CDATA[
+           AND mp.mp_stat = 'Prog'
+		   AND nb.OpenBidTime > #{startTime}
+           AND nb.OpenBidTime < #{endTime}
+          
+		   AND mb.mb_user_num = #{mbUserNum}
+                  -- 투찰
+                  AND NEW_splitTuchalPrice(jb.Rank_List, mp.mp_busy_num2,concat(mp.mp_c_name,"|",mp.mp_president)) != ''
+ 		          AND abs(NEW_splitTuchalPrice(jb.Rank_List, mp.mp_busy_num2,concat(mp.mp_c_name,"|",mp.mp_president)) - mb.mb_price) <= 1000
+ 		          ]]>
+        ORDER BY nb.NoticeNumber, nb.NoticeChasu desc
+         ) r
+         WHERE r.rnum=1;
+	</select>
+
+	<!--
+		공고 목록 검색조건
+		- 검색 조건 두개로 관리하기 좀 그래서 where만 조각 냅니다..
+		- list와 totalCount만 짝으로 관리할 것 입니다....
+	 -->
+	<sql id="whereMyBoxNoticeResultList">
+          AND mb.mb_user_num = #{mbUserNum}
+          AND (mb_price > 0 || mb_memo = '') 
+		<!-- 개찰여부 설정 -->
+		<if test="isResult != null">
+		  AND isResult = #{isResult}
+		</if>
+		<!-- 검색어 설정 -->
+		<if test='searchType != null and searchKeyword != null and searchKeyword != ""'>
+			<choose>
+				<when test='searchType == "noticeName"'>
+				AND nb.NoticeName LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+				<when test='searchType == "noticeNumber"'>
+				AND nb.NoticeNumber LIKE CONCAT('%', #{searchKeyword}, '%')
+				</when>
+			</choose>
+		</if>
+		<!-- 기간 검색 -->
+		<if test='searchTimeType != null and searchTimeType != ""'>
+			<choose>
+				<when test='searchTimeType == "openBidTime"'>
+					<!-- 개찰일 -->
+					<if test="startTime != null and endTime != null">
+		                <![CDATA[
+		                AND nb.openBidTime > #{startTime}
+		                AND nb.openBidTime < #{endTime}
+				        ]]>
+					</if>
+				</when>
+				<when test='searchTimeType == "closeBidTime"'>
+					<!-- 투찰마감일 -->
+					<if test="startTime != null and endTime != null">
+		                <![CDATA[
+		                AND nb.closeBidTime > #{startTime}
+		                AND nb.closeBidTime < #{endTime}
+				        ]]>
+					</if>
+				</when>
+				<when test='searchTimeType == "inputTime"'>
+					<!-- 입력일 -->
+					<if test="startTime != null and endTime != null">
+		                <![CDATA[
+		                AND nb.inputTime > #{startTime}
+		                AND nb.inputTime < #{endTime}
+				        ]]>
+					</if>
+				</when>
+			</choose>
+		</if>
+	</sql>
+	
+	<!-- 입찰정보 목록 조회 -->
+	<select id="getMyBoxNoticeResultList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getMyBoxNoticeResultList] */
+        SELECT nb.number
+              ,nb.noticeNumber
+              ,nb.noticeName
+              ,nb.noticeChasu
+              ,nb.noticeOrgan
+              ,nb.contractMethod
+              ,nb.noticeType
+              ,nb.bidType
+              ,nb.explainLimit
+              ,nb.coWorkAccept
+              ,nb.coWorkAcceptClose
+              ,nb.organOrder
+              ,nb.organReal
+              ,CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.prePrice, nb.prePrice)
+                    ELSE nb.prePrice
+                    END AS prePrice 
+              ,CASE WHEN nb.isResult = 'Y' THEN IFNULL(pp.basePrice, nb.basePrice)
+                    ELSE nb.basePrice
+                    END AS basePrice
+              ,nb.assumPrice
+              ,nb.resultPrice
+              ,nb.openBidTime
+              ,nb.closeBidTime
+              ,nb.noticeLowLimit
+              ,nb.isResult
+              ,nb.mbPart
+              ,nb.mbResult
+              ,nb.mbPrice
+              ,nb.mbDate
+              ,nb.mbMemo
+              ,nb.mbIntime
+              ,nb.mbFirstInput
+              ,nb.mbNum
+              ,nb.mbChkprice
+              ,nb.mbUserNum
+              ,nb.companyName AS rank1CompanyName
+              ,nb.aPrice
+              ,(
+                SELECT GROUP_CONCAT(l.LicenseName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseName
+              ,(
+                SELECT GROUP_CONCAT(l.ShortName SEPARATOR '|')
+                  FROM TNoticeLicense_Con nl
+                     , TLicenseInfo l
+                 WHERE l.Code = nl.Code
+                   AND l.Part = '0'
+                   AND nl.KeyBaseTable = nb.number
+               ) AS licenseShort 
+             , jb.Rank_List
+             ,nb.costPrice
+             ,nb.costPrice_yn
+          FROM (
+                SELECT nb.Number            AS number
+                      ,nb.NoticeNumber      AS noticeNumber
+                      ,nb.NoticeName        AS noticeName
+                      ,nb.NoticeChasu       AS noticeChasu
+                      ,nb.NoticeOrgan       AS noticeOrgan
+                      ,nb.ContractMethod    AS contractMethod
+                      ,nb.NoticeType        AS noticeType
+                      ,nb.BidType           AS bidType
+                      ,nb.ExplainLimit      AS explainLimit
+                      ,nb.CoWorkAccept      AS coWorkAccept
+                      ,nb.CoWorkAcceptClose AS coWorkAcceptClose
+                      ,nb.OrganOrder        AS organOrder
+                      ,nb.OrganReal         AS organReal
+                      ,nb.PrePrice          AS prePrice
+                      ,nb.BasePrice         AS basePrice
+                      ,nb.AssumPrice        AS assumPrice
+                      ,nb.Result_Price      AS resultPrice
+                      ,nb.InputTime         AS inputTime
+                      ,nb.OpenBidTime       AS openBidTime
+                      ,nb.CloseBidTime      AS closeBidTime
+                      ,nb.Notice_LowLimit   AS noticeLowLimit
+                      ,nb.isResult          AS isResult
+                      ,nb.Company_Name      AS companyName
+                      ,ifnull(nb.A_price,0)	AS aPrice
+                      ,mb.mb_part           AS mbPart
+                      ,mb.mb_result         AS mbResult
+                      ,mb.mb_price          AS mbPrice
+                      ,mb.mb_date           AS mbDate
+                      ,mb.mb_memo           AS mbMemo
+                      ,mb.mb_intime         AS mbIntime
+                      ,mb.mb_first_input    AS mbFirstInput
+                      ,mb.mb_num            AS mbNum
+                      ,mb.mb_chkprice       AS mbChkprice
+                      ,mb.mb_user_num       AS mbUserNum
+                      ,nb.costPrice
+                      ,nb.costPrice_yn
+                  FROM TNoticeBase_Con AS nb
+                      ,BP_mybox AS mb
+                 WHERE 1 = 1
+                   AND mb.KeyBaseTable = nb.Number
+                   <if test='(excelYn == "Y" or printYn == "Y") and chkReloadList != null'>
+			         AND mb.mb_num IN
+			           <foreach collection="chkReloadList" item="item" index="index" separator="," open="(" close=")">
+				           #{item}
+				       </foreach>
+			         </if>
+                 <include refid="whereMyBoxNoticeResultList"/>
+	             <!-- <choose>
+	             	<when test='orderType != null and orderType == "openBidTime"'>
+	                  ORDER BY nb.OpenBidTime DESC
+	             	</when>
+	             	<when test='orderType != null and orderType == "closeBidTime"'>
+	                  ORDER BY nb.CloseBidTime ASC
+	             	</when>
+	             	<when test='orderType != null and orderType == "inputTime"'>
+	                  ORDER BY nb.InputTime DESC
+	             	</when>
+	             </choose> -->
+               ) nb
+               LEFT OUTER JOIN TPrePrice_Con pp
+                            ON pp.Notice_Number = nb.noticeNumber 
+               LEFT OUTER JOIN TJoin_Bid_Con jb
+                            ON jb.Notice_Number = nb.noticeNumber 
+                                           
+         <choose>
+         	<when test='orderType != null and orderType == "openBidTime"'>
+              ORDER BY nb.openBidTime DESC
+         	</when>
+         	<when test='orderType != null and orderType == "closeBidTime"'>
+              ORDER BY nb.closeBidTime ASC
+         	</when>
+         	<when test='orderType != null and orderType == "inputTime"'>
+              ORDER BY nb.inputTime DESC
+         	</when>
+         </choose>
+         <choose>
+         <when test='excelYn == "Y" or printYn == "Y"'>
+         </when>
+         <otherwise>
+         LIMIT #{limitFirst}, #{recordCountPerPage}
+         </otherwise>
+         </choose>
+	</select>
+
+	<!-- 입찰정보 목록 개수 조회 -->
+	<select id="getMyBoxNoticeResultListTotalCount" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getMyBoxNoticeResultListTotalCount] */
+        SELECT COUNT(*)
+          FROM TNoticeBase_Con AS nb
+              ,BP_mybox AS mb
+         WHERE 1 = 1
+           AND mb.KeyBaseTable = nb.Number
+        <include refid="whereMyBoxNoticeResultList"/>
+	</select>
+
+	<!-- 내 서류함 공고 개수 -->
+	<select id="getMyBoxListTotalCountByNumberList" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getMyBoxListTotalCountByNumber] */
+        SELECT COUNT(*)
+          FROM BP_mybox mb
+         WHERE mb.mb_user_num = #{mbUserNum}
+           AND mb.KeyBaseTable IN
+           (
+	       <foreach collection="numberList" item="item" index="index" separator=",">
+	           #{item}
+	       </foreach>
+           )
+           AND mb.mb_part = 0
+	</select>
+
+	<!-- 내 서류함 공고 개수 -->
+	<select id="getMyBoxListCountListByNumberList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getMyBoxListTotalCountByNumber] */
+        SELECT mb.mb_user_num
+             , mb.KeyBaseTable
+             , COUNT(*) AS cnt
+          FROM BP_mybox mb
+         WHERE mb.mb_user_num = #{mbUserNum}
+           AND mb.KeyBaseTable IN
+           (
+	       <foreach collection="numberList" item="item" index="index" separator=",">
+	           #{item}
+	       </foreach>
+           )
+           AND mb.mb_part = 0
+         GROUP BY mb.mb_user_num
+                , mb.KeyBaseTable
+	</select>
+	
+	<!-- 마이 박스 등록 -->
+	<insert id="insertMyBoxMultiple" parameterType="paramMap" >
+        /* [SQLID: AnnouncementMng.insertMyBoxMultiple] */
+        INSERT INTO BP_mybox
+        (
+            mb_user_num
+            , mb_part
+            , KeyBaseTable
+            , mb_result
+            , mb_price
+            , mb_date
+            , mb_etc
+            , mb_input_bid_closing
+            , mb_memo
+            , mb_intime
+            , mb_first_input
+            , mb_chkprice
+            , mb_memo_type
+        )
+        SELECT #{mbUserNum}
+             , '0'
+             , nb.Number
+             , '0'
+             , ''
+             , DATE_FORMAT(CURDATE(), '%y%m%d')
+             , ''
+             , nb.CloseBidTime
+             , '' -- 메모사항 필드추가
+             , UNIX_TIMESTAMP() -- 입력시각 필드 추가..10/30
+             , 0 -- 최초로 투찰가격을 입력한 시각
+             , 0 -- 가격확인 시각
+             , #{mbMemoType}
+          FROM TNoticeBase_Con nb
+         WHERE nb.Number IN 
+					       <foreach collection="numberList" item="item" index="index" separator="," open="(" close=")">
+					           #{item}
+					       </foreach>
+	</insert>
+	
+	<update id="updateCheckPrice"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateCheckPrice] */
+	 UPDATE BP_mybox
+	 SET mb_chkprice = UNIX_TIMESTAMP()
+	 WHERE mb_num = #{mbNum}
+	 
+	</update>
+	
+	<!-- 마이박스 정보 조회 -->
+	<select id="getMyBoxInfo" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getMyBoxInfo] */
+        SELECT mb.mb_num
+             , mb.mb_user_num
+             , mb.mb_part
+             , mb.KeyBaseTable
+             , mb.mb_result
+             , mb.mb_price
+             , mb.confirmRate
+             , mb.Notice_LowLimit
+             , mb.mb_date
+             , mb.mb_etc
+             , mb.mb_input_bid_closing
+             , mb.mb_memo
+             , mb.mb_intime
+             , mb.mb_first_input
+             , mb.mb_chkprice
+             , mb.mb_memo_type
+          FROM BP_mybox mb
+         WHERE mb.mb_num = #{mbNum}
+	</select>
+	
+	<!-- 상품조회 -->
+	<select id="getEventMst" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventMst] */
+        SELECT *
+          FROM Event_Mst
+          WHERE view_yn = 'Y' and code = 'E'
+          <if test='event_idx != null and event_idx != ""'>
+          AND key_idx = #{event_idx}
+          </if>
+          <if test='setEvent == "Y"'>
+          AND key_idx > 4
+          </if>
+	</select>
+	
+	<!-- 상품조회 (꽝만 나오도록함)-->
+	<select id="getEventMstPoint" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventMstPoint] */
+        SELECT *
+          FROM Event_Mst
+          WHERE view_yn = 'Y' and code = 'P'
+          <if test='event_idx != null and event_idx != ""'>
+          AND key_idx = #{event_idx}
+          </if>
+          <if test='setEvent == "Y"'>
+          AND key_idx > 6
+          </if>
+	</select>
+	
+	<select id="getEventMst2" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventMst2] */
+        <![CDATA[
+        select idx,key_idx,giveaway,give_amt from Event_Mst
+         where real_angle= #{real_angle} and view_yn='Y' and code = #{mstCode}
+         ]]> 
+	</select>
+	
+	<!-- 응모권조회 -->
+	<select id="getEventUserTrx" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventUserTrx] */
+        SELECT *
+          FROM Event_User_Trx
+         WHERE mp_num = #{mbUserNum} AND close_bid_dt = from_unixtime(#{startTime},'%Y%m%d') and end_yn='N'
+	</select>
+	
+	<select id="getEventUserTrx1" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventUserTrx1] */
+        <![CDATA[
+        select * from Event_User_Trx
+         where mp_num= #{mbUserNum} and coupon_yn='N' and end_yn='N'
+         limit 1
+         ]]> 
+	</select>
+	
+	<select id="getEventMstM" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventMstM] */
+		select event_idx, count(*) as cnt
+		from Event_Point_Trx 
+		where input_code = 'R' 
+		and coupon_yn='Y'
+		and date_format(win_dt,'%y%m') = date_format(sysdate(),'%y%m')
+		and event_idx in (1,2,3)
+		group by event_idx
+	</select>
+	
+	<select id="getEventMstW" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventMstW] */
+		select event_idx, count(*) as cnt
+		from Event_Point_Trx
+		where input_code = 'R' 
+		and coupon_yn='Y'
+		and win_dt between date_format(ADDDATE( CURDATE(), - WEEKDAY(CURDATE()) + 0 ),'%Y%m%d') and date_format(ADDDATE( CURDATE(), - WEEKDAY(CURDATE()) + 6 ),'%Y%m%d')
+		and event_idx = 4
+		group by event_idx
+	</select>
+	
+	<select id="getEventMstD" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventMstD] */
+		select event_idx, count(*) as cnt
+		from Event_Point_Trx 
+		where input_code = 'R' 
+		and coupon_yn='Y'
+		and win_dt = date_format(sysdate(),'%Y%m%d')
+		and event_idx = 5
+		group by event_idx
+	</select>
+	
+	<select id="getEventPointTrx1" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventPointTrx1] */
+        <![CDATA[
+        select * from Event_Point_Trx
+         where mp_num= #{mbUserNum} and coupon_yn='N' and end_yn='N'
+         limit 1
+         ]]> 
+	</select>
+	
+	<!-- 1~4등 당첨결과 조회 -->
+	<select id="getEventUserTrx2" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getEventUserTrx2] */
+        <![CDATA[
+        select count(*) from Event_User_Trx where event_idx < #{notRank} and coupon_yn ='Y' and mp_num= #{mbUserNum} and end_yn='N'
+         ]]> 
+	</select>
+	
+	<select id="getEventUserTrx3" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getEventUserTrx3] */
+        <![CDATA[
+        select count(*) from Event_User_Trx where coupon_yn ='Y' and mp_num= #{mbUserNum} and end_yn='N'
+         ]]> 
+	</select>
+	
+	<!-- 응모권 당첨결과 조회 -->
+	<select id="getEventUserTrxPoint2" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getEventUserTrxPoint2] */
+        <![CDATA[
+        select count(*) from Event_Point_Trx where event_idx < #{notRank} and coupon_yn ='Y' and mp_num= #{mbUserNum} and end_yn='N'
+         ]]> 
+	</select>
+	
+	<!-- 월제한 - 당첨 금액 확인 -->
+	<select id="getEventUserTrxPointAmt" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getEventUserTrxPointAmt] */
+        <![CDATA[
+        select ifnull(SUM(give_amt),0) as giveAmt 
+		from Event_Point_Trx 
+		where input_code = 'R' and coupon_yn='Y'
+		and date_format(win_dt,'%y%m') = date_format(sysdate(),'%y%m')
+         ]]> 
+	</select>
+	
+	<select id="getEventUserTrxCount" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventUserTrxCount] */
+       select mp_num,sum(case when coupon_yn='Y' then 1 else 0 end)  as useCoupon,
+         sum(case when coupon_yn='N' then 1 else 0 end) as coupon,
+         end_yn
+         from Event_User_Trx
+         where mp_num = #{mbUserNum} and end_yn='N'
+         group by mp_num
+	</select>
+	
+	<select id="getEventUserTrxCountPoint" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventUserTrxCountPoint] */
+       select mp_num,sum(case when coupon_yn='Y' then 1 else 0 end)  as useCoupon,
+         sum(case when coupon_yn='N' then 1 else 0 end) as coupon
+         from Event_Point_Trx
+         where mp_num = #{mbUserNum}
+         group by mp_num
+	</select>
+	
+	<!-- 1일 사용 응모권 확인 -->
+	<select id="getEventUserTrxCount2" parameterType="paramMap" resultType="int">
+        /* [SQLID: MyBox.getEventUserTrxCount2] */
+       select count(*) as useCouponCnt
+         from Event_Point_Trx
+         where mp_num = #{mbUserNum}
+         and input_code = 'R' and coupon_yn = 'Y'
+         <if test='useSucCnt != null and useSucCnt == "Y"'>and give_amt>0</if>
+         and win_dt = date_format(SYSDATE(),'%Y%m%d')
+	</select>
+	
+	<!-- 당첨조회 -->
+	<select id="getEventWinList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventWinList] */
+        select a.idx, DATE_FORMAT(a.win_dt, '%Y-%m-%d') win_dt,b.giveaway,a.record_name, a.record_hp1,a.record_hp2, a.record_hp3 
+        from Event_User_Trx a, Event_Mst b 
+         where a.coupon_yn ='Y'
+         and a.end_yn='N'
+         and a.event_idx=b.key_idx
+         and b.code = 'E'
+         and a.mp_num = #{mbUserNum}
+	</select>
+	
+	<select id="adminEventWinList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.adminEventWinList] */
+        select T.* from (
+        select '룰렛' as category, c.mp_c_name,DATE_FORMAT(a.win_dt, '%Y-%m-%d') win_dt,b.giveaway, a.record_name, a.record_hp1,a.record_hp2,
+               a.record_hp3, a.record_zip, a.record_address1, a.record_address2 
+        from Event_Point_Trx a, Event_Mst b , BP_member_public_new c
+         where a.coupon_yn ='Y'
+         and a.input_code='R'
+         and a.event_idx=b.key_idx
+         and a.mp_num =  c.mp_num /**P*/
+         and b.giveaway != '꽝'
+         and b.view_yn='Y'
+         and b.code = 'P'
+         <!-- 일자검색  -->
+		<if test='startTimeInfo != null and startTimeInfo !="" and endTimeInfo != null and endTimeInfo !=""'>
+			AND DATE_FORMAT(a.win_dt, '%Y-%m-%d') between #{startTimeInfo} and #{endTimeInfo}
+		</if>
+		<!-- 업체명  -->
+		<if test='searchTmi_name != null and searchTmi_name !=""'>
+			AND c.mp_c_name like CONCAT('%', #{searchTmi_name}, '%')
+		</if>
+         union 
+          select '주식' as category,b.mp_c_name, DATE_FORMAT(a.win_dt, '%Y-%m-%d') win_dt,c.giveaway, a.record_name, a.record_hp1,a.record_hp2,
+               a.record_hp3, '' as record_zip, '' as record_address1, '' as record_address2 
+		from Event_User_Trx a
+		inner join BP_member_public_new b on a.mp_num=b.mp_num
+		left join Event_Mst c on c.key_idx= a.event_idx and c.code = 'E'
+		where a.end_yn='N'
+        <!-- 일자검색  -->
+		<if test='startTimeInfo != null and startTimeInfo !="" and endTimeInfo != null and endTimeInfo !=""'>
+			AND DATE_FORMAT(a.input_dt, '%Y-%m-%d') between #{startTimeInfo} and #{endTimeInfo}
+		</if>
+		<!-- 업체명  -->
+		<if test='searchTmi_name != null and searchTmi_name !=""'>
+			AND b.mp_c_name like CONCAT('%', #{searchTmi_name}, '%')
+		</if>
+        ) T
+        <if test='searchTpl_category != null and searchTpl_category !=""'>
+        where T.category = #{searchTpl_category}
+        </if>
+        order by T.category, T.win_dt desc
+        <if test='countYN != null and countYN == ""'>
+	         <if test='limitFirst != null and recordCountPerPage != null'>
+	         	LIMIT #{limitFirst}, #{recordCountPerPage}
+	         </if>
+        </if>
+	</select>
+	
+	<!-- 포인트 응모권 당첨조회 -->
+	<select id="getEventPointWinList" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventPointWinList] */
+        select a.idx, DATE_FORMAT(a.win_dt, '%Y-%m-%d') win_dt,b.giveaway, a.record_name, a.record_hp1,a.record_hp2,
+               a.record_hp3, a.record_zip, a.record_address1, a.record_address2 
+        from Event_Point_Trx a, Event_Mst b 
+         where a.coupon_yn ='Y'
+         and a.input_code='R'
+         and a.event_idx=b.key_idx
+         and a.mp_num = #{mbUserNum}
+         and b.giveaway != '꽝'
+         and b.view_yn='Y'
+         and b.code = 'P'
+         order by a.win_dt desc
+	</select>
+	
+	<!-- 당첨팝업 -->
+	<select id="getEventPopup" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventPopup] */
+       select DATE_FORMAT(a.win_dt, '%Y-%m-%d') win_dt,b.giveaway,m.mp_c_name 
+       from Event_User_Trx a, Event_Mst b , BP_member_public_new m
+         where a.coupon_yn ='Y' and a.end_yn='N'
+         and b.end_yn='N' and b.code = 'E'
+         and a.event_idx=b.key_idx
+         and b.key_idx in (1,2,3,4)
+         and m.mp_num=a.mp_num
+         order by b.key_idx
+	</select>
+	
+	<!-- 포인트응모권 > 당첨팝업 -->
+	<select id="getEventPointPopup" parameterType="paramMap" resultType="camelDataMap">
+        /* [SQLID: MyBox.getEventPointPopup] */
+       select DATE_FORMAT(a.win_dt, '%Y-%m-%d') win_dt,b.giveaway,m.mp_c_name 
+       from Event_Point_Trx a, Event_Mst b , BP_member_public_new m
+         where a.coupon_yn ='Y' and a.end_yn='N'
+         and b.end_yn='N' and b.code = 'P' 
+         and a.event_idx=b.key_idx
+         <![CDATA[and b.key_idx < 7 ]]>
+         and m.mp_num=a.mp_num
+         order by b.key_idx
+	</select>
+	
+	<update id="updateMbResult"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateMbResult] */             
+     UPDATE BP_mybox
+        SET mb_result = #{mbResult}
+      WHERE mb_num = #{mbNum}
+	</update>
+	
+	<!-- 주식응모권 -->
+	<insert id="insertEventUserTrx2021"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.insertEventUserTrx2021] */
+	 INSERT INTO Event_User_Trx(mp_num, input_dt, close_bid_dt)
+	 VALUES (#{mpNum}, DATE_FORMAT(CURDATE(), '%Y%m%d'), DATE_FORMAT(CURDATE(), '%Y%m%d'))
+	</insert>
+	
+	<insert id="insertEventUserTrx"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.insertEventUserTrx] */
+	 INSERT INTO Event_User_Trx(mp_num, close_bid_dt, input_dt, tender_rate)
+	 VALUES (#{mbUserNum}, from_unixtime(#{startTime},'%Y%m%d'), DATE_FORMAT(CURDATE(), '%Y%m%d'),#{analysisCount})
+	</insert>
+	
+	<insert id="insertEventUserTrx2"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.insertEventUserTrx2] */
+	 INSERT INTO Event_Point_Trx(mp_num, input_dt)
+	 VALUES (#{mpNum}, DATE_FORMAT(CURDATE(), '%Y%m%d'))
+	</insert>
+		
+	<update id="updateEventUserTrx"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateEventUserTrx] */             
+      <![CDATA[
+      update Event_User_Trx set coupon_yn='Y', event_idx=#{event_idx}, win_dt = DATE_FORMAT(CURDATE(), '%Y%m%d')
+         where idx = #{user_idx} and end_yn='N'
+       ]]>  
+	</update>
+	
+	<update id="updateEventPointTrx"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateEventPointTrx] */             
+      <![CDATA[
+      update Event_Point_Trx set coupon_yn='Y', event_idx=#{event_idx}, win_dt = DATE_FORMAT(CURDATE(), '%Y%m%d')
+         where idx = #{user_idx} and end_yn='N'
+       ]]>  
+	</update>
+	
+	<!-- 룰렛메뉴 -->
+	<update id="updateEventPointTrx2"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateEventPointTrx2] */             
+      <![CDATA[
+      update Event_Point_Trx set coupon_yn='Y', event_idx=#{event_idx}, win_dt = DATE_FORMAT(CURDATE(), '%Y%m%d') , give_amt = #{give_amt}, input_code = 'R'
+         where idx = #{user_idx} and end_yn='N'
+       ]]>  
+	</update>
+	
+	<!-- 당첨상품 배송주소 등록 -->
+	<update id="updateEventPointTrx3"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateEventPointTrx3] */             
+      <![CDATA[
+      update Event_Point_Trx 
+        set record_name=#{record_name}, record_hp1=#{record_hp1}, record_hp2=#{record_hp2},record_hp3=#{record_hp3}, record_zip = #{record_zip},
+            record_address1 = #{record_address1}, record_address2 = #{record_address2}, record_dt = sysdate()
+         where idx = #{user_event_idx}
+       ]]>  
+	</update>
+	
+	<!-- (이벤트)당첨상품 배송주소 등록 -->
+	<update id="updateEventTrx3"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateEventTrx3] */             
+      <![CDATA[
+      update Event_User_Trx 
+        set record_name=#{record_name}, record_hp1=#{record_hp1}, record_hp2=#{record_hp2},record_hp3=#{record_hp3}, record_dt = sysdate()
+         where idx = #{user_event_idx}
+       ]]>  
+	</update>
+	
+	<update id="updateEventMst"  parameterType="paramMap" >
+	 /* [SQLID: MyBox.updateEventMst] */             
+      <![CDATA[
+      update Event_Mst set win_ea=(win_ea+1)
+         where key_idx = #{event_idx}
+         and view_yn='Y'
+       ]]>  
+	</update>
+	
+</mapper>

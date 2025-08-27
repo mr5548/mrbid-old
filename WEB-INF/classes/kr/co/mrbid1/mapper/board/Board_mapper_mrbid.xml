@@ -1,0 +1,1764 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    게시판과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="Board">
+
+	<!-- Faq 게시판 목록 조회 -->
+	<select id="selectBoardFaqList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardFaqList] */
+			SELECT FOUND_ROWS() totcnt,
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day ,
+				day as boardtime,
+				cnt,
+				ssn,
+				noti
+				
+			FROM nboard4 
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+			ORDER BY boardtime desc
+			<if test='limitFirst != null and recordCountPerPage != null'>
+			limit #{limitFirst}, #{recordCountPerPage}
+			</if>
+	</select>	
+	
+	<!-- Faq 게시판 목록 총 갯수 조회 -->
+	<select id="selectBoardFaqListTotCnt_S" parameterType="paramMap" resultType="int">
+        /* [SQLID: BoardMapper.selectBoardFaqListTotCnt_S] */
+			SELECT COUNT(*) totcnt
+			FROM nboard4
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+	</select>
+	
+	<!-- Faq 게시판 조회수 증가-->
+	<update id="updateFaqCnt" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateFaqCnt] */
+	<![CDATA[
+		UPDATE nboard4 SET cnt = (cnt + 1) WHERE no = #{no}
+	]]>	
+	</update>
+	
+	<!-- Faq 게시판 상세보기 -->
+	<select id="selectBoardFaqView" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardFaqView] */
+		SELECT
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+				
+			FROM nboard4 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- Faq 게시판 글등록화면 조회 -->
+	<select id="selectBoardFaqRegist" parameterType="paramMap">
+        /* [SQLID: BoardMapper.selectBoardFaqRegist] */
+		SELECT
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+				
+			FROM nboard4 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- Faq 게시판 글등록 -->
+	<insert id="insertBoardFaq" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardFaq] */
+		<![CDATA[
+		INSERT INTO 
+				nboard4
+				(pno, id, writer, email, subject, content, html, day, ssn)
+			VALUES
+				((select ifnull(max(n.pno),0)+1 from nboard4 n),
+				#{id},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn})
+		]]>
+
+	</insert>
+	
+	<!-- Faq 게시판 글삭제 -->
+	<delete id="deleteBoardFaq" parameterType="paramMap">
+        /* [SQLID: BoardMapper.deleteBoardFaq] */
+		<![CDATA[
+		DELETE FROM nboard4 WHERE no = #{no}
+		]]> 
+	</delete>
+	
+	<!-- Faq 게시판 글 수정 -->
+	<update id="updateBoardFaq" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardFaq] */
+		<![CDATA[
+			UPDATE nboard4 SET 
+				subject = #{subject},
+				content = #{content},
+				writer = #{writer}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!--  Qna	-->
+	<!-- 	-->
+	<!--	-->
+	
+	<!-- Qna 게시판 목록 조회 -->
+	<select id="selectBoardQnaList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardQnaList] */
+			SELECT  no,
+				pno,
+				id,
+				id_num as idNum,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				passwd,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day ,
+				day as boardtime,
+				cnt,
+				ssn,
+				noti
+			FROM nboard3 
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 3">
+					AND id = #{searchKeyword}
+					</when>
+				</choose>
+			</if>
+			<if test='search_my_check == "Y"'>
+			    <![CDATA[and DATE_ADD(day, INTERVAL 7 DAY) >= sysdate() ]]>
+			    <if test='idx != "" '>
+				<!-- 분석담당자 내업체조회 -->
+		          AND (
+			          EXISTS 
+			          (
+				          SELECT 1 
+				            FROM My_Analyze_Company ac , BP_member_public_new mp
+				           WHERE ac.Member_Number = mp.mp_num
+				             AND ac.Admin_Idx = #{idx}
+				             AND mp.mp_id = id
+			          )
+					<!-- 영업담당자 내업체조회 -->
+			          OR EXISTS 
+			          (
+				          SELECT 1 
+				            FROM BP_member_public_new mp
+				           WHERE mp.mp_id = id
+				             AND mp.mp_bidin_manager_idx = #{idx}
+			          )
+			        )
+			        </if>
+			</if>
+			ORDER BY seq desc
+			<if test="limitFirst != null and recordCountPerPage != null">
+			limit #{limitFirst}, #{recordCountPerPage}
+			</if>
+	</select>
+	
+	<!-- 사이트2 > 게시판 목록 조회 -->
+	<select id="selectBoard6List" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoard6List] */
+			SELECT  no,
+				pno,
+				id,
+				id_num as idNum,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				passwd,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day ,
+				day as boardtime,
+				cnt,
+				ssn,
+				noti
+			FROM nboard6
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 3">
+					AND id = #{searchKeyword}
+					</when>
+				</choose>
+			</if>
+			<if test='search_my_check == "Y"'>
+			    <![CDATA[and DATE_ADD(day, INTERVAL 7 DAY) >= sysdate() ]]>
+			    <if test='idx != "" '>
+				<!-- 분석담당자 내업체조회 -->
+		          AND (
+			          EXISTS 
+			          (
+				          SELECT 1 
+				            FROM My_Analyze_Company ac , BP_member_public_new mp
+				           WHERE ac.Member_Number = mp.mp_num
+				             AND ac.Admin_Idx = #{idx}
+				             AND mp.mp_id = id
+			          )
+					<!-- 영업담당자 내업체조회 -->
+			          OR EXISTS 
+			          (
+				          SELECT 1 
+				            FROM BP_member_public_new mp
+				           WHERE mp.mp_id = id
+				             AND mp.mp_bidin_manager_idx = #{idx}
+			          )
+			        )
+			        </if>
+			</if>
+			ORDER BY seq desc
+			<if test="limitFirst != null and recordCountPerPage != null">
+			limit #{limitFirst}, #{recordCountPerPage}
+			</if>
+	</select>
+	
+	<!-- 포인트 게시판 목록 조회 -->
+	<select id="selectBoardPointList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardPointList] */
+			SELECT  no,
+				pno,
+				id,
+				id_num as idNum,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				passwd,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day ,
+				day as boardtime,
+				cnt,
+				ssn,
+				noti
+			FROM nboard7 
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 3">
+					AND id = #{searchKeyword}
+					</when>
+				</choose>
+			</if>
+			<if test='search_my_check == "Y"'>
+				<!-- 분석담당자 내업체조회 -->
+		          AND (
+			          EXISTS 
+			          (
+				          SELECT 1 
+				            FROM My_Analyze_Company ac , BP_member_public_new mp
+				           WHERE ac.Member_Number = mp.mp_num
+				             AND ac.Admin_Idx = #{idx}
+				             AND mp.mp_id = id
+			          )
+					<!-- 영업담당자 내업체조회 -->
+			          OR EXISTS 
+			          (
+				          SELECT 1 
+				            FROM BP_member_public_new mp
+				           WHERE mp.mp_id = id
+				             AND mp.mp_bidin_manager_idx = #{idx}
+			          )
+			        )
+			</if>
+			ORDER BY seq desc
+			<if test="limitFirst != null and recordCountPerPage != null">
+			limit #{limitFirst}, #{recordCountPerPage}
+			</if>
+	</select>	
+	
+	<select id="selectBoardPointListTotCnt_S" parameterType="paramMap" resultType="int">
+	 /* [SQLID: Board.selectBoardPointListTotCnt_S] */
+			SELECT COUNT(*) totcnt
+			FROM nboard7
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 3">
+					AND id = #{searchKeyword}
+					</when>
+				</choose>
+			</if>
+			<if test='search_my_check == "Y"'>
+			    <![CDATA[and DATE_ADD(day, INTERVAL 7 DAY) >= sysdate() ]]>
+			    <if test='idx !="" '>
+				<!-- 분석담당자 내업체조회 -->
+		          AND (
+			          EXISTS 
+			          (
+				          SELECT 1 
+				            FROM My_Analyze_Company ac , BP_member_public_new mp
+				           WHERE ac.Member_Number = mp.mp_num
+				             AND ac.Admin_Idx = #{idx}
+				             AND mp.mp_id = id
+			          )
+					<!-- 영업담당자 내업체조회 -->
+			          OR EXISTS 
+			          (
+				          SELECT 1 
+				            FROM BP_member_public_new mp
+				           WHERE mp.mp_id = id
+				             AND mp.mp_bidin_manager_idx = #{idx}
+			          )
+			        )
+			     </if>
+			</if>
+	</select>
+	
+	<select id="selectBoardQnaListTotCnt_S" parameterType="paramMap" resultType="int">
+	 /* [SQLID: BoardMapper.selectBoardQnaListTotCnt_S] */
+			SELECT COUNT(*) totcnt
+			FROM nboard3
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 3">
+					AND id = #{searchKeyword}
+					</when>
+				</choose>
+			</if>
+			<if test='search_my_check == "Y"'>
+			    <![CDATA[and DATE_ADD(day, INTERVAL 7 DAY) >= sysdate() ]]>
+			    <if test='idx !="" '>
+				<!-- 분석담당자 내업체조회 -->
+		          AND (
+			          EXISTS 
+			          (
+				          SELECT 1 
+				            FROM My_Analyze_Company ac , BP_member_public_new mp
+				           WHERE ac.Member_Number = mp.mp_num
+				             AND ac.Admin_Idx = #{idx}
+				             AND mp.mp_id = id
+			          )
+					<!-- 영업담당자 내업체조회 -->
+			          OR EXISTS 
+			          (
+				          SELECT 1 
+				            FROM BP_member_public_new mp
+				           WHERE mp.mp_id = id
+				             AND mp.mp_bidin_manager_idx = #{idx}
+			          )
+			        )
+			     </if>
+			</if>
+	</select>
+	
+	<select id="selectBoard6ListTotCnt_S" parameterType="paramMap" resultType="int">
+	 /* [SQLID: BoardMapper.selectBoard6ListTotCnt_S] */
+			SELECT COUNT(*) totcnt
+			FROM nboard6
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 3">
+					AND id = #{searchKeyword}
+					</when>
+				</choose>
+			</if>
+			<if test='search_my_check == "Y"'>
+			    <![CDATA[and DATE_ADD(day, INTERVAL 7 DAY) >= sysdate() ]]>
+			    <if test='idx !="" '>
+				<!-- 분석담당자 내업체조회 -->
+		          AND (
+			          EXISTS 
+			          (
+				          SELECT 1 
+				            FROM My_Analyze_Company ac , BP_member_public_new mp
+				           WHERE ac.Member_Number = mp.mp_num
+				             AND ac.Admin_Idx = #{idx}
+				             AND mp.mp_id = id
+			          )
+					<!-- 영업담당자 내업체조회 -->
+			          OR EXISTS 
+			          (
+				          SELECT 1 
+				            FROM BP_member_public_new mp
+				           WHERE mp.mp_id = id
+				             AND mp.mp_bidin_manager_idx = #{idx}
+			          )
+			        )
+			     </if>
+			</if>
+	</select>
+	
+	<!-- Qna 게시판 조회수 증가 -->
+	<update id="updateQnaCnt" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateQnaCnt] */
+	<![CDATA[
+		UPDATE nboard3 SET cnt = (cnt + 1) WHERE no = #{no}
+	]]>	
+	</update>
+	
+	<!-- 사이트2 > 게시판 조회수 증가 -->
+	<update id="updateBoard6Cnt" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoard6Cnt] */
+	<![CDATA[
+		UPDATE nboard6 SET cnt = (cnt + 1) WHERE no = #{no}
+	]]>	
+	</update>
+	
+	<!-- 칭찬합시다 게시판 조회수 증가 -->
+	<update id="updatePointCnt" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updatePointCnt] */
+	<![CDATA[
+		UPDATE nboard7 SET cnt = (cnt + 1) WHERE no = #{no}
+	]]>	
+	</update>
+	
+	<!-- Qna 게시판 상세보기 -->
+	<select id="selectBoardQnaView" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardQnaView] */
+		SELECT
+				no,
+				pno,
+				id,
+				id_num as idNum,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+				
+			FROM nboard3 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- 사이트2 > 게시판 상세보기 -->
+	<select id="selectBoard6View" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoard6View] */
+		SELECT
+				no,
+				pno,
+				id,
+				id_num as idNum,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+			FROM nboard6
+			WHERE no = #{no}
+	</select>
+	
+	<!-- 칭찬합시다 게시판 상세보기 -->
+	<select id="selectBoardPointView" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardPointView] */
+		SELECT
+				no,
+				pno,
+				id,
+				id_num as idNum,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+			FROM nboard7 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- Qna 게시판 글등록화면 조회 -->
+	<select id="selectBoardQnaRegist" parameterType="paramMap">
+        /* [SQLID: BoardMapper.selectBoardQnaRegist] */
+		SELECT
+				no,
+				pno,
+				id,
+				id_num as idNum,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+				
+			FROM nboard3 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- Qna 게시판 글등록 -->
+	<insert id="insertBoardQna" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardQna] */
+		<![CDATA[
+		INSERT INTO 
+				nboard3
+				( id, id_num, writer, email, subject, content, html, day, ssn, seq, filename0 ,filename1,filename2, filename3 )
+			VALUES
+				(
+				#{id},
+				#{idNum},
+				#{writer},				
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				(select ifnull(max(n.seq),0)+1 from nboard3 n),
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3}				
+				)
+		]]>
+		
+		<selectKey resultType="int" keyProperty="no" order="AFTER">
+            SELECT LAST_INSERT_ID() 
+        </selectKey>       
+	</insert>
+	
+	<!-- 사이트2 > 게시판 글등록 -->
+	<insert id="insertBoard6" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoard6] */
+		<![CDATA[
+		INSERT INTO 
+				nboard6
+				( id, id_num, writer, email, subject, content, html, day, ssn, seq, filename0 ,filename1,filename2, filename3 )
+			VALUES
+				(
+				#{id},
+				#{idNum},
+				#{writer},				
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				(select ifnull(max(n.seq),0)+1 from nboard6 n),
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3}				
+				)
+		]]>
+		
+		<selectKey resultType="int" keyProperty="no" order="AFTER">
+            SELECT LAST_INSERT_ID() 
+        </selectKey>       
+	</insert>
+	
+	<!-- 칭찬합시다 게시판 글등록 -->
+	<insert id="insertBoardPoint" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardPoint] */
+		<![CDATA[
+		INSERT INTO 
+				nboard7
+				( id, id_num, writer, email, subject, content, html, day, ssn, seq, filename0 ,filename1,filename2, filename3 )
+			VALUES
+				(
+				#{id},
+				#{idNum},
+				#{writer},				
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				(select ifnull(max(n.seq),0)+1 from nboard7 n),
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3}				
+				)
+		]]>
+		
+		<selectKey resultType="int" keyProperty="no" order="AFTER">
+            SELECT LAST_INSERT_ID() 
+        </selectKey>       
+	</insert>
+	
+	<!-- pno update -->
+	<update id="updateBoardQna_pno" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardQna_pno] */
+		UPDATE nboard3
+		  SET pno = #{no}
+		 WHERE no =  #{no}
+	</update>
+	
+	<!-- pno update -->
+	<update id="updateBoard6_pno" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoard6_pno] */
+		UPDATE nboard6
+		  SET pno = #{no}
+		 WHERE no =  #{no}
+	</update>
+	
+	<!-- pno update -->
+	<update id="updateBoardPoint_pno" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardPoint_pno] */
+		UPDATE nboard7
+		  SET pno = #{no}
+		 WHERE no =  #{no}
+	</update>
+	
+	<!-- Qna 게시판 글삭제전 관련글 있는지 체크 -->
+	<select id="count_qnaChildData" parameterType="paramMap" resultType="int">
+        /* [SQLID: BoardMapper.count_qnaChildData] */
+		<![CDATA[
+			SELECT COUNT(*) FROM nboard3 WHERE pno = #{no} AND depth > 0
+		]]> 
+	</select>
+	
+	<!-- 사이트2 > 게시판 글삭제전 관련글 있는지 체크 -->
+	<select id="countBoard6ChildData" parameterType="paramMap" resultType="int">
+        /* [SQLID: BoardMapper.countBoard6ChildData] */
+		<![CDATA[
+			SELECT COUNT(*) FROM nboard6 WHERE pno = #{no} AND depth > 0
+		]]> 
+	</select>
+	
+	<!-- 칭찬합시다 게시판 글삭제전 관련글 있는지 체크 -->
+	<select id="count_pointChildData" parameterType="paramMap" resultType="int">
+        /* [SQLID: BoardMapper.count_pointChildData] */
+		<![CDATA[
+			SELECT COUNT(*) FROM nboard7 WHERE pno = #{no} AND depth > 0
+		]]> 
+	</select>
+	
+	<!-- Qna 게시판 글삭제 -->
+	<delete id="deleteBoardQna" parameterType="paramMap">
+        /* [SQLID: BoardMapper.deleteBoardQna] */
+		<![CDATA[
+		DELETE FROM nboard3 WHERE no = #{no}
+		]]> 
+	</delete>
+	
+	<!-- 사이트2 > 게시판 글삭제 -->
+	<delete id="deleteBoard6" parameterType="paramMap">
+        /* [SQLID: BoardMapper.deleteBoard6] */
+		<![CDATA[
+		DELETE FROM nboard6 WHERE no = #{no}
+		]]> 
+	</delete>
+	
+	<!-- 칭찬합시다 게시판 글삭제 -->
+	<delete id="deleteBoardPoint" parameterType="paramMap">
+        /* [SQLID: BoardMapper.deleteBoardPoint] */
+		<![CDATA[
+		DELETE FROM nboard7 WHERE no = #{no}
+		]]> 
+	</delete>
+	
+	<!-- Qna 게시판 글 수정 -->
+	<update id="updateBoardQna" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardQna] */
+		<![CDATA[
+			UPDATE nboard3 SET 
+				subject = #{subject},
+				content = #{content},
+				writer = #{writer},
+				filename0 = #{filename0},
+				filename1 = #{filename1},
+				filename2 = #{filename2},
+				filename3 = #{filename3}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!-- 사이트2 > 게시판 글 수정 -->
+	<update id="updateBoard6" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoard6] */
+		<![CDATA[
+			UPDATE nboard6 SET 
+				subject = #{subject},
+				content = #{content},
+				writer = #{writer},
+				filename0 = #{filename0},
+				filename1 = #{filename1},
+				filename2 = #{filename2},
+				filename3 = #{filename3}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!-- 칭찬합시다 게시판 글 수정 -->
+	<update id="updateBoardPoint" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardPoint] */
+		<![CDATA[
+			UPDATE nboard7 SET 
+				subject = #{subject},
+				content = #{content},
+				writer = #{writer},
+				filename0 = #{filename0},
+				filename1 = #{filename1},
+				filename2 = #{filename2},
+				filename3 = #{filename3}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!-- Qna 게시판 답변글 등록 -->
+	<update id="updateBoardQnaReply" parameterType="paramMap">
+	     /* [SQLID: BoardMapper.updateBoardQnaReply] */
+	     <![CDATA[
+	     UPDATE nboard3 SET
+	     	seq = seq + 1
+	     	WHERE seq  >=  #{seq}
+	     ]]>
+	</update>
+	
+	<!-- 사이트2 > 게시판 답변글 등록 -->
+	<update id="updateBoard6Reply" parameterType="paramMap">
+	     /* [SQLID: BoardMapper.updateBoard6Reply] */
+	     <![CDATA[
+	     UPDATE nboard6 SET
+	     	seq = seq + 1
+	     	WHERE seq  >=  #{seq}
+	     ]]>
+	</update>
+	
+	<!-- 칭찬합시다 게시판 답변글 등록 -->
+	<update id="updateBoardPointReply" parameterType="paramMap">
+	     /* [SQLID: BoardMapper.updateBoardPointReply] */
+	     <![CDATA[
+	     UPDATE nboard7 SET
+	     	seq = seq + 1
+	     	WHERE seq  >=  #{seq}
+	     ]]>
+	</update>
+	
+	<!-- Qna 게시판 답변글 등록 -->
+	<insert id="insertBoardQnaReply" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardQnaReply] */
+		<![CDATA[
+		INSERT INTO 
+				nboard3
+				(pno, id, id_num, writer, email, subject, content, html, day, ssn, depth, seq, filename0, filename1, filename2, filename3)
+			VALUES
+				(#{pno},
+				#{id},
+				#{idNum},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				(select ifnull(n.depth,0)+1 from nboard3 n WHERE no = #{no}),
+				#{seq},
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3}				
+				
+				)
+		]]>
+
+	</insert>
+	
+	<!-- 사이트2 > 게시판 답변글 등록 -->
+	<insert id="insertBoard6Reply" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoard6Reply] */
+		<![CDATA[
+		INSERT INTO 
+				nboard6
+				(pno, id, id_num, writer, email, subject, content, html, day, ssn, depth, seq, filename0, filename1, filename2, filename3)
+			VALUES
+				(#{pno},
+				#{id},
+				#{idNum},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				(select ifnull(n.depth,0)+1 from nboard6 n WHERE no = #{no}),
+				#{seq},
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3}				
+				
+				)
+		]]>
+
+	</insert>
+	
+	<!-- 칭찬합시다 게시판 답변글 등록 -->
+	<insert id="insertBoardPointReply" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardPointReply] */
+		<![CDATA[
+		INSERT INTO 
+				nboard7
+				(pno, id, id_num, writer, email, subject, content, html, day, ssn, depth, seq, filename0, filename1, filename2, filename3)
+			VALUES
+				(#{pno},
+				#{id},
+				#{idNum},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				(select ifnull(n.depth,0)+1 from nboard7 n WHERE no = #{no}),
+				#{seq},
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3}				
+				)
+		]]>
+	</insert>
+	
+	
+	<!--  Req	-->
+	<!--  회원사요구사항/공동도급	-->
+	<!--	-->
+	
+	<!-- Req 게시판 목록 조회 -->
+	<select id="selectBoardReqList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardReqList] */
+			SELECT FOUND_ROWS() totcnt,
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day ,
+				day as boardtime,
+				cnt,
+				ssn,
+				noti,
+				organCd,
+				OrganName AS organName
+			FROM nboard2 , TNotice_Organs
+			WHERE organCd = OrganKey
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+			<if test='searchOrganCd != null and searchOrganCd != ""'>
+				AND organCd = #{searchOrganCd}
+			</if>
+			ORDER BY boardtime desc
+			<if test="limitFirst != null and recordCountPerPage != null">
+			limit #{limitFirst}, #{recordCountPerPage}
+			</if>
+	</select>	
+	
+	<select id="selectBoardReqListTotCnt_S" parameterType="paramMap" resultType="int">
+		/* [SQLID: BoardMapper.selectBoardReqListTotCnt_S] */
+			SELECT COUNT(*) totcnt
+			FROM nboard2 , TNotice_Organs
+			WHERE organCd = OrganKey
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+			<if test='searchOrganCd != null and searchOrganCd != ""'>
+				AND organCd = #{searchOrganCd}
+			</if>
+	</select>
+
+	<!-- 적격심사 발주처 목록  -->
+	<select id="getReqOrganizationList" parameterType="paramMap" resultType="resultDataMap">
+		SELECT organCd, OrganName AS organName, count(*) AS count
+		  FROM nboard2 , TNotice_Organs
+		 WHERE organCd = OrganKey
+		  GROUP BY organCd, OrganName
+	</select>
+	
+	
+	<!-- Req 게시판 조회수 증가 -->
+	<update id="updateReqCnt" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateReqCnt] */
+	<![CDATA[
+		UPDATE nboard2 SET cnt = (cnt + 1) WHERE no = #{no}
+	]]>	
+	</update>
+	
+	<!-- Req 게시판 상세보기 -->
+	<select id="selectBoardReqView" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardReqView] */
+		SELECT
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti,
+				organCd,
+				OrganName AS organName
+			FROM nboard2 , TNotice_Organs
+			WHERE no = #{no}
+			AND organCd = OrganKey
+	</select>
+	
+	<!-- Req 게시판 글등록화면 조회 -->
+	<select id="selectBoardReqRegist" parameterType="paramMap">
+        /* [SQLID: BoardMapper.selectBoardReqRegist] */
+		SELECT
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti,
+				organCd,
+				OrganName AS organName
+			FROM nboard2 , TNotice_Organs
+			WHERE no = #{no}
+			AND organCd = OrganKey
+	</select>
+	
+	<!-- Req 게시판 글등록 -->
+	<insert id="insertBoardReq" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardReq] */
+		<![CDATA[
+		INSERT INTO 
+				nboard2
+				(pno, writer, email, subject, content, html, day, ssn, filename0, filename1, filename2, filename3,organCd)
+			VALUES
+				((select ifnull(max(n.pno),0)+1 from nboard2 n),
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3},
+				#{organCd}
+				)
+		]]>
+
+	</insert>
+	<!-- Req 게시판 글삭제전 관련글 있는지 체크 -->
+	<select id="count_reqChildData" parameterType="paramMap" resultType="int">
+        /* [SQLID: BoardMapper.count_reqChildData] */
+		<![CDATA[
+			SELECT COUNT(*) FROM nboard2 WHERE pno = #{no} AND depth > 0
+		]]> 
+	</select>
+
+	<!-- Req 게시판 글삭제 -->
+	<delete id="deleteBoardReq" parameterType="paramMap">
+        /* [SQLID: BoardMapper.deleteBoardReq] */
+		<![CDATA[
+		DELETE FROM nboard2 WHERE no = #{no}
+		]]> 
+	</delete>
+	
+	<!-- 적격심사자료실 게시판 글 수정 -->
+	<update id="updateBoardReq" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardReq] */
+		<![CDATA[
+			UPDATE nboard2 SET 
+				subject = #{subject},
+				content = #{content},
+				writer = #{writer},
+				filename0 = #{filename0},
+				filename1 = #{filename1},
+				filename2 = #{filename2},
+				filename3 = #{filename3},
+				organCd = #{organCd}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!--  Noti	-->
+	<!--  공지사항	-->
+	<!--	-->
+	
+	<!-- Noti 게시판 목록 조회 -->
+	<select id="selectBoardNotiList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardNotiList] */
+			SELECT FOUND_ROWS() totcnt,
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day ,
+				day as boardtime,
+				cnt,
+				ssn,
+				noti,
+				server_seq
+			FROM nboard1 
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+			<if test='server_seq != null and server_seq != ""'>
+			and (ifnull(server_seq,'0') = '0' or server_seq = #{server_seq})
+			</if>
+			ORDER BY boardtime desc
+			<if test='limitFirst != null and recordCountPerPage != null'>
+			limit #{limitFirst}, #{recordCountPerPage}
+			</if>
+	</select>
+	
+	<!-- 채용공고 게시판 목록 조회 -->
+	<select id="selectBoardJobList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardJobList] */
+			SELECT FOUND_ROWS() totcnt,
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day ,
+				day as boardtime,
+				cnt,
+				ssn,
+				noti
+			FROM nboard8 
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+			ORDER BY boardtime desc
+			<if test='limitFirst != null and recordCountPerPage != null'>
+			limit #{limitFirst}, #{recordCountPerPage}
+			</if>
+	</select>	
+	
+	<select id="selectBoardNotiListTotCnt_S" parameterType="paramMap" resultType="int">
+			/* [SQLID: BoardMapper.selectBoardNotiListTotCnt_S] */
+			SELECT COUNT(*) totcnt
+			FROM nboard1
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+			<if test='server_seq != null and server_seq != ""'>
+			AND (ifnull(server_seq,'0') = '0' or server_seq = #{server_seq})
+			</if>
+	</select>
+	
+	<select id="selectBoardJobListTotCnt_S" parameterType="paramMap" resultType="int">
+			/* [SQLID: BoardMapper.selectBoardJobListTotCnt_S] */
+			SELECT COUNT(*) totcnt
+			FROM nboard8
+			WHERE 1=1
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+	</select>
+	
+	<!-- Noti 게시판 조회수 증가 -->
+	<update id="updateNotiCnt" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateNotiCnt] */
+	<![CDATA[
+		UPDATE nboard1 SET cnt = (cnt + 1) WHERE no = #{no}
+	]]>	
+	</update>
+	
+	<!-- 채용공고 게시판 조회수 증가 -->
+	<update id="updateJobCnt" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateJobCnt] */
+	<![CDATA[
+		UPDATE nboard8 SET cnt = (cnt + 1) WHERE no = #{no}
+	]]>	
+	</update>
+	
+	<!-- Noti 게시판 상세보기 -->
+	<select id="selectBoardNotiView" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardNotiView] */
+		SELECT
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+				
+			FROM nboard1 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- 채용공고 게시판 상세보기 -->
+	<select id="selectBoardJobView" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardJobView] */
+		SELECT
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+			FROM nboard8 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- Noti 게시판 글등록화면 조회 -->
+	<select id="selectBoardNotiRegist" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.selectBoardNotiRegist] */
+		SELECT
+				no,
+				pno,
+				id,
+				board,
+				seq,
+				depth,
+				writer,
+				writer_ip as writerIp,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				noti
+				
+			FROM nboard1 
+			WHERE no = #{no}
+	</select>
+	
+	<!-- Noti 게시판 글등록 -->
+	<insert id="insertBoardNoti" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardNoti] */
+		<![CDATA[
+		INSERT INTO 
+				nboard1
+				(pno, id, writer, email, subject, content, html, day, ssn)
+			VALUES
+				((select ifnull(max(n.pno),0)+1 from nboard1 n),
+				#{id},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn})
+		]]>
+
+	</insert>
+	
+	<!-- Noti 게시판 글등록 -->
+	<insert id="insertBoardNotiFile" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardNotiFile] */
+		<![CDATA[
+		INSERT INTO 
+				nboard1
+				(pno, id, writer, email, subject, content, html, day, ssn, filename0, filename1, filename2, filename3,server_seq)
+			VALUES
+				((select ifnull(max(n.pno),0)+1 from nboard1 n),
+				#{id},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3},
+				#{server_seq})
+		]]>
+
+	</insert>
+	
+	<!-- 채용공고 게시판 글등록 -->
+	<insert id="insertBoardJobFile" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insertBoardJobFile] */
+		<![CDATA[
+		INSERT INTO 
+				nboard8
+				(pno, id, writer, email, subject, content, html, day, ssn, filename0, filename1, filename2, filename3)
+			VALUES
+				((select ifnull(max(n.pno),0)+1 from nboard1 n),
+				#{id},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3})
+		]]>
+
+	</insert>
+	
+	<!-- Noti 게시판 글삭제 -->
+	<delete id="deleteBoardNoti" parameterType="paramMap">
+        /* [SQLID: BoardMapper.deleteBoardNoti] */
+		<![CDATA[
+		DELETE FROM nboard1 WHERE no = #{no}
+		]]> 
+	</delete>
+	
+	<!-- 채용공고 게시판 글삭제 -->
+	<delete id="deleteBoardJob" parameterType="paramMap">
+        /* [SQLID: BoardMapper.deleteBoardJob] */
+		<![CDATA[
+		DELETE FROM nboard8 WHERE no = #{no}
+		]]> 
+	</delete>
+	
+	<!-- Noti 게시판 글 수정 -->
+	<update id="updateBoardNoti" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardNoti] */
+		<![CDATA[
+			UPDATE nboard1 SET 
+				subject = #{subject},
+				content = #{content}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!-- Noti 게시판 글 수정 -->
+	<update id="updateBoardNotiFile" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardNotiFile] */
+		<![CDATA[
+			UPDATE nboard1 SET 
+				subject = #{subject},
+				content = #{content},
+				writer = #{writer},
+				filename0 = #{filename0},
+				filename1 = #{filename1},
+				filename2 = #{filename2},
+				filename3 = #{filename3},
+				server_seq = #{server_seq}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!-- 채용공고 게시판 글 수정 -->
+	<update id="updateBoardJobFile" parameterType="paramMap">
+        /* [SQLID: BoardMapper.updateBoardJobFile] */
+		<![CDATA[
+			UPDATE nboard8 SET 
+				subject = #{subject},
+				content = #{content},
+				writer = #{writer},
+				filename0 = #{filename0},
+				filename1 = #{filename1},
+				filename2 = #{filename2},
+				filename3 = #{filename3}
+			WHERE no = #{no}
+		]]>	
+	</update>
+	
+	<!-- ****************************************** -->
+	<!-- ****** 팝업관리 *********** -->
+	<!-- ****************************************** -->
+	<sql id="wherePopup">
+			<if test='searchKeyword != null and searchKeyword != ""'>
+				<choose>
+					<when test="searchCondition == 0">
+					AND writer LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 1">
+					AND subject LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+					<when test="searchCondition == 2">
+					AND content LIKE CONCAT('%',#{searchKeyword},'%')
+					</when>
+				</choose>
+			</if>
+			<if test='serverSeq != null and serverSeq != ""'>
+				AND (ifnull(server_seq,'0') = '0' or ifnull(server_seq,'0')=#{serverSeq})
+			</if>
+	</sql>
+	<select id="select_popup_list_count" parameterType="paramMap" resultType="int">
+        /* [SQLID: BoardMapper.select_popup_list_count] */
+		SELECT count(*)
+			FROM nboard5 
+		where 1=1
+		<include refid="wherePopup"/>
+	</select>
+	<select id="select_popup_list" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.select_popup_list] */
+		SELECT
+				no,
+				pno,
+				seq,
+				depth,
+				writer,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				startDt,
+				endDt,
+				width,
+				height
+			FROM nboard5 
+			where 1=1
+		<include refid="wherePopup"/>
+		<if test='searchMain =="Y"'>
+				AND DATE_FORMAT(now(),'%Y-%m-%d') between  startDt and endDt
+				<choose>
+				<when test='auth!=null and auth!=""'>AND auth = #{auth}</when>
+				<otherwise>AND auth is null or auth=''</otherwise>
+				</choose>
+		</if>
+		order by day desc
+		<if test='searchMain !="Y"'>
+			LIMIT #{limitFirst}, #{recordCountPerPage}
+		</if>
+		
+	</select>
+	<select id="select_popup_view" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BoardMapper.select_popup_view] */
+		SELECT
+				no,
+				pno,
+				seq,
+				depth,
+				writer,
+				email,
+				subject,
+				content,
+				filename0,
+				filename1,
+				filename2,
+				filename3,
+				html,
+				DATE_FORMAT(day,'%Y-%m-%d') as day,
+				cnt,
+				ssn,
+				startDt,
+				endDt,
+				width,
+				height,
+				auth,
+				server_seq,
+				popImg
+			FROM nboard5 
+			WHERE no = #{no}
+	</select>
+	<update id="update_popup"  parameterType="paramMap">
+        /* [SQLID: BoardMapper.update_popup] */
+			UPDATE nboard5 SET 
+				subject = #{subject},
+				content = #{content},
+				startDt = #{startDt},
+				endDt = #{endDt},
+				width = #{width},
+				height = #{height},
+				writer = #{writer},
+				filename0 = #{filename0},
+				filename1 = #{filename1},
+				filename2 = #{filename2},
+				filename3 = #{filename3},
+				auth = #{auth},
+				server_seq = #{server_seq},
+				popImg = #{popImg}
+			WHERE no = #{no}
+	</update>
+	<delete id="delete_popup"  parameterType="paramMap">
+        /* [SQLID: BoardMapper.delete_popup] */
+        DELETE FROM nboard5 WHERE no = #{no}
+	</delete>
+	<insert id="insert_popup" parameterType="paramMap">
+        /* [SQLID: BoardMapper.insert_popup] */
+		<![CDATA[
+		INSERT INTO 
+				nboard5
+				(pno, id, writer, email, subject, content, html, day, ssn,width,height,startDt,endDt,filename0, filename1, filename2, filename3,auth, server_seq, popImg)
+			VALUES
+				((select ifnull(max(n.pno),0)+1 from nboard5 n),
+				#{id},
+				#{writer},
+				#{email},
+				#{subject},
+				#{content},
+				#{html},
+				sysdate(),
+				#{ssn},
+				#{width},
+				#{height},
+				#{startDt},
+				#{endDt},
+				#{filename0},
+				#{filename1},
+				#{filename2},
+				#{filename3},
+				#{auth},
+				#{server_seq},
+				#{popImg}
+				)
+		]]>
+
+	</insert>
+	
+</mapper>

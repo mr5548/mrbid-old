@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	                    http://www.springframework.org/schema/beans/spring-beans-3.2.xsd">
+    
+    <bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+	    <property name="triggers">
+	        <list>
+				<ref bean="noticeBaseJobTrigger"/>
+				<ref bean="myboxPriceJobTrigger"/>
+				<ref bean="openAPIBaseResultJobTrigger"/>
+				<ref bean="salesIncentiveStatisticsJobTrigger"/>
+				<ref bean="pointStatisticsJobTrigger"/>
+	            <!-- <ref bean="sampleJobTrigger"/> 
+	        
+
+	             -->
+	           
+	           <ref bean="openAPIBaseJobTrigger"/> 
+	          <!-- <ref bean="logJobTrigger"/>--> 
+	        </list>
+	    </property>
+		<property name="quartzProperties">
+		    <props>
+		        <prop key="org.quartz.threadPool.class">org.quartz.simpl.SimpleThreadPool</prop>
+		        <prop key="org.quartz.threadPool.threadCount">3</prop>
+		        <prop key="org.quartz.threadPool.threadPriority">4</prop>
+		        <prop key="org.quartz.jobStore.class">org.quartz.simpl.RAMJobStore</prop>
+		        <prop key="org.quartz.jobStore.misfireThreshold">60000</prop>
+		    </props>
+		</property>
+    </bean>
+    
+    <!-- *********************************************************************************************** -->
+    <!-- 영업성과관리 집계하기 -->
+    <!-- *********************************************************************************************** -->
+    <bean id="salesIncentiveStatisticsJobBean" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="kr.co.mrbid1.svc.payment.batch.SalesIncentiveStatisticsJobBean"/>
+		<property name="jobDataAsMap">
+			<map>
+				<entry key="paymentService" value-ref="paymentService" />
+			</map>
+		</property>
+    </bean>
+    <!-- 매월 1일 4시 자료 생성 -->
+    <bean id="salesIncentiveStatisticsJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="salesIncentiveStatisticsJobBean"/>
+        <property name="cronExpression" value="0 0 4 1 * ?" />
+    </bean>
+    
+    <!-- *********************************************************************************************** -->
+    <!-- 이행률 집계하기 -->
+    <!-- *********************************************************************************************** -->
+    <bean id="pointStatisticsJobBean" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="kr.co.mrbid1.svc.payment.batch.PointStatisticsJobBean"/>
+		<property name="jobDataAsMap">
+			<map>
+				<entry key="pointService" value-ref="pointService" />
+				<entry key="analysisMngService" value-ref="analysisMngService" />
+			</map>
+		</property>
+    </bean>
+    <!-- 매일 (오전) 1시 자료 생성 -->
+    <bean id="pointStatisticsJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="pointStatisticsJobBean"/>
+        <property name="cronExpression" value="0 28 10 * * ?" />
+    </bean>
+    
+    <!-- *********************************************************************************************** -->
+    <!-- 국방부 API 집계하기 -->
+    <!-- *********************************************************************************************** -->
+    <bean id="noticeBaseJobBean" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="kr.co.mrbid1.svc.announcement.batch.NoticeBaseJobBean"/>
+		<property name="jobDataAsMap">
+			<map>
+				<entry key="apiService" value-ref="apiService" />
+				<entry key="announcementMngService" value-ref="announcementMngService" />
+			</map>
+		</property>
+    </bean>
+    <!-- 매일 3시간 자료 생성 -->
+    <bean id="noticeBaseJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="noticeBaseJobBean"/>
+		<property name="cronExpression" value="0 40 14 * * ?" />
+	</bean>
+    
+    <!-- *********************************************************************************************** -->
+    <!-- vip 자동금액 등록처리 -->
+    <!-- *********************************************************************************************** -->
+    <bean id="myboxPriceJobBean" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="kr.co.mrbid1.svc.announcement.batch.MyBoxJobBean"/>
+		<property name="jobDataAsMap">
+			<map>
+				<entry key="analysisMngService" value-ref="analysisMngService" />
+				<entry key="announcementService" value-ref="announcementService" />
+				<entry key="futureAnalysisService" value-ref="futureAnalysisService" />
+				<entry key="myBoxJobService" value-ref="myBoxJobService" />
+			</map>
+		</property>
+    </bean>
+    <!-- 매일 오전 9시 자료 생성 -->
+    <bean id="myboxPriceJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="myboxPriceJobBean"/>
+        <property name="cronExpression" value="0 49 9 * * ?" />
+    </bean>
+    
+    <!-- *********************************************************************************************** -->
+    <!-- 나라장터 API > 개찰정보 집계하기 -->
+    <!-- *********************************************************************************************** -->
+    <bean id="openAPIBaseResultJobBean" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="kr.co.mrbid1.svc.announcement.batch.OpenAPIBaseResultJobBean"/>
+		<property name="jobDataAsMap">
+			<map>
+				<entry key="apiService" value-ref="apiService" />
+				<entry key="announcementMngService" value-ref="announcementMngService" />
+			</map>
+		</property>
+    </bean>
+    <!-- 매일 15분 반복 자료 생성 -->
+    <bean id="openAPIBaseResultJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="openAPIBaseResultJobBean"/>
+        <property name="cronExpression" value="0 0/15 * * * ?" />
+    </bean>
+    
+    
+    <!-- *********************************************************************************************** -->
+    <!-- 나라장터 API > 입찰정보 집계하기 -->
+    <!-- *********************************************************************************************** -->
+    <bean id="openAPIBaseJobBean" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="kr.co.mrbid1.svc.announcement.batch.OpenAPIBaseJobBean"/>
+		<property name="jobDataAsMap">
+			<map>
+				<entry key="apiService" value-ref="apiService" />
+				<entry key="announcementMngService" value-ref="announcementMngService" />
+			</map>
+		</property>
+    </bean>
+    <!-- 매일 10분 반복 자료 생성 -->
+    <bean id="openAPIBaseJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="openAPIBaseJobBean"/>
+        <property name="cronExpression" value="0 0/10 * * * ?" />
+    </bean>
+    
+    <!-- *********************************************************************************************** -->
+    <!-- 모니터링 문자 확인 -->
+    <!-- *********************************************************************************************** -->
+    <bean id="logJobBean" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="kr.co.mrbid1.svc.announcement.batch.LogJobBean"/>
+		<property name="jobDataAsMap">
+			<map>
+				<entry key="apiService" value-ref="apiService" />
+			</map>
+		</property>
+    </bean>
+    <!-- 매일 30분 반복 자료 생성 -->
+    <bean id="logJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="logJobBean"/>
+        <property name="cronExpression" value="0 0/30 * * * ?" />
+    </bean>
+
+</beans>

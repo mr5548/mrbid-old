@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 
+    입찰과 관련된 SQL을 정의 한다.
+ -->
+<mapper namespace="BiddingInfo">
+
+	<!-- 입찰정보 목록 조회 -->
+	<select id="getBiddingInfoList" parameterType="paramMap" resultType="resultDataMap">
+        /* [SQLID: BiddingMapper.listBiddingInfoList] */
+        SELECT Number,
+               indexField, 
+               OpenBidTime, 
+               InputType, 
+               NoticeType, 
+               NoticeOrgan, 
+               NoticeNumber, 
+               NoticeChasu, 
+               NoticeTime, 
+               NoticeName, 
+               OrganOrder, 
+               OrganReal, 
+               InputTime, 
+               BidJoinFinishTime, 
+               CloseBidTime, 
+               AssumPrice, 
+               BasePrice, 
+               ContractMethod, 
+               ExplainLimit, 
+               BidType, 
+               Company_Name, 
+               Company_Number, 
+               Result_Price, 
+               Notice_LowLimit,
+               Update_Time,
+               NoticeChasu,
+               StartBidTime,
+               Per_LowLimit,
+               Per_HighLimit,
+               CoWorkAccept,
+               ExplainTime 
+          FROM TNoticeBase_Con 
+         WHERE 1 = 1
+<!--            AND CloseBidTime >= 1405350000  -->
+               AND EXISTS 
+               (SELECT KeyBaseTable 
+                 FROM TNoticeLicense_Con 
+                WHERE TNoticeBase_Con.Number = TNoticeLicense_Con.KeyBaseTable 
+                      AND TNoticeLicense_Con.Code in (1440)
+               ) 
+               AND EXISTS 
+               (SELECT KeyBaseTable 
+                 FROM TNoticeLocal_Con 
+                WHERE TNoticeBase_Con.Number = TNoticeLocal_Con.KeyBaseTable 
+                      AND 
+                      (
+                        (
+                          TNoticeLocal_Con.Code1 in (09) 
+                          AND TNoticeLocal_Con.Code2 in (25)
+                        ) 
+                        OR 
+                        (
+                          TNoticeLocal_Con.Code1 in (09) 
+                          AND TNoticeLocal_Con.Code2 = '00'
+                        )
+                      )
+               ) 
+        ORDER BY InputTime DESC Limit 0, 15
+	</select>
+
+</mapper>

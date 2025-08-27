@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	                    http://www.springframework.org/schema/beans/spring-beans-3.2.xsd">
+
+	<!-- ProcessResultHelper -->
+	<bean id="processResultHelper" class="anselm.spring.mvc.helper.ProcessResultHelper" >
+		<property name="messageHelper" ref="messageHelper" />
+		<property name="processResultJspPath" value="/webcmm/common/support/processResult" />
+	</bean>
+
+	<!-- MessageHelper -->
+	<bean id="messageHelper" class="anselm.spring.mvc.helper.MessageHelper" >
+		<property name="messageSource" ref="messageSource" />
+	</bean>
+
+	<!-- MessageHelper -->
+	<bean id="loginUserHelper" class="kr.co.mrbid1.cmm.security.helper.LoginUserHelper" />
+
+	<!-- RestfulHelper -->
+	<bean id="httpCaller" class="anselm.core.http.HttpCaller" />
+
+	<!-- RestfulHelper -->
+	<bean id="selectBoxHelper" class="kr.co.mrbid1.svc.common.helper.SelectBoxHelper" />
+
+	<!-- PageHelper -->
+	<bean id="pageHelper" class="anselm.egov.mvc.paging.helper.PageHelper" >
+		<property name="pageSetting" ref="defaultPageSetting" />
+		<property name="pageIndex" value="1" />
+		<property name="recordCountPerPage" value="15" />
+		<property name="pageSize" value="10" />
+	</bean>
+	
+	<!-- default page setting -->
+	<bean id="defaultPageSetting" class="anselm.egov.mvc.paging.domain.PageSetting">
+		<property name="firstIndexName" value="firstIndex" />
+		<property name="lastIndexName" value="lastIndex" />
+		<property name="recordCountPerPageName" value="recordCountPerPage" />
+		<property name="limitFirstName" value="limitFirst" />
+		<property name="pageIndexName" value="pageIndex" />
+		<property name="pageSizeName" value="pageSize" />
+	</bean>
+
+	<!-- 공고 관련 Helper -->
+	<bean id="announcementHelper" class="kr.co.mrbid1.svc.announcement.helper.AnnouncementHelper" />
+
+	<!-- MySQL logger Helper -->
+	<bean id="mySqlLogHelper" class="kr.co.mrbid1.svc.common.helper.MySqlLogHelper" />
+
+	<!-- Ip Check Helper -->
+	<bean id="ipCheckHelper" class="kr.co.mrbid1.cmm.security.helper.IpCheckHelper" >
+		<property name="check" value="true" />
+		<property name="allowAdminIpList">
+			<list>
+				<value>106.244.126.205</value>
+				<value>211.170.66.36</value>
+				<value>192.168.0.40</value>
+				<value>106.244.126.205:8888</value>
+				<value>192.168.0.1</value>
+				<value>192.168.0.87</value>
+				<value>192.168.0.97:8080</value>
+				<value>192.168.0.84</value>
+				<value>192.168.0.106</value>
+				<value>122.34.189.110</value>
+				<value>125.247.62.218</value>
+				<value>115.68.114.150:8081</value>
+			</list>
+		</property>
+	</bean>
+
+	<bean id="yearAndMonthUploadFileDirectoryMakeStrategy" class="anselm.spring.mvc.file.helper.YearAndMonthUploadFileDirectoryMakeStrategy" >
+		<property name="baseDirectory" value="${system.documentRoot}" />
+		<property name="seperator" value="/" />
+	</bean>
+	
+	<bean id="datetimeUploadFileNameMakeStrategy" class="anselm.spring.mvc.file.helper.DatetimeUploadFileNameMakeStrategy" />
+
+	<!-- 파일 업로드 helper -->
+	<bean id="fileUploadHelper" class="anselm.spring.mvc.file.helper.FileUploadHelper" >
+		<property name="uploadFileDirectoryMakeStrategy" ref="yearAndMonthUploadFileDirectoryMakeStrategy" />
+		<property name="uploadFileNameMakeStrategy" ref="datetimeUploadFileNameMakeStrategy" />
+	</bean>
+
+	<!-- 메뉴 Helper -->
+	<bean id="menuHelper" class="kr.co.mrbid1.cmm.menu.helper.MenuHelper" />
+	
+	<bean id="excelParsingHelper" class="kr.co.mrbid1.svc.common.helper.ExcelParsingHelper">
+		<property name="successBidResultExcelParser">
+			<bean class="kr.co.mrbid1.svc.announcement.poi.SuccessBidExcelParser" />
+		</property>
+	</bean>
+</beans>
